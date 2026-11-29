@@ -9,7 +9,7 @@
 Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincronização híbrida.
 -->
 
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#493426"><meta name="description" content="Canto &amp; Ninho - gestão local de criadouros"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-ninho-192.png" type="image/png"><link rel="apple-touch-icon" href="./icon-ninho-192.png"><title>Canto &amp; Ninho</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3ebdd"><meta name="description" content="Canto &amp; Ninho - gestão local de criadouros"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-ninho-192.png" type="image/png"><link rel="apple-touch-icon" href="./icon-ninho-192.png"><title>Canto &amp; Ninho</title>
 <style>
 :root{
  --surface-tint:var(--cream);
@@ -35,14 +35,14 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 /* Banner integrado: fotografia incorporada, tons quentes e transição suave. */
 .hero{position:relative;min-height:220px;background:var(--banner-beige);color:#3f2c21;padding:26px 32px;isolation:isolate;gap:0}
 .hero>div:first-child{position:relative;z-index:2;width:59%;padding-right:18px}
-.hero>div:first-child>div:first-child{color:#6d5847;line-height:1.5;opacity:1!important;letter-spacing:1.6px!important;font-size:10px!important}
+.hero>div:first-child>div:first-child{color:var(--banner-brown);line-height:1.5;opacity:1!important;letter-spacing:1.6px!important;font-size:10px!important}
 .hero h2{color:var(--banner-brown);font-size:27px;line-height:1.2;margin:8px 0}
-.hero p{color:#655343;line-height:1.6;max-width:440px}
-.hero .btn.light{background:var(--banner-cinnamon);color:#fff;padding:12px 19px;border-radius:10px;box-shadow:0 3px 9px #70412718;margin-top:18px!important}
+.hero p{color:var(--text);line-height:1.6;max-width:440px}
+.hero .btn.light{background:var(--banner-cinnamon);color:#fff;padding:12px 19px;border-radius:10px;box-shadow:var(--shadow);margin-top:18px!important}
 .hero .btn.light:hover{background:var(--banner-cinnamon-hover);filter:none}
 .hero .btn.light:focus-visible{outline:3px solid var(--banner-brown);outline-offset:3px}
-.hero-photo{position:absolute;right:0;top:0;width:42%;height:100%;object-fit:contain;object-position:right center;background:#a68b66;z-index:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 34%);mask-image:linear-gradient(to right,transparent,#000 34%)}
-@media(max-width:760px){.hero{display:flex;flex-direction:column;align-items:stretch;padding:0;gap:0;min-height:0}.hero>div:first-child{width:100%;padding:24px 24px 8px}.hero h2{font-size:25px}.hero-photo{position:relative;width:100%;height:230px;object-position:right center;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 24%);mask-image:linear-gradient(to bottom,transparent,#000 24%)}}
+.hero-photo{position:absolute;right:0;top:0;width:42%;height:100%;object-fit:contain;object-position:right center;background:var(--banner-beige);z-index:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 34%);mask-image:linear-gradient(to right,transparent,#000 34%)}
+@media(max-width:760px){.hero{display:flex;flex-direction:column;align-items:stretch;padding:0;gap:0;min-height:0}.hero>div:first-child{width:100%;padding:24px 24px 8px}.hero h2{font-size:25px;overflow-wrap:anywhere}.hero-photo{position:relative;width:100%;display:block;height:auto;max-height:min(82vw,360px);object-fit:cover;object-position:center;-webkit-mask-image:none;mask-image:none}}
 
 /* Canto & Ninho — configuração local de espécies e identidade responsiva */
 .welcome-screen{position:fixed;inset:0;z-index:110;background:var(--cream);overflow:auto;padding:clamp(12px,3vw,42px);display:flex;align-items:flex-start;justify-content:center}
@@ -275,6 +275,16 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .palette-swatches{display:inline-flex;gap:3px;margin-top:4px}
 .palette-swatches span{width:15px;height:15px;border:1px solid #0004;border-radius:50%}
 .palette-option strong{display:block}
+.topbar{background:var(--surface-tint);color:var(--text)}
+.topbar .eyebrow,.topbar .mobile-menu{color:var(--accent)}
+.topbar .btn.secondary{background:var(--banner-beige)}
+@media(max-width:760px){
+ .topbar{padding-top:calc(15px + env(safe-area-inset-top,0px));padding-inline:max(17px,env(safe-area-inset-left,0px)) max(17px,env(safe-area-inset-right,0px))}
+ .sidebar{padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+ .mobile-nav{background:var(--surface-tint);padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
+ .mobile-nav button{color:var(--accent)}
+ .mobile-nav button[aria-current=page]{background:var(--palette-selection,var(--banner-beige))}
+}
 :root[data-app-palette] .sidebar .logo{border-color:var(--line)}
 :root[data-app-palette] .nav-button:hover{background:var(--surface-tint);color:var(--accent)}
 :root[data-app-palette] .nav-button.active{background:var(--palette-selection);color:var(--accent)}
@@ -317,9 +327,18 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
  .toast{right:12px;bottom:calc(68px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px)}
  html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 }
-:root[data-app-palette] .topbar,
-:root[data-app-palette] .mobile-nav{background:var(--banner-beige)}
-</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">Este aparelho mantém uma cópia local. Confira o estado da sincronização no cabeçalho e faça backups em Configurações.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=17"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+.badge-controls label{display:block;font-weight:700;margin-bottom:6px}
+.badge-controls select{width:100%;max-width:100%;min-height:44px;font-size:16px}
+.badge-models{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin:16px 0 0;padding:10px;border:1px solid var(--control-border);min-width:0;border-radius:10px}
+.badge-models legend{font-weight:700}
+.badge-model{display:flex;align-items:flex-start;gap:8px;padding:10px;min-height:44px;border:1px solid var(--control-border);border-radius:8px;cursor:pointer}
+.badge-model:has(:checked){background:var(--surface-tint);border-color:var(--accent)}
+.badge-model:has(:disabled){cursor:default;color:var(--muted)}
+.badge-model small{display:block;margin-top:4px}
+.badge-model input{accent-color:var(--accent);flex:none}
+.badge-preview{width:min(100%,420px);height:auto;margin:12px auto;border:1px solid var(--control-border)}
+.badge-preview:not([hidden]){display:block}
+</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=20"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -368,13 +387,13 @@ async function verifyAccount(){
 window.addEventListener('online',verifyAccount);
 const KEY='caboclinho_manager_v04'+(activeAccount==='owner'?'':'_'+(activeAccount||'guest'));
 const LOCAL_JOURNAL_KEY=KEY+'_journal';
-const collections=['birds','food','feedings','feedingPreferences','couples','seasons','attempts','nests','eggs','chicks','tasks','health','trips','events','stock','movements','expenses','revenues','facilities','transfers','documents','knowledge','pedigreeBirds','tournaments'];
-const optionalCollections=new Set(['revenues','pedigreeBirds','tournaments','feedingPreferences']);
+const collections=['birds','food','feedings','feedingPreferences','couples','seasons','attempts','nests','eggs','chicks','tasks','health','trips','events','stock','movements','expenses','revenues','facilities','transfers','documents','knowledge','pedigreeBirds','tournaments','rings','ringLots'];
+const optionalCollections=new Set(['revenues','pedigreeBirds','tournaments','feedingPreferences','rings','ringLots']);
 const defaultDB=()=>({version:4,settings:{name:'MEU CRIADOURO',owner:'',timezone:'America/Fortaleza',statuses:['REGULAR','PENDENTE DE DOCUMENTAÇÃO','EM ATUALIZAÇÃO','OUTRA SITUAÇÃO'],conditions:['NORMAL','EM ADAPTAÇÃO','EM OBSERVAÇÃO','EM QUARENTENA','OUTRA CONDIÇÃO'],lowStock:2},audit:[],...Object.fromEntries(collections.map(c=>[c,[]]))});
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.version===4){const d=defaultDB();return {...d,...v,settings:{...d.settings,...v.settings}}}}catch(e){console.error(e)}return defaultDB()}
 let db=load(),page='home',query='',treeBird='',treeDepth=2,expandedChildren=true,editing=null,reportMode='birds',filteredMode='',uiState={};
-const labels={home:['Início','⌂'],birds:['Plantel','♣'],tree:['Árvore genealógica','♧'],reproduction:['Reprodução','♡'],tasks:['Manejo','☷'],feedings:['Alimentação','◉'],health:['Saúde','✚'],events:['Agenda','▦'],stock:['Estoque','▤'],expenses:['Despesas','＄'],revenues:['Receitas','＋'],reports:['Relatórios','▥'],facilities:['Instalações','▣'],trips:['Campeadas','☀'],tournaments:['Torneios','🏆'],documents:['Documentação','▧'],knowledge:['Biblioteca','◈'],settings:['Configurações','⚙']};
-const modules=['home','birds','tree','reproduction','tasks','feedings','health','events','stock','expenses','revenues','reports','facilities','trips','tournaments','documents','knowledge','settings'];
+const labels={pairing:['Pareamento de Casais','♡'],rings:['Cadastro de Anilhas','◎'],sispass:['Conformidade SisPass','✓'],home:['Início','⌂'],birds:['Plantel','♣'],tree:['Árvore genealógica','♧'],reproduction:['Reprodução','♡'],tasks:['Manejo','☷'],feedings:['Alimentação','◉'],health:['Saúde','✚'],events:['Agenda','▦'],stock:['Estoque','▤'],expenses:['Despesas','＄'],revenues:['Receitas','＋'],reports:['Relatórios','▥'],facilities:['Instalações','▣'],trips:['Campeadas','☀'],tournaments:['Torneios','🏆'],documents:['Documentação','▧'],knowledge:['Biblioteca','◈'],settings:['Configurações','⚙']};
+const modules=['home','birds','tree','reproduction','pairing','rings','sispass','tasks','feedings','health','events','stock','expenses','revenues','reports','facilities','trips','tournaments','documents','knowledge','settings'];
 const id=()=>window.crypto?.randomUUID?.()||'id_'+Date.now()+'_'+Math.random().toString(36).slice(2);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const upper=s=>String(s??'').toLocaleUpperCase('pt-BR');
@@ -493,7 +512,7 @@ const act=(type,item)=>type==='facilities'&&upper(item.type)==='GAIOLA'&&!item.c
  ?`<button class="btn secondary small" data-edit="${item.stockOrigin}" data-id="${esc(item.stockOriginId)}">Editar no Estoque</button>`
  :`<div class="actions"><button class="btn secondary small" data-edit="${type}" data-id="${item.id}">Editar</button><button class="btn danger small" data-delete="${type}" data-id="${item.id}">Excluir</button></div>`;
 function home(){const outside=new Set(db.birds.filter(birdOutOfPlantel).map(bird=>bird.id));
-const activeBirds=db.birds.filter(bird=>!outside.has(bird.id));const active=db.couples.filter(c=>!c.end&&!outside.has(c.male)&&!outside.has(c.female)).length;const pending=db.tasks.filter(t=>!['CONCLUÍDA','CANCELADA'].includes(t.status)).length;const healthAlert=db.health.filter(h=>h.alert==='SIM'&&!h.completedDate).length;const low=db.stock.filter(s=>Number(s.quantity)<=Number(s.min||db.settings.lowStock)).length;const exp=financeTotals(today().slice(0,7)).paid/100;const nums=[['Aves no plantel',activeBirds.length,'♣'],['Machos',activeBirds.filter(b=>sexValue(b.sex)==='MACHO').length,'♂'],['Fêmeas',activeBirds.filter(b=>sexValue(b.sex)==='FÊMEA').length,'♀'],['Sexo desconhecido',activeBirds.filter(b=>sexValue(b.sex)==='NÃO IDENTIFICADO').length,'?'],['Casais ativos',active,'♡'],['Ovos registrados',db.eggs.length,'◉'],['Filhotes registrados',db.chicks.length,'✦'],['Tarefas pendentes',pending,'☷']];const due=db.tasks.filter(t=>!['CONCLUÍDA','CANCELADA'].includes(t.status)&&t.date<=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5),soon=db.events.filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);return `<div class="hero"><div><div style="font-size:11px;letter-spacing:2px;opacity:.7">BEM-VINDO AO CANTO & NINHO</div><h2>${esc(db.settings.name)}</h2><p>Seu criadouro organizado, da genealogia ao manejo diário.</p><button style="margin-top:20px" class="btn light" data-action="new:birds">＋ Cadastrar ave</button></div><img class="hero-photo" id="speciesHeroImage" alt="Ilustração neutra de ave; fotografia da espécie indisponível" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23d9e7d1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23859d73%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22600%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M0%20520Q210%20380%20400%20480T900%20420V600H0%22%20fill%3D%22%236b8760%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M200%20530Q450%20460%20850%20340%22%20stroke%3D%22%235b6c43%22%20stroke-width%3D%2223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%22540%22%20cy%3D%22265%22%20rx%3D%22175%22%20ry%3D%22118%22%20fill%3D%22%239b6849%22%20transform%3D%22rotate%28-13%20540%20265%29%22%2F%3E%3Cellipse%20cx%3D%22485%22%20cy%3D%22270%22%20rx%3D%2295%22%20ry%3D%2258%22%20fill%3D%22%23e1ba84%22%20transform%3D%22rotate%2817%20485%20270%29%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22200%22%20r%3D%2267%22%20fill%3D%22%239b6849%22%2F%3E%3Ccircle%20cx%3D%22702%22%20cy%3D%22183%22%20r%3D%2210%22%20fill%3D%22%23202a21%22%2F%3E%3Cpath%20d%3D%22M735%20215l63%2015-62%2027%22%20fill%3D%22%23d5ae6b%22%2F%3E%3Cpath%20d%3D%22M398%20280L250%20220l70%20145%22%20fill%3D%22%23765238%22%2F%3E%3Cpath%20d%3D%22M563%20359l-15%20105m50-110l16%2096%22%20stroke%3D%22%2367432f%22%20stroke-width%3D%2211%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M515%20463l42%207m38-18l41%204%22%20stroke%3D%22%2367432f%22%20stroke-width%3D%228%22%2F%3E%3Cg%20fill%3D%22%23e7eedb%22%20opacity%3D%22.55%22%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2290%22%20r%3D%2238%22%2F%3E%3Ccircle%20cx%3D%22810%22%20cy%3D%2297%22%20r%3D%2258%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"></div><div class="quick-actions" aria-label="Ações do dia">
+const activeBirds=db.birds.filter(bird=>!outside.has(bird.id));const active=db.couples.filter(c=>['Ativo','Renovado'].includes(syncCore.pairingStatus(c,today()))&&!outside.has(c.male)&&!outside.has(c.female)).length;const pending=db.tasks.filter(t=>!['CONCLUÍDA','CANCELADA'].includes(t.status)).length;const healthAlert=db.health.filter(h=>h.alert==='SIM'&&!h.completedDate).length;const low=db.stock.filter(s=>Number(s.quantity)<=Number(s.min||db.settings.lowStock)).length;const exp=financeTotals(today().slice(0,7)).paid/100;const nums=[['Aves no plantel',activeBirds.length,'♣'],['Machos',activeBirds.filter(b=>sexValue(b.sex)==='MACHO').length,'♂'],['Fêmeas',activeBirds.filter(b=>sexValue(b.sex)==='FÊMEA').length,'♀'],['Sexo desconhecido',activeBirds.filter(b=>sexValue(b.sex)==='NÃO IDENTIFICADO').length,'?'],['Casais ativos',active,'♡'],['Ovos registrados',db.eggs.length,'◉'],['Filhotes registrados',db.chicks.length,'✦'],['Tarefas pendentes',pending,'☷']];const due=db.tasks.filter(t=>!['CONCLUÍDA','CANCELADA'].includes(t.status)&&t.date<=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5),soon=db.events.filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);return `<div class="hero"><div><div style="font-size:11px;letter-spacing:2px;opacity:.7">BEM-VINDO AO CANTO & NINHO</div><h2>${esc(db.settings.name)}</h2><p>Seu criadouro organizado, da genealogia ao manejo diário.</p><button style="margin-top:20px" class="btn light" data-action="new:birds">＋ Cadastrar ave</button></div><img class="hero-photo" id="speciesHeroImage" alt="Ilustração neutra de ave; fotografia da espécie indisponível" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23d9e7d1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23859d73%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22600%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M0%20520Q210%20380%20400%20480T900%20420V600H0%22%20fill%3D%22%236b8760%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M200%20530Q450%20460%20850%20340%22%20stroke%3D%22%235b6c43%22%20stroke-width%3D%2223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%22540%22%20cy%3D%22265%22%20rx%3D%22175%22%20ry%3D%22118%22%20fill%3D%22%239b6849%22%20transform%3D%22rotate%28-13%20540%20265%29%22%2F%3E%3Cellipse%20cx%3D%22485%22%20cy%3D%22270%22%20rx%3D%2295%22%20ry%3D%2258%22%20fill%3D%22%23e1ba84%22%20transform%3D%22rotate%2817%20485%20270%29%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22200%22%20r%3D%2267%22%20fill%3D%22%239b6849%22%2F%3E%3Ccircle%20cx%3D%22702%22%20cy%3D%22183%22%20r%3D%2210%22%20fill%3D%22%23202a21%22%2F%3E%3Cpath%20d%3D%22M735%20215l63%2015-62%2027%22%20fill%3D%22%23d5ae6b%22%2F%3E%3Cpath%20d%3D%22M398%20280L250%20220l70%20145%22%20fill%3D%22%23765238%22%2F%3E%3Cpath%20d%3D%22M563%20359l-15%20105m50-110l16%2096%22%20stroke%3D%22%2367432f%22%20stroke-width%3D%2211%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M515%20463l42%207m38-18l41%204%22%20stroke%3D%22%2367432f%22%20stroke-width%3D%228%22%2F%3E%3Cg%20fill%3D%22%23e7eedb%22%20opacity%3D%22.55%22%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2290%22%20r%3D%2238%22%2F%3E%3Ccircle%20cx%3D%22810%22%20cy%3D%2297%22%20r%3D%2258%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"></div><div class="quick-actions" aria-label="Ações do dia">
 <button class="btn secondary" data-scan-cage>Ler QR da gaiola</button>
 <button class="btn secondary" data-action="dailyTasks">Tarefas de hoje</button>
 <button class="btn secondary" data-action="quickFeeding">Registrar alimentação</button>
@@ -524,7 +543,7 @@ function birds(){
  const rows=found.map(b=>[`${birdIdentity(b)}${birdDetails(b)}`,esc(b.ring||'—'),esc(b.sex),
   `${esc(birdName(findAncestor(b.father)))} / ${esc(birdName(findAncestor(b.mother)))}`,`<span class="tag">${esc(b.status)}</span>`,esc([b.condition,birdCage(b.id)?.name].filter(Boolean).join(' · ')),birdActions(b)]);
  return `${header('Plantel de aves','Identificação individual com parentesco validado.','Cadastrar ave','new:birds')}
- <div class="toolbar">
+ <div class="toolbar"><button class="btn secondary" type="button" data-open-badges>Crachás</button>
  <button class="btn ${sold||out?'secondary':''}" data-sub="birdsActive" aria-pressed="${!sold&&!out}">Aves ativas</button>
  <button class="btn ${sold?'':'secondary'}" data-sub="birdsSold" aria-pressed="${sold}">Vendidas</button>
  <button class="btn ${out?'':'secondary'}" data-sub="birdsOut" aria-pressed="${out}">Outras saídas</button>
@@ -541,7 +560,18 @@ function birds(){
  <p>Situação: ${esc(b.status||'—')} · Manejo: ${esc(b.condition||'—')}</p></details></article>`).join('')||(provisional?'':'<p class="empty">Nenhuma ave encontrada.</p>')}</div>`;
 }
 function ancestors(b,level=0,side=''){if(!b)return `<div class="tree-card unknown">DESCONHECIDO<div class="sub">${side}</div></div>`;return `<button class="tree-card ${level===0?'primary':''}" data-tree="${b.id}">${birdPhotoImg(b,'tree-species-photo')}<strong>${esc(birdName(b))}</strong><div class="sub">${esc(b.ring||'SEM ANILHA')} · ${esc(b.sex||'')}</div>${b.externalAncestor?`<span class="tag">Outro criadouro</span>${b.breeder?`<div class="sub">${esc(b.breeder)}</div>`:''}`:''}</button>`}
-function descendants(root,depth=0,seen=new Set()){if(depth>=3)return '';const children=ancestryBirds().filter(b=>sameId(b.father,root.id)||sameId(b.mother,root.id)).filter(b=>!seen.has(b.id));if(!children.length)return depth===0?'<div class="empty">Sem descendentes registrados.</div>':'';const next=new Set(seen);next.add(root.id);return `<div class="tree-level">${children.map(b=>`<div>${ancestors(b,depth+1)}${expandedChildren?descendants(b,depth+1,next):''}</div>`).join('')}</div>`}
+function descendants(root,depth=0,seen=new Set()){
+ if(depth>=3)return '';
+ const children=ancestryBirds().filter(b=>sameId(b.father,root.id)||sameId(b.mother,root.id)).filter(b=>!seen.has(b.id));
+ const provisional=db.chicks.filter(chick=>!chick.plantelBirdId&&!db.birds.some(b=>sameId(b.sourceChick,chick.id))&&
+  [lineage('chicks',chick).male?.id,lineage('chicks',chick).female?.id].some(parent=>sameId(parent,root.id)));
+ if(!children.length&&!provisional.length)return depth===0?'<div class="empty">Sem descendentes registrados.</div>':'';
+ const next=new Set(seen);next.add(root.id);
+ return `<div class="tree-level">${children.map(b=>`<div>${ancestors(b,depth+1)}${expandedChildren?descendants(b,depth+1,next):''}</div>`).join('')}
+ ${provisional.map(chick=>`<button class="tree-card" data-edit="chicks" data-id="${esc(chick.id)}"><strong>${esc(chick.name)}</strong>
+ <div class="sub">${esc(chick.ring||'Sem anilha')} · ${fmtDate(chick.date)} · Filhote provisório</div></button>`).join('')}</div>`;
+}
+
 function genealogy(){
  const choices=byBirdName(db.birds.filter(bird=>!birdOutOfPlantel(bird)));
  const bird=findAncestor(treeBird)||choices[0];
@@ -961,7 +991,7 @@ function reproButton(action,coupleId,nestId='',primary=false){
 }
 function reproChickDetails(chick){
  return `<li><div><strong>${esc(chick.name)}</strong><div class="muted">Nascimento: ${fmtDate(chick.date)} · ${chick.ring?'Anilha: '+esc(chick.ring):'Sem anilha'}${chick.separatedAt?' · Separação: '+fmtDate(chick.separatedAt):''}</div></div>
- <div class="actions">${String(chick.ring||'').trim()&&!chick.plantelBirdId?`<button type="button" class="btn secondary small" data-repro-chick="${esc(chick.id)}" data-repro-field="ring">Editar anilha</button>`:''}
+ <div class="actions">${!chick.plantelBirdId?`<button type="button" class="btn secondary small" data-repro-chick="${esc(chick.id)}" data-repro-field="ring">${chick.ring?'Consultar anilha':'Registrar anilha'}</button>`:''}
  <button type="button" class="btn secondary small" data-repro-chick="${esc(chick.id)}" data-repro-field="separatedAt">${chick.separatedAt?'Editar separação':'Registrar separação'}</button>${chickPlantelAction(chick)}</div></li>`;
 }
 function reproNestDetails(nest){
@@ -991,6 +1021,7 @@ function reproOverview(couple,nests,upcoming,eggCounts,date){
 }
 function reproStatus(summary){
  if(summary.couple.end)return 'Encerrado';
+ if(summary.couple.periods?.length||summary.couple.suspendedAt)return syncCore.pairingStatus(summary.couple,summary.date);
  return summary.breeding?'Em reprodução':'Ativo';
 }
 function reproPairCard(summary,selected){
@@ -1038,7 +1069,9 @@ function reproPairDetails(summary){
   <div class="actions">${couple.end?'':reproButton('eggs',couple.id,suggested,!open.length)+reproButton('chicks',couple.id,suggested,!!open.length)}
   ${pairRingCandidates(nests,history).length?reproButton('ring',couple.id):''}
   ${open.length?reproButton('close',couple.id,open.length===1?open[0].id:''):''}
-  <button type="button" class="btn secondary small" data-edit="couples" data-id="${esc(couple.id)}">Editar casal</button></div>
+  <button type="button" class="btn secondary small" data-edit="couples" data-id="${esc(couple.id)}">Editar casal</button>
+  ${couple.end?'':`<button type="button" class="btn secondary small" data-close-couple="${esc(couple.id)}">Encerrar casal</button>`}
+  <button type="button" class="btn danger small" data-delete="couples" data-id="${esc(couple.id)}">Excluir casal</button></div>
   ${open.map(reproNestDetails).join('')}
   ${nests.length>open.length?`<details data-repro-details="closed:${esc(couple.id)}" ${reproOpenDetails.has('closed:'+couple.id)?'open':''}><summary>Ninhadas encerradas (${nests.length-open.length})</summary>${nests.filter(nest=>nest.closedAt).map(reproNestDetails).join('')}</details>`:''}
   ${history.length?`<details data-repro-details="legacy:${esc(couple.id)}" ${reproOpenDetails.has('legacy:'+couple.id)?'open':''}><summary>Filhotes sem ninhada vinculada (${history.length})</summary><ul class="repro-chicks">${history.map(reproChickDetails).join('')}</ul></details>`:''}
@@ -1149,6 +1182,13 @@ function saveQuickRepro(action,coupleId,nestId,date,amount,result='',dates){
  if(!closing&&(birdOutOfPlantel(findBird(couple.male))||birdOutOfPlantel(findBird(couple.female))))return 'Este casal tem uma ave fora do Plantel.';
  if(!closing&&((couple.start&&date<couple.start)||(couple.end&&date>couple.end)))return 'Informe uma data dentro do período do casal.';
  if(!nestId||closing&&nestId==='new')return 'Selecione a ninhada.';
+ if(!closing&&nestId==='new'&&couple.periods?.length){
+  if(couple.suspendedAt||!couple.periods.some(period=>date>=period.start&&date<=period.end))
+   return 'Registre a postura ou nascimento em um período válido do pareamento.';
+  const pending=pairChecks(couple,date);
+  if(pending.length&&!confirm('Pendências para iniciar a reprodução:\n- '+pending.join('\n- ')+'\n\nRegistrar a ocorrência para acompanhamento?'))
+   return 'Registro cancelado.';
+ }
  let nest=nestId==='new'?null:getRecord('nests',nestId);
  if(nestId!=='new'&&(!nest||nest.closedAt||!sameId(lineage('nests',nest).couple?.id,couple.id)))return 'Selecione uma ninhada aberta deste casal.';
  const earlierPosture=action==='eggs'&&nest?.quickRepro&&nest.date&&date<nest.date&&
@@ -1244,6 +1284,7 @@ function openQuickRepro(action,coupleId,nestId){
 function saveQuickChick(chickId,field,value){
  const chick=getRecord('chicks',chickId);
  if(!chick||!['ring','separatedAt'].includes(field))return 'O filhote não foi encontrado.';
+ if(field==='ring'&&chick.stockRingId)return 'Corrija o vínculo na ficha da anilha antes de alterar o código.';
  if(field==='ring'&&chick.plantelBirdId)return 'Edite a anilha na ficha do Plantel.';
  const updated={...chick,[field]:value.trim()};
  const issue=validateIntegrated('chicks',updated,chick)||validate('chicks',updated,chick.id);
@@ -1251,6 +1292,7 @@ function saveQuickChick(chickId,field,value){
  if(field==='separatedAt'&&updated.separatedAt&&!validFinanceDate(updated.separatedAt))return 'Informe uma data válida.';
  if(field==='ring'&&updated.ring){
   const ring=upper(updated.ring);
+  if(db.rings.some(item=>syncCore.ringKey(item.code)===syncCore.ringKey(ring)))return 'Use o seletor de anilhas de estoque.';
   if(db.birds.some(bird=>upper(bird.ring).trim()===ring))return 'Esta anilha já está cadastrada no Plantel.';
   if(db.chicks.some(other=>other!==chick&&upper(other.ring).trim()===ring))return 'Esta anilha já está cadastrada em outro filhote.';
  }
@@ -1266,15 +1308,30 @@ function openQuickChick(chickId,field){
  const chick=getRecord('chicks',chickId);
  if(!chick||!['ring','separatedAt'].includes(field))return;
  const ring=field==='ring';
+ if(ring&&chick.stockRingId){const item=getRecord('rings',chick.stockRingId);return item?openRingRecord(item):toast('Anilha de estoque não localizada.');}
  modal(ring?'Anilha do filhote':'Separação do filhote',`<form id="quickChickForm">
   <p><strong>${esc(chick.name)}</strong></p>
   ${input('fieldValue',ring?'Código de anilha':'Data da separação',ring?'text':'date',chick[field]||(ring?'':today()))}
+  ${ring?`<div><label for="quickStockRing">Selecionar anilha do estoque</label>
+   <select class="field" id="quickStockRing" name="stockRingId">${chickRingOptions(chick)}</select></div>
+   ${input('usedAt','Data da utilização','date',today())}`:''}
   <p class="helper">${ring?'Deixe em branco para remover o código desta ficha.':'Deixe em branco para retirar a separação, preservando o histórico.'}</p>
   <p class="form-feedback" role="alert" hidden></p>
   <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button><button type="submit" class="btn">Salvar registro</button></div></form>`);
  const form=document.getElementById('quickChickForm');
  form.onsubmit=event=>{
   event.preventDefault();
+  const selected=form.elements.stockRingId?.value;
+  if(selected){
+   const error=commitManagement('chicks','ANILHAR COM ESTOQUE',chick,()=>{
+    const issue=applyChickRingUse(chick,getRecord('rings',selected),form.elements.usedAt.value);
+    if(issue)throw Error(issue);
+    const promoted=db.birds.find(row=>sameId(row.sourceChick,chick.id));
+    if(promoted){promoted.ring=chick.ring;promoted.ringDiameter=chick.ringDiameter;}
+   });
+   if(error)formFeedback(form,error);
+   return;
+  }
   const error=saveQuickChick(chickId,field,form.elements.fieldValue.value);
   if(error)return formFeedback(form,error);
   closeModal();render();toast('Ficha do filhote atualizada.');
@@ -1628,7 +1685,7 @@ document.addEventListener('change',event=>{
 function feedingPage(){
  const tabs=[['feedings','Registros de fornecimento'],['food','Catálogo de alimentos'],['feedingPreferences','Observação de preferência']];
  const chosen=tabs.some(([key])=>key===filteredMode)?filteredMode:'feedings';
- return `${header('Alimentação','Catálogo e histórico individual de alimentação.')}
+ return `${header('Alimentação','Catálogo e histórico individual de alimentação.')}<div class="quick-actions"><button class="btn secondary" data-management="feedingStock">Registrar saída para alimentação</button></div>
   <div class="toolbar">${tabs.map(([key,label])=>`<button data-sub="${key}" aria-pressed="${key===chosen}" class="btn ${key===chosen?'':'secondary'}">${label}</button>`).join('')}</div>
   ${chosen==='feedingPreferences'?preferenceHistory():`${chosen==='food'?mixturePanel():''}${generic(chosen)}
    <div class="notice info">Cadastre as quantidades definidas pelo criador ou veterinário. Este programa não prescreve dietas.</div>`}`;
@@ -1825,8 +1882,10 @@ function setupStockForm(type,record,form){
 function prepareStockSave(type,record,old,form){
  if(type==='stock'&&!old){
   if(!record.unit)return 'SELECIONE A UNIDADE.';
-  if(!(record.acquisitionQuantity>0))return 'Informe uma quantidade adquirida maior que zero.';
+  if(!(record.acquisitionQuantity>=0))return 'Informe uma quantidade adquirida válida ou zero.';
   // The existing balance is only a preview. This stock row represents the new entry.
+  if(!record.acquisitionQuantity&&(Number(record.cost)||Number(record.unitCost)))return 'Informe a quantidade adquirida antes de registrar o custo.';
+  record.acquisitionQuantity=Number(record.acquisitionQuantity)||0;
   record.quantity=record.acquisitionQuantity;
  }
  for(const key of ['quantity','acquisitionQuantity','cost','unitCost']){
@@ -1874,7 +1933,7 @@ function prepareStockSave(type,record,old,form){
  return '';
 }
 
-function stockPage(){const chosen=['stock','movements'].includes(filteredMode)?filteredMode:'stock';return `${header('Estoque','Saldos, aquisições e movimentações.')}<div class="toolbar"><button data-sub="stock" class="btn ${chosen==='stock'?'':'secondary'}">Produtos</button><button data-sub="movements" class="btn ${chosen==='movements'?'':'secondary'}">Movimentações</button></div><div class="quick-actions"><button class="btn secondary" data-action="quickPurchase">Registrar compra</button><button class="btn secondary" data-action="quickConsumption">Registrar consumo</button></div>${generic(chosen)}${stockExpenseReview()}`}
+function stockPage(){const chosen=['stock','movements'].includes(filteredMode)?filteredMode:'stock';return `${header('Estoque','Saldos, aquisições e movimentações.')}<div class="toolbar"><button data-sub="stock" class="btn ${chosen==='stock'?'':'secondary'}">Produtos</button><button data-sub="movements" class="btn ${chosen==='movements'?'':'secondary'}">Movimentações</button></div><div class="quick-actions"><button class="btn secondary" data-action="quickPurchase">Registrar compra</button><button class="btn secondary" data-action="quickConsumption">Registrar consumo</button></div>${chosen==='stock'?groupStockPanel():generic(chosen)}${stockExpenseReview()}`}
 const cageGroups=[
  {key:'INDIVIDUAL',label:'Gaiolas individuais'},
  {key:'TRANSPORTE',label:'Gaiolas de transporte'},
@@ -1951,7 +2010,7 @@ function setupFacilityForm(form,record){
  name.addEventListener('input',refresh);
  refresh();
 }
-const moduleNames={
+const moduleNames={rings:'Anilhas',ringLots:'Lotes de anilhas',
  birds:'Aves',food:'Alimentos',feedings:'Fornecimentos de alimentos',feedingPreferences:'Observações de preferência',
  couples:'Casais',seasons:'Temporadas',attempts:'Tentativas reprodutivas',nests:'Ninhadas',eggs:'Ovos',
  chicks:'Filhotes',tasks:'Atividades de manejo',health:'Saúde',trips:'Campeadas',events:'Agenda',
@@ -1966,9 +2025,9 @@ function reports(){
  const monthly=financeTotals(month,expenses),annual=financeTotals(yearly,expenses);
  const grouped=Object.entries(expenses.filter(e=>e.expenseStatus!==expenseOpen&&(e.expensePaidDate||e.date)?.startsWith(yearly))
   .reduce((totals,e)=>{const category=e.category||'OUTRAS';totals[category]=(totals[category]||0)+moneyCents(e.value);return totals},{}));
- return `${header('Relatórios e exportações','Valores e contagens calculados a partir dos registros disponíveis.')}<div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
+ return `${header('Relatórios e exportações','Valores e contagens calculados a partir dos registros disponíveis.')}<div class="quick-actions"><button class="btn secondary" data-management="report" data-id="reproduction">Relatório reprodutivo</button><button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
- ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportar">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="print">Imprimir / salvar PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">PDF disponível via impressão do navegador. CSV contém dados do módulo escolhido.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
+ ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="print">Imprimir / salvar PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">PDF disponível via impressão do navegador. CSV contém dados do módulo escolhido.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
 function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label>Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" data-action="reset">Apagar dados locais</button></div><input type="file" id="restoreFile" accept="application/json,.json" hidden><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Autenticação e permissões multiusuário ainda não estão disponíveis.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
@@ -1998,9 +2057,9 @@ function applyAppPalette(){
   if(key==='current')root.style.removeProperty(property);
   else root.style.setProperty(property,value);
  }
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',accent);
  if(key==='current')delete root.dataset.appPalette;
  else root.dataset.appPalette=key;
- document.querySelector('meta[name=theme-color]').content=accent;
 }
 function appPalettePanel(){
  return `<section class="panel" aria-labelledby="appPaletteTitle"><h3 id="appPaletteTitle">Cores do aplicativo</h3>
@@ -2025,7 +2084,7 @@ document.addEventListener('change',event=>{
  }
  applyAppPalette();
 });
-function render(){applyAppPalette();const html={home, birds,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel():'');}
+function render(){applyAppPalette();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel():'');}
 function makeSelect(kind,value=''){let entries=[];if(kind==='bird'||kind==='male'||kind==='female')entries=db.birds.filter(b=>kind==='bird'||sexValue(b.sex)===(kind==='male'?'MACHO':'FÊMEA')).map(b=>[b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA')]);else{const mapping={food:'food',season:'seasons',couple:'couples',attempt:'attempts',nest:'nests',egg:'eggs',stock:'stock',facility:'facilities'};entries=db[mapping[kind]].filter(r=>kind!=='facility'||!cageUnavailable(r)||r.id===value).map(r=>[r.id,kind==='couple'?birdName(findBird(r.male))+' + '+birdName(findBird(r.female)):kind==='attempt'?'TENTATIVA '+(r.start||r.id.slice(0,5)):r.name||'SEM IDENTIFICAÇÃO'])}return `<select name="${kind}" ${['bird','male','female'].includes(kind)?'':' '}><option value="">SELECIONE</option>${(kind==='attempt'?entries:byName(entries,entry=>entry[1])).map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
 function formField(f,r){const [k,title,type,extra]=f,val=r[k]??'',required=extra===true?'required':'';if(type==='textarea')return textarea(k,title,val);if(type==='stockProduct')return select(k,title,[], '',true);if(type==='choices')return select(k,title,extra,val,required==='required');if(['bird','male','female','food','season','couple','attempt','nest','egg','stock','facility'].includes(type))return `<div><label for="f_${k}">${title}${required?' *':''}</label>${makeSelect(type,val).replace(/name="[^"]*"/,`id="f_${k}" name="${k}" ${required}`)}</div>`;return input(k,title,type,val,required==='required',type==='number'?'step="any" min="0"':'')}
 let modalTrigger=null;
@@ -2040,7 +2099,11 @@ function openForm(type,record=null){editing={type,id:record?.id||null};let field
  const scientific=record?r.scientific:(speciesById(db.settings.speciesFeatured)?.scientific||'');
  fields=`${input('name','Nome (opcional)','text',r.name)}${input('scientific','Nome científico','text',scientific,true)}${input('ring','Anilha completa','text',r.ring)}${select('sex','Sexo',['MACHO','FÊMEA','NÃO IDENTIFICADO'],sexValue(r.sex),true)}${parentRoles.map(role=>parentField(role,r)).join('')}${select('status','Situação cadastral',db.settings.statuses,r.status||db.settings.statuses[0],true)}${select('condition','Condição de manejo',db.settings.conditions,r.condition||db.settings.conditions[0],true)}`}
 else fields=configs[type].fields.map(f=>formField(f,record||{})).join('');const hint=type==='birds'?'<div class="notice info">Cadastro simplificado com exatamente oito campos. A anilha preserva zeros à esquerda e caracteres especiais. Nenhum registro confirma regularidade oficial.</div>':'';modal((record?'Editar: ':'Novo registro: ')+(type==='birds'?'AVE':configs[type].title),`<form id="recordForm" data-type="${type}"><div class="form-grid">${fields}</div>${hint}<p class="form-feedback" role="alert" hidden></p><div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button><button type="submit" class="btn">Salvar registro</button></div></form>`);
- if(type==='stock'||type==='movements')setupStockForm(type,record,document.getElementById('recordForm'));
+ if(type==='stock'||type==='movements'){
+  const form=document.getElementById('recordForm');
+  setupStockForm(type,record,form);
+  configurePurchasePreview(form,type,record);
+ }
  if(type==='facilities')setupFacilityForm(document.getElementById('recordForm'),record);
  if(type==='expenses')document.querySelector('#recordForm .form-grid').insertAdjacentHTML('beforeend',expensePaymentFields(record));
  if(type==='couples'){
@@ -2110,7 +2173,7 @@ function validateFacilityChange(type,record,old){
  if(overlap)return 'Esta gaiola individual já tem uma ocupação no período informado.';
  return '';
 }
-function submitRecord(form){const type=form.dataset.type;const old=editing?.id?db[type].find(x=>x.id===editing.id):null;const values=readValues(form,type);if(!values)return;const updated={...(old||{}),...values,id:old?.id||id(),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+function submitRecord(form){let type=form.dataset.type;const old=editing?.id?db[type].find(x=>x.id===editing.id):null;const values=readValues(form,type);if(!values)return;delete values.previewStockBalance;const updated={...(old||{}),...values,id:old?.id||id(),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
 if(type==='nests'&&!old){
  const dates=readNewNestDates(form);
  const error=dates&&validateTiming(dates.timing);
@@ -2118,6 +2181,26 @@ if(type==='nests'&&!old){
  if(dates)Object.assign(updated,dates);
 }
 if(type==='stock'||type==='movements'){const stockError=prepareStockSave(type,updated,old,form);if(stockError)return formFeedback(form,stockError)}
+if(type==='stock'&&!old){
+ const sameProduct=db.stock.filter(row=>syncCore.speciesCode(row.name)===syncCore.speciesCode(updated.name)&&
+  syncCore.speciesCode(row.category)===syncCore.speciesCode(updated.category));
+ const target=sameProduct.find(row=>stockGroupKey(row)===stockGroupKey(updated));
+ if(sameProduct.length&&!target)return formFeedback(form,'O produto já existe com unidade incompatível. Confira a unidade cadastrada.');
+ if(target){
+  if(!(updated.acquisitionQuantity>0))return formFeedback(form,'O produto já existe. Informe a quantidade desta compra.');
+  const cost=stockExpenseValue('stock',updated);
+  const quantity=quantityInUnit(updated.acquisitionQuantity,updated.unit,target.unit);
+  Object.assign(updated,{stock:target.id,type:'ENTRADA',quantity,cost,unitCost:cost?cost/quantity:0});
+  type='movements';
+ }
+}
+if(type==='chicks'){
+ if(!updated.ring&&!updated.stockRingId)updated.ringedAt='';
+ if(updated.sispassDeclaredAt&&(!updated.date||updated.sispassDeclaredAt<updated.date||updated.sispassDeclaredAt>today()))
+  return formFeedback(form,'Informe uma declaração entre o nascimento e hoje.');
+ if(updated.ringedAt&&(!updated.date||updated.ringedAt<updated.date||updated.ringedAt>today()))
+  return formFeedback(form,'Informe o anilhamento entre o nascimento e hoje.');
+}
 const cage=type==='birds'&&form.elements.birdCage?planBirdCage(updated,form.elements.birdCage.value):null;
 if(cage?.error)return formFeedback(form,cage.error);
 const parents=type==='birds'?prepareParents(updated,readParentFields(form)):{pending:[]};
@@ -2143,9 +2226,20 @@ if(type==='birds'){
   e=>!e.birdAcquisitionId&&upper(e.category)==='AVES'&&stockExpenseKey(e.date,e.value)===key
   )&&!confirm('Já existe em Despesas um lançamento de AVES com o mesmo valor e data. Confirme somente se esta compra for diferente.'))return;
 }
-const beforeChange=JSON.stringify(db);if(type==='movements'){const stock=db.stock.find(x=>x.id===updated.stock);if(old){const p=db.stock.find(x=>x.id===old.stock);if(p)p.quantity=Number(p.quantity)+(old.type==='ENTRADA'?-Number(old.quantity):Number(old.quantity))}stock.quantity=Number(stock.quantity)+(updated.type==='ENTRADA'?Number(updated.quantity):-Number(updated.quantity))}
+const beforeChange=JSON.stringify(db);
+if(type==='chicks'&&updated.stockRingId&&updated.stockRingId!==old?.stockRingId){
+ const error=applyChickRingUse(updated,getRecord('rings',updated.stockRingId),updated.ringedAt);
+ if(error)return formFeedback(form,error);
+ const promoted=db.birds.find(row=>sameId(row.sourceChick,updated.id));
+ if(promoted){promoted.ring=updated.ring;promoted.ringDiameter=updated.ringDiameter;}
+}
+if(type==='movements'){const stock=db.stock.find(x=>x.id===updated.stock);if(old){const p=db.stock.find(x=>x.id===old.stock);if(p)p.quantity=Number(p.quantity)+(old.type==='ENTRADA'?-Number(old.quantity):Number(old.quantity))}stock.quantity=Number(stock.quantity)+(updated.type==='ENTRADA'?Number(updated.quantity):-Number(updated.quantity))}
 const originalStock=old?.stock;
 if(old)Object.assign(old,updated);else db[type].push(updated);
+if(type==='chicks'){
+ const promoted=db.birds.find(row=>sameId(row.sourceChick,updated.id));
+ if(promoted&&updated.sispassDeclaredAt!==undefined)promoted.sispassDeclaredAt=updated.sispassDeclaredAt;
+}
 if(parents.pending.length)db.pedigreeBirds.push(...parents.pending);
 const cageError=reconcileCageChanges(type,updated,{stock:originalStock});
 if(cageError){db=JSON.parse(beforeChange);return formFeedback(form,cageError)}
@@ -2164,8 +2258,70 @@ if(type==='birds'){
  const chick=getRecord('chicks',updated.sourceChick);
  if(chick&&sameId(chick.plantelBirdId,updated.id))chick.ring=updated.ring;
  updateBirdAcquisitionExpense(updated,linkedExpense);
-}if(!persist(type,old?'EDITAR':'CRIAR',updated)){db=JSON.parse(beforeChange);return formFeedback(form,'Não foi possível salvar. O preenchimento foi preservado.')}closeModal();render();toast('REGISTRO SALVO COM SUCESSO.')}
+}
+const managementIssue=syncCore.managementIssues(JSON.parse(beforeChange),db)[0];
+if(managementIssue){db=JSON.parse(beforeChange);return formFeedback(form,managementIssue.label);}
+if(!persist(type,old?'EDITAR':'CRIAR',updated)){db=JSON.parse(beforeChange);return formFeedback(form,'Não foi possível salvar. O preenchimento foi preservado.')}closeModal();render();toast('REGISTRO SALVO COM SUCESSO.')}
+function openCoupleChange(couple, closing=false){
+ const title=closing?'Encerrar casal':'Excluir casal';
+ const label=esc(pairLabel(couple));
+ const dependencyMessage=()=>syncCore.coupleDependencyMessage(syncCore.coupleDependents(db,couple.id));
+ const blocked=message=>modal(title,`<p><strong>${label}</strong></p><p role="alert">${esc(message)}</p>
+  <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Voltar</button></div>`);
+ const message=closing?'':dependencyMessage();
+ if(message)return blocked(message);
+ modal(title,`<form id="coupleChangeForm"><p><strong>${label}</strong></p>
+  <p>${closing?'Registre a data em que o casal foi encerrado. O histórico será preservado.':
+   'Use esta opção para um cadastro feito por engano. As fichas das duas aves serão preservadas.'}</p>
+  ${closing?`<div class="form-grid">${input('end','Data de encerramento','date',today(),true,
+   `min="${esc(couple.start||'')}" max="${today()}"`)}</div>`:''}
+  <p class="form-feedback" role="alert" hidden></p>
+  <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button>
+   <button type="submit" class="btn ${closing?'':'danger'}">${title}</button></div></form>`);
+ const form=document.getElementById('coupleChangeForm');
+ form.querySelector('[data-action="close"]').focus();
+ form.onsubmit=event=>{
+  event.preventDefault();
+  const current=getRecord('couples',couple.id);
+  if(!current||!syncCore.same(couple,current))return formFeedback(form,'O casal foi atualizado. Abra os detalhes novamente.');
+  const message=closing?'':dependencyMessage();
+  if(message)return blocked(message);
+  const date=form.elements.end?.value;
+  if(closing&&(current.end||!date||date>today()||(current.start&&date<current.start)))
+   return formFeedback(form,'Informe uma data entre o início do casal e hoje.');
+  const previousCouples=db.couples, previousAudit=db.audit.slice();
+  const record=closing?{...current,end:date,updatedAt:new Date().toISOString()}:current;
+  db.couples=closing?db.couples.map(row=>row.id===current.id?record:row):
+   db.couples.filter(row=>row.id!==current.id);
+  if(!persist('couples',closing?'ENCERRAR':'EXCLUIR',record)){
+   db.couples=previousCouples;
+   db.audit=previousAudit;
+   return formFeedback(form,'Não foi possível salvar a alteração.');
+  }
+  if(!closing){
+   if(reproSelection===current.id)reproSelection='';
+   reproOpenDetails.delete('closed:'+current.id);
+   reproOpenDetails.delete('legacy:'+current.id);
+  }
+  closeModal();
+  render();
+  toast(closing?'Casal encerrado.':'Casal excluído.');
+ };
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-close-couple]');
+ if(!button)return;
+ const couple=getRecord('couples',button.dataset.closeCouple);
+ if(couple&&!couple.end)openCoupleChange(couple,true);
+});
 function deleteRecord(type,recordId){const obj=db[type].find(x=>x.id===recordId);if(!obj)return;
+if(type==='couples')return openCoupleChange(obj);
+if(type==='chicks'&&obj.stockRingId)return toast('Corrija o vínculo da anilha antes de excluir o filhote.');
+if(reproTabs[type]){
+ const next={...db,[type]:db[type].filter(record=>record.id!==recordId)};
+ const issue=syncCore.reproductionIssues(db,next)[0];
+ if(issue)return toast(issue.label);
+}
 if((type==='birds'&&db.chicks.some(c=>sameId(c.plantelBirdId,recordId)))||
  (type==='chicks'&&obj.plantelBirdId))return toast('A ficha tem vínculo entre Reprodução e Plantel. Preserve o histórico.');
 if((type==='stock'&&cageUnits(recordId).length)||(type==='facilities'&&obj.cageStockId))return toast('Esta ficha tem vínculo entre Estoque e Instalações. Corrija a entrada pelo Estoque.');
@@ -2173,7 +2329,7 @@ if((type==='movements'&&obj.saleId)||(type==='birds'&&db.revenues.some(r=>r.kind
  ||(type==='stock'&&db.revenues.some(r=>r.kind==='cage'&&r.itemId===recordId))){
  return toast('Este registro tem histórico de venda em Receitas.');
 }
-const references={birds:[['feedingPreferences','bird'],['birds','father'],['birds','mother'],['feedings','bird'],['couples','male'],['couples','female'],['health','bird'],['tasks','bird'],['trips','bird'],['events','bird'],['transfers','bird'],['documents','bird']],food:[['feedings','food'],['feedingPreferences','feeder'],['feedingPreferences','vitaminHolder']],couples:[['attempts','couple'],['chicks','couple']],seasons:[['attempts','season']],attempts:[['nests','attempt']],nests:[['eggs','nest']],eggs:[['chicks','egg']],stock:[['movements','stock']],facilities:[['transfers','facility'],['tasks','facility']]};const used=hasDependents(type,recordId)||(references[type]||[]).some(([col,key])=>db[col].some(x=>x.id!==recordId&&(Array.isArray(x[key])?x[key].includes(recordId):String(x[key]||'').toLowerCase()===String(recordId).toLowerCase())));if(used)return toast('EXCLUSÃO BLOQUEADA: REGISTRO POSSUI VÍNCULOS. PRESERVE O HISTÓRICO.');const acquisition=type==='birds'&&db.expenses.some(e=>e.birdAcquisitionId===recordId);
+const references={birds:[['feedingPreferences','bird'],['birds','father'],['birds','mother'],['feedings','bird'],['couples','male'],['couples','female'],['health','bird'],['tasks','bird'],['trips','bird'],['events','bird'],['transfers','bird'],['documents','bird']],food:[['feedings','food'],['feedingPreferences','feeder'],['feedingPreferences','vitaminHolder']],seasons:[['attempts','season']],attempts:[['nests','attempt']],nests:[['eggs','nest']],eggs:[['chicks','egg']],stock:[['movements','stock']],facilities:[['transfers','facility'],['tasks','facility']]};const used=hasDependents(type,recordId)||(references[type]||[]).some(([col,key])=>db[col].some(x=>x.id!==recordId&&(Array.isArray(x[key])?x[key].includes(recordId):String(x[key]||'').toLowerCase()===String(recordId).toLowerCase())));if(used)return toast('EXCLUSÃO BLOQUEADA: REGISTRO POSSUI VÍNCULOS. PRESERVE O HISTÓRICO.');const acquisition=type==='birds'&&db.expenses.some(e=>e.birdAcquisitionId===recordId);
 if(!confirm(acquisition?'Excluir esta ave? A despesa de aquisição será mantida no histórico financeiro.':'EXCLUIR ESSE REGISTRO? ESSA AÇÃO NÃO PODE SER DESFEITA.'))return;const beforeDelete=JSON.stringify(db);if(type==='movements'){const product=db.stock.find(x=>x.id===obj.stock);if(product){const change=obj.type==='ENTRADA'?-Number(obj.quantity):Number(obj.quantity);if(Number(product.quantity)+change<stockReserved(product.id))return toast('A EXCLUSÃO DEIXARIA O SALDO ABAIXO DAS UNIDADES RESERVADAS.');product.quantity=Number(product.quantity)+change}}db[type]=db[type].filter(x=>x.id!==recordId);
 const cageError=reconcileCageChanges(type,obj,null);
 if(cageError){db=JSON.parse(beforeDelete);return toast(cageError)}
@@ -2217,16 +2373,7 @@ function handleAction(action){if(action.startsWith('new:'))return openForm(actio
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page)return go(b.dataset.page);if(b.dataset.action)return handleAction(b.dataset.action);if(b.dataset.edit)return openForm(b.dataset.edit,db[b.dataset.edit].find(x=>x.id===b.dataset.id));if(b.dataset.delete)return deleteRecord(b.dataset.delete,b.dataset.id);if(b.dataset.tree){if(b.closest('#modalRoot'))closeModal();treeBird=b.dataset.tree;return go('tree')}if(b.dataset.sub){filteredMode=b.dataset.sub;query='';return render()}if(b.dataset.complete){const t=db.tasks.find(t=>t.id===b.dataset.complete);if(t){t.status='CONCLUÍDA';t.done=today();persist('tasks','CONCLUIR',t);render();toast('TAREFA CONCLUÍDA.')}}});
 document.addEventListener('submit',e=>{if(e.target.id==='recordForm'){e.preventDefault();submitRecord(e.target)}if(e.target.id==='settingsForm'){e.preventDefault();const f=new FormData(e.target);db.settings.name=upper(f.get('name'));db.settings.owner=upper(f.get('owner'));db.settings.timezone=f.get('timezone');db.settings.lowStock=Number(f.get('lowStock')||0);persist('settings','EDITAR',{});render();toast('CONFIGURAÇÕES SALVAS.')}});
 document.addEventListener('input',e=>{if(e.target.id==='search'){query=upper(e.target.value);const pos=e.target.selectionStart;render();const s=document.getElementById('search');if(s){s.focus();s.setSelectionRange(pos,pos)}return}if(e.target.matches('input[type=text],textarea')){const el=e.target;if(el.id==='statusChoices'||el.id==='conditionChoices')return;const old=el.value,start=el.selectionStart,end=el.selectionEnd;const next=upper(old);if(old!==next){el.value=next;try{el.setSelectionRange(start,end)}catch{}}}});
-document.addEventListener('change',e=>{const {id,value}=e.target;
- if(id==='reportCol')reportMode=value;
- if(['treeSelect','reportMonth','reportYear'].includes(id)){
-  const restoreFocus=document.activeElement===e.target;
-  if(id==='treeSelect')treeBird=value;
-  else uiState[id]=value;
-  render();
-  if(restoreFocus)document.getElementById(id).focus({preventScroll:true});
- }
- if(e.target.id==='restoreFile'&&e.target.files[0])restore(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.id==='treeSelect'){const focused=document.activeElement===e.target;treeBird=e.target.value;render();if(focused)document.getElementById('treeSelect')?.focus({preventScroll:true})}if(e.target.id==='reportCol')reportMode=e.target.value;if(e.target.id==='reportMonth'){uiState.reportMonth=e.target.value;render()}if(e.target.id==='reportYear'){uiState.reportYear=e.target.value;render()}if(e.target.id==='restoreFile'&&e.target.files[0])restore(e.target.files[0])});
 document.getElementById('menuBtn').onclick=()=>setMenu(!document.getElementById('sidebar').classList.contains('open'));
 document.getElementById('mobileMore').onclick=()=>setMenu(true);
 document.getElementById('menuClose').onclick=()=>setMenu(false,true);
@@ -2376,6 +2523,7 @@ openForm=function(type,record=null){
  if(type==='nests'&&!record)form.querySelector('.form-grid').insertAdjacentHTML('beforeend',
   '<div class="form-grid wide" data-new-nest-dates hidden></div>');
  refreshForm(form,true);
+ if(type==='chicks')setupChickRingField(form,record);
 };
 function refreshForm(form,initial=false){
  const type=form.dataset.type;const val=k=>form.elements.namedItem(k)?.value||'';
@@ -2436,7 +2584,7 @@ function validateIntegrated(type,r,old,pendingParents=[]){
  for(const [key,col]of Object.entries(referenceCollections)){if(!r[key])continue;for(const ref of Array.isArray(r[key])?r[key]:[r[key]]){if(!(key==='father'||key==='mother'?findAncestor(ref,pendingParents):getRecord(col,ref)))return 'VÍNCULO NÃO LOCALIZADO: '+key.toUpperCase()+'. REVISE A SELEÇÃO.'}}
  if(type==='couples'){
   if(sexValue(findBird(r.male)?.sex)!=='MACHO')return parentError(r.male,'MACHO DO CASAL','MACHO');if(sexValue(findBird(r.female)?.sex)!=='FÊMEA')return parentError(r.female,'FÊMEA DO CASAL','FÊMEA');
-  if(old&&hasDependents(type,old.id)&&(!sameId(old.male,r.male)||!sameId(old.female,r.female)))return 'ESTE CASAL POSSUI HISTÓRICO. CADASTRE OUTRO CASAL PARA TROCAR OS REPRODUTORES.';
+  if(old&&(old.periods?.length||hasDependents(type,old.id))&&(!sameId(old.male,r.male)||!sameId(old.female,r.female)))return 'ESTE CASAL POSSUI HISTÓRICO. CADASTRE OUTRO CASAL PARA TROCAR OS REPRODUTORES.';
  }
  const originKeys={seasons:['couple'],attempts:['season','couple'],nests:['attempt'],eggs:['nest']};
  if(old&&hasDependents(type,old.id)&&(originKeys[type]||[]).some(k=>r[k]!==old[k]&&!sameId(r[k],old[k])))return 'REGISTRO COM DESCENDENTES: NÃO É POSSÍVEL ALTERAR A ORIGEM HISTÓRICA. CRIE OUTRO REGISTRO.';
@@ -2561,7 +2709,7 @@ handleAction=function(action){
 };
 function openPDFImport(){ibamaSourceRows=[];modal('Importar relação de aves',`<p>Selecione o PDF. A extração ocorre no navegador; o documento não é enviado a terceiros. Bibliotecas de leitura e OCR são baixadas pela internet.</p><input id="birdPDF" type="file" accept="application/pdf"><p id="pdfProgress" role="status"></p><div id="pdfReview"></div>`);document.getElementById('birdPDF').onchange=e=>readBirdPDF(e.target.files[0])}
 function loadLib(src,test){if(test())return Promise.resolve();return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=()=>test()?resolve():reject(Error('Biblioteca indisponível'));s.onerror=()=>reject(Error('Não foi possível baixar a biblioteca. Verifique a conexão.'));document.head.append(s)})}
-async function readBirdPDF(file){if(!file)return;const progress=document.getElementById('pdfProgress');try{progress.textContent='Lendo PDF…';await loadLib('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>window.pdfjsLib);pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let text='';for(let i=1;i<=doc.numPages;i++){progress.textContent=`Lendo página ${i}/${doc.numPages}…`;const page=await doc.getPage(i),content=await page.getTextContent();if(!unusablePDFText(content.items.map(x=>x.str).join(' '))){const lines=new Map();for(const item of content.items){const y=Math.round(item.transform[5]/3)*3;if(!lines.has(y))lines.set(y,[]);lines.get(y).push(item)}text+=[...lines].sort((a,b)=>b[0]-a[0]).map(([,items])=>items.sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>x.str).join(' | ')).join('\n')+'\n'}else{progress.textContent=`Reconhecendo página digitalizada ${i}…`;await loadLib('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',()=>window.Tesseract);const viewport=page.getViewport({scale:2}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;const result=await Tesseract.recognize(canvas,'por');text+=result.data.text+'\n'}}progress.textContent='Extração concluída. Confira o texto e indique as colunas; nenhum registro foi salvo.';document.getElementById('pdfReview').innerHTML=`<p>Texto extraído (editável): mantenha uma ave por linha e separe as colunas com |. Remova cabeçalhos e rodapés. Campos ausentes devem ficar vazios.</p><textarea id="pdfText" style="width:100%;min-height:200px"></textarea><p>Informe a posição de cada coluna (1, 2, 3…). Deixe em branco se não existir.</p><div class="form-grid">${['ring:Anilha','scientific:Nome científico','sex:Sexo','name:Nome','status:Situação cadastral','condition:Condição de manejo'].map(x=>{const [k,l]=x.split(':');return input('map_'+k,l,'number','',false,'min="1"')}).join('')}</div><button class="btn" data-action="preparePDF">Preparar prévia</button><div id="importPreview"></div>`;document.getElementById('pdfText').value=text;autoIbamaPreview(text)}catch(err){progress.textContent='Falha na leitura: '+err.message}}
+async function readBirdPDF(file){if(!file)return;const progress=document.getElementById('pdfProgress');try{progress.textContent='Lendo PDF…';await loadLib('./vendor/pdfjs.min.js',()=>window.pdfjsLib);pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdfjs.worker.min.js';const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;let text='';for(let i=1;i<=doc.numPages;i++){progress.textContent=`Lendo página ${i}/${doc.numPages}…`;const page=await doc.getPage(i),content=await page.getTextContent();if(!unusablePDFText(content.items.map(x=>x.str).join(' '))){const lines=new Map();for(const item of content.items){const y=Math.round(item.transform[5]/3)*3;if(!lines.has(y))lines.set(y,[]);lines.get(y).push(item)}text+=[...lines].sort((a,b)=>b[0]-a[0]).map(([,items])=>items.sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>x.str).join(' | ')).join('\n')+'\n'}else{progress.textContent=`Reconhecendo página digitalizada ${i}…`;await loadLib('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',()=>window.Tesseract);const viewport=page.getViewport({scale:2}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;const result=await Tesseract.recognize(canvas,'por');text+=result.data.text+'\n'}}progress.textContent='Extração concluída. Confira o texto e indique as colunas; nenhum registro foi salvo.';document.getElementById('pdfReview').innerHTML=`<p>Texto extraído (editável): mantenha uma ave por linha e separe as colunas com |. Remova cabeçalhos e rodapés. Campos ausentes devem ficar vazios.</p><textarea id="pdfText" style="width:100%;min-height:200px"></textarea><p>Informe a posição de cada coluna (1, 2, 3…). Deixe em branco se não existir.</p><div class="form-grid">${['ring:Anilha','scientific:Nome científico','sex:Sexo','name:Nome','status:Situação cadastral','condition:Condição de manejo'].map(x=>{const [k,l]=x.split(':');return input('map_'+k,l,'number','',false,'min="1"')}).join('')}</div><button class="btn" data-action="preparePDF">Preparar prévia</button><div id="importPreview"></div>`;document.getElementById('pdfText').value=text;autoIbamaPreview(text)}catch(err){progress.textContent='Falha na leitura: '+err.message}}
 function prepareImport(){const keys=['ring','scientific','sex','name','status','condition'];const mappings=Object.fromEntries(keys.map(k=>[k,Number(document.querySelector('[name="map_'+k+'"]').value)||0]));importRows=document.getElementById('pdfText').value.split(/\r?\n/).filter(x=>x.trim()).map(line=>{const cells=line.split('|').map(x=>x.trim());return Object.fromEntries(keys.map(k=>[k,mappings[k]?cells[mappings[k]-1]||'':'']))});document.getElementById('importPreview').innerHTML='<p>Revise cada ave. Anilha e nome científico são necessários para a importação. Valores desconhecidos não serão inventados.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Importar</th>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+importRows.map((r,i)=>'<tr><td><input type="checkbox" data-import-row="'+i+'" checked></td>'+keys.map(k=>'<td><input aria-label="'+k+' linha '+(i+1)+'" data-import-key="'+k+'" data-row="'+i+'" value="'+esc(r[k])+'" style="min-width:130px"></td>').join('')+'</tr>').join('')+'</tbody></table></div><button class="btn" data-action="commitPDF">Confirmar importação</button><p id="importResult" role="status"></p>'}
 function commitImport(){const before=JSON.stringify(db);let added=0,duplicates=0,review=0;const messages=[];document.querySelectorAll('[data-import-row]:checked').forEach(check=>{const i=Number(check.dataset.importRow),r={};document.querySelectorAll('[data-row="'+i+'"]').forEach(el=>r[el.dataset.importKey]=el.value.trim());if(!r.ring||!r.scientific){review++;messages.push('Linha '+(i+1)+': falta anilha ou nome científico');return}if(db.birds.some(b=>upper(b.ring||'').replace(/\s+/g,'')===upper(r.ring).replace(/\s+/g,''))){duplicates++;return}const normalized=sexValue(r.sex);if(r.sex&&normalized==='NÃO IDENTIFICADO'&&!['NÃO IDENTIFICADO','DESCONHECIDO'].includes(upper(r.sex))){review++;messages.push('Linha '+(i+1)+': revisar sexo');return}for(const [k,choices]of [['status',db.settings.statuses],['condition',db.settings.conditions]]){if(r[k]&&!choices.some(x=>upper(x)===upper(r[k]))){review++;messages.push('Linha '+(i+1)+': revisar '+k);return}}db.birds.push({...r,sex:normalized,father:'',mother:'',id:id(),createdAt:new Date().toISOString(),importSource:'PDF conferido pelo usuário',...(ibamaSourceRows[i]?{sourceMetadata:{...ibamaSourceRows[i],needsReview:true}}:{})});added++});if(added&&!persist('birds','IMPORTAR PDF',{count:added})){db=JSON.parse(before);document.getElementById('importResult').textContent='Falha ao salvar; nenhum cadastro foi mantido.';return}render();document.getElementById('importResult').textContent=`Importadas: ${added}. Já cadastradas: ${duplicates}. Revisão: ${review}. ${messages.join('; ')}`}
 // Preserve document text and ring case while reviewing the import.
@@ -2626,7 +2774,7 @@ commitImport=function(){const before=JSON.stringify(db);let added=0,duplicates=0
 function normalized(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function structuredBirdRows(words){const lines=[];for(const w of words.slice().sort((a,b)=>a.y-b.y||a.x-b.x)){let l=lines.find(l=>Math.abs(l.y-(w.y+w.h/2))<Math.max(6,w.h*.55));if(!l){l={y:w.y+w.h/2,items:[]};lines.push(l)}l.items.push(w)}let columns=null;const result=[];for(const l of lines){l.items.sort((a,b)=>a.x-b.x);const txt=normalized(l.items.map(x=>x.text).join(' '));if(txt.includes('sexo')&&txt.includes('nascimento')){const specs=[['scientific','cient'],['commonName','comum'],['sex','sexo'],['birthDate','nascimento'],['ringType','tipo'],['ringDiameter','diam'],['ring','digo']];columns=specs.map(([key,token])=>{const index=l.items.findIndex(w=>normalized(w.text).includes(token));if(index<0)return null;const word=l.items[index];return {key,x:word.x,right:word.x+word.w}});if(columns.some(x=>!x)){columns=null;continue}columns.forEach((c,i)=>c.left=i?(columns[i-1].right+c.x)/2:-Infinity);continue}if(!columns)continue;if(/aten[cç]|observa/.test(txt))break;const cells={};for(const w of l.items){const c=columns.slice().reverse().find(c=>w.x+w.w/2>=c.left);if(c)cells[c.key]=(cells[c.key]?cells[c.key]+' ':'')+w.text}if(cells.scientific)cells.scientific=cells.scientific.replace(/^\d+\s+/,'');if(cells.scientific&&/^[A-Za-z]+\s+[a-z]+/.test(cells.scientific)&&cells.ring&&(/\d{2}\/\d{2}\/\d{4}/.test(cells.birthDate||'')||/anilha/i.test(cells.ringType||''))){cells.birthDate=parseBRDate((cells.birthDate||'').replace(/\s/g,''))||'';const sex=sexValue(cells.sex);cells.review=sex==='NÃO IDENTIFICADO'?'Sexo não reconhecido; confira a imagem.':'Conferir OCR antes de salvar.';cells.sex=sex==='NÃO IDENTIFICADO'?'':sex;result.push(cells)}}return result}
 parseIbamaRows=function(text){const result=[];const lines=text.split(/\r?\n/);for(let i=0;i<lines.length;i++){let line=lines[i].replace(/\|/g,' ').trim();if(!/^(?:\d+\s+)?[A-Z][a-z]+\s+[a-z]+\b/.test(line))continue;while(i+1<lines.length&&/^\s*[\d.,]+(?:\s+\d+)?\s*$/.test(lines[i+1]))line+=' '+lines[++i].trim();const m=line.match(/^(?:\d+\s+)?([A-Z][a-z]+\s+[a-z]+)\s+(.*?)\s+([^\s]+)\s+(\d{2}\/\d{2}\/\d{4})\s+(anilha\s*(?:fechada|aberta))\s*(.*)$/i);if(!m)continue;let tail=m[6].trim(),diam='';const dm=tail.match(/^([\d.,]+)\s+/);if(dm){diam=dm[1];tail=tail.slice(dm[0].length)}if(!tail)continue;const sx=sexValue(m[3]);result.push({scientific:m[1],commonName:m[2],sex:sx==='NÃO IDENTIFICADO'?'':sx,birthDate:parseBRDate(m[4])||'',ringType:m[5].replace(/^anilha\s*/i,'anilha '),ringDiameter:diam,ring:tail,review:sx==='NÃO IDENTIFICADO'?'Sexo incerto: '+m[3]+'. Confira também o diâmetro.':'Conferir espécie e código de anilha.'})}return result};
-readBirdPDF=async function(file){if(!file)return;const status=document.getElementById('pdfProgress');try{status.textContent='Lendo documento…';await loadLib('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>window.pdfjsLib);pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let rows=[],raw='';for(let n=1;n<=pdf.numPages;n++){status.textContent=`Analisando página ${n}/${pdf.numPages}…`;const page=await pdf.getPage(n),tc=await page.getTextContent(),text=tc.items.map(x=>x.str).join(' ');let words,pageText;if(unusablePDFText(text)){await loadLib('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',()=>window.Tesseract);const vp=page.getViewport({scale:3}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;status.textContent=`Reconhecendo colunas por OCR: página ${n}…`;const ocr=await Tesseract.recognize(canvas,'por');pageText=ocr.data.text;words=(ocr.data.words||[]).map(w=>({text:w.text,x:w.bbox.x0,y:w.bbox.y0,w:w.bbox.x1-w.bbox.x0,h:w.bbox.y1-w.bbox.y0}))}else{pageText=text;words=tc.items.map(x=>({text:x.str,x:x.transform[4],y:-x.transform[5],w:x.width,h:x.height||10}))}let found=structuredBirdRows(words);if(!found.length)found=parseIbamaRows(pageText);rows.push(...found);raw+=pageText+'\n'}if(rows.length){showBirdPreview(rows);status.textContent=`${rows.length} ave(s) identificada(s). Confira e confirme para salvar.`}else{status.textContent='Não foi possível identificar com segurança as colunas. Cole uma ave por linha abaixo, separando os campos por |.';document.getElementById('pdfReview').innerHTML='<p>Ordem: nome científico | nome individual | sexo | nascimento | tipo de anilha | diâmetro | código de anilha | situação | condição</p><textarea id="pdfText" style="width:100%;min-height:180px"></textarea><button class="btn" data-action="previewPDF">Preparar prévia manual</button>';document.getElementById('pdfText').value=raw}}catch(e){status.textContent='Erro ao ler: '+e.message}};
+readBirdPDF=async function(file){if(!file)return;const status=document.getElementById('pdfProgress');try{status.textContent='Lendo documento…';await loadLib('./vendor/pdfjs.min.js',()=>window.pdfjsLib);pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdfjs.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;let rows=[],raw='';for(let n=1;n<=pdf.numPages;n++){status.textContent=`Analisando página ${n}/${pdf.numPages}…`;const page=await pdf.getPage(n),tc=await page.getTextContent(),text=tc.items.map(x=>x.str).join(' ');let words,pageText;if(unusablePDFText(text)){await loadLib('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',()=>window.Tesseract);const vp=page.getViewport({scale:3}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;status.textContent=`Reconhecendo colunas por OCR: página ${n}…`;const ocr=await Tesseract.recognize(canvas,'por');pageText=ocr.data.text;words=(ocr.data.words||[]).map(w=>({text:w.text,x:w.bbox.x0,y:w.bbox.y0,w:w.bbox.x1-w.bbox.x0,h:w.bbox.y1-w.bbox.y0}))}else{pageText=text;words=tc.items.map(x=>({text:x.str,x:x.transform[4],y:-x.transform[5],w:x.width,h:x.height||10}))}let found=structuredBirdRows(words);if(!found.length)found=parseIbamaRows(pageText);rows.push(...found);raw+=pageText+'\n'}if(rows.length){showBirdPreview(rows);status.textContent=`${rows.length} ave(s) identificada(s). Confira e confirme para salvar.`}else{status.textContent='Não foi possível identificar com segurança as colunas. Cole uma ave por linha abaixo, separando os campos por |.';document.getElementById('pdfReview').innerHTML='<p>Ordem: nome científico | nome individual | sexo | nascimento | tipo de anilha | diâmetro | código de anilha | situação | condição</p><textarea id="pdfText" style="width:100%;min-height:180px"></textarea><button class="btn" data-action="previewPDF">Preparar prévia manual</button>';document.getElementById('pdfText').value=raw}}catch(e){status.textContent='Erro ao ler: '+e.message}};
 // Uma linha por série; registros sem série permanecem individuais.
 function unusedRoutineDates(template,dates){
  const signature=task=>JSON.stringify([task.name,task.date,[...birdIds(task.bird)].sort()]);
@@ -2940,7 +3088,7 @@ function openStockMovement(kind,stockId=''){
  const form=document.getElementById('recordForm');
  form.elements.type.value=kind;
  form.elements.type.dispatchEvent(new Event('change',{bubbles:true}));
- if(stockId)form.elements.stock.value=stockId;
+ if(stockId){form.elements.stock.value=stockId;form.elements.stock.dispatchEvent(new Event('change',{bubbles:true}));}
 }
 function openPurchase(){
  go('stock',{sub:'stock'});
@@ -3104,7 +3252,7 @@ async function cloudAPI(path,method='GET',body=null){
  const res=await fetch(path,{method,credentials:'same-origin',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
  let data;
  try{data=await res.json()}catch{throw Error('API da Cloudflare não respondeu com JSON.')}
- if(!res.ok){const err=Error(data.error||'Erro HTTP '+res.status);err.status=res.status;throw err}
+ if(!res.ok){const err=Error(data.error||'Erro HTTP '+res.status);err.status=res.status;err.reason=data.reason;throw err}
  return data;
 }
 function cloudShowInvites(){
@@ -3463,6 +3611,7 @@ async function cloudUpload(){
   cloudState.pending=true;
   markCloudMeta(cloudState.revision,true);
   if(error.status===409)cloudConflict();
+  else if(error.status===422&&['couple-link','reproduction-link','management-integrity'].includes(error.reason))cloudConflict([{collection:error.reason==='couple-link'?'couples':'reproduction',label:error.message}]);
   else if(error.status===401)cloudNeedsLogin('Sessão expirada · alterações neste aparelho');
   else if(error.status===413){cloudState.ready=false;cloudStatus('Salvo neste aparelho · limite da nuvem atingido')}
   else{
@@ -3691,7 +3840,11 @@ function validateBackupObject(obj){
  if(obj.audit!==undefined&&!Array.isArray(obj.audit))throw Error('Histórico de alterações inválido.');
  if(obj.settings.speciesSelected!==undefined&&!Array.isArray(obj.settings.speciesSelected))throw Error('Lista de espécies inválida.');
  if(obj.settings.speciesCustom!==undefined&&!Array.isArray(obj.settings.speciesCustom))throw Error('Catálogo personalizado inválido.');
- const base=defaultDB();return {...base,...obj,settings:{...base.settings,...obj.settings}};
+ const base=defaultDB();
+ const candidate={...base,...obj,settings:{...base.settings,...obj.settings}};
+ const issue=syncCore.reproductionIssues(null,candidate)[0]||syncCore.managementIssues(null,candidate)[0];
+ if(issue)throw Error(issue.label);
+ return candidate;
 }
 function backupSummary(data){const counts=collections.map(c=>({label:moduleNames[c],count:data[c].length}));return {total:counts.reduce((a,v)=>a+v.count,0),counts};}
 function safetyDownload(data,kind){const file='canto-ninho-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';download(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),file)}
@@ -3726,6 +3879,8 @@ async function importBackup(toCloud){if(!backupCandidate)return;const incoming=b
  let cloudExpected=null, cloudBefore=null;
  if(toCloud){
   try{const remote=await cloudAPI('/api/data');cloudExpected=remote.revision;cloudBefore=remote.data;
+   const issue=syncCore.reproductionIssues(remote.data,incoming)[0];
+   if(issue){alert('Backup não importado: '+issue.label);return}
    if(remote.data){safetyDownload(remote.data,'nuvem-antes-da-importacao');if(!confirm('ATENÇÃO: já existem dados na nuvem. Um backup da nuvem foi disponibilizado para download. Confirma SUBSTITUIR os dados da nuvem pelo arquivo importado?'))return;}
    else if(!confirm('A nuvem está vazia. Enviar o backup importado para iniciar seus dados compartilhados?'))return;
   }catch(e){alert('Não foi possível verificar a nuvem. Importação cancelada: '+e.message);return}
@@ -3761,7 +3916,7 @@ async function importBackup(toCloud){if(!backupCandidate)return;const incoming=b
       markCloudMeta(remoteResult.revision,true);cloudSchedule();
      }
     }
-    catch(e){cloudState.revision=null;cloudState.ready=false;cloudState.pending=false;markCloudMeta(cloudExpected,true);cloudState.conflict= e.status===409;cloudStatus('Backup apenas local · nuvem não alterada',e.status===409?'conflict':'');alert('O arquivo foi importado apenas neste dispositivo. A nuvem NÃO foi alterada: '+e.message+'\nFaça uma nova cópia local antes de tentar novamente.');}
+    catch(e){cloudState.revision=null;cloudState.ready=false;cloudState.pending=false;markCloudMeta(cloudExpected,true,true);cloudState.conflict= e.status===409;cloudStatus('Backup apenas local · nuvem não alterada',e.status===409?'conflict':'');alert('O arquivo foi importado apenas neste dispositivo. A nuvem NÃO foi alterada: '+e.message+'\nFaça uma nova cópia local antes de tentar novamente.');}
   }else{
     cloudState.revision=null;cloudState.ready=false;cloudState.pending=true;cloudState.conflict=false;
     cloudStatus('Backup restaurado · salvo neste aparelho');
@@ -3870,7 +4025,7 @@ function expectedEggHatch(nest){
  return addCalendarDays(nest?.incubationStart,nest?.timing?.hatch);
 }
 function agendaNotices(data=db){
- const notices=[], add=(type,label,date,detail,source,end='',extra={})=>{
+ const notices=syncCore.managementNotices(data,today()).map(row=>({type:row.kind,label:row.label,date:row.date,detail:row.kind.startsWith('pair-')?pairLabel(getRecord('couples',row.id)||{}):getRecord('chicks',row.id)?.name||'',source:row.id})), add=(type,label,date,detail,source,end='',extra={})=>{
   if(date)notices.push({type,label,date,detail,source,end,...extra});
  };
  for(const nest of data.nests){
@@ -3926,7 +4081,7 @@ function agendaList(items,{dashboard=false}={}){
 }
 function agendaWithCalendar(){
  const items=agendaNotices();
- return `<section class="panel" id="agendaAutomatic"><h2>Lembretes automáticos</h2>${agendaList(items)}</section>${pushPanel()}${generic('events')}`;
+ return `<section class="panel" id="agendaAutomatic"><h2>Lembretes automáticos</h2>${agendaList(items)}</section>${calendarSchedule()}${pushPanel()}${generic('events')}`;
 }
 function eggCalendarCells(type,record,key){
  if(type==='eggs'&&key==='prediction'){
@@ -3973,7 +4128,7 @@ function renderNestTiming(nest){
  const ctx=lineage('nests',nest), facility=getRecord('facilities',ctx.attempt?.facility);
  const status=nest.incubationStart?'Incubação iniciada em '+fmtDate(nest.incubationStart):'Início da incubação a confirmar';
  return `<p class="muted">${esc(status)}${facility?' · '+esc(facility.name):''}</p>
- <button type="button" class="btn secondary small" data-nest-timing="${esc(nest.id)}">Acompanhar datas</button>`;
+ <button type="button" class="btn secondary small" data-nest-timing="${esc(nest.id)}">Acompanhar datas</button> <button type="button" class="btn small secondary" data-management="ovoscopy" data-id="${esc(nest.id)}">Ovoscopia</button>`;
 }
 function chickToBird(chickId,name,sex,ring){
  const chick=getRecord('chicks',chickId);
@@ -3982,11 +4137,14 @@ function chickToBird(chickId,name,sex,ring){
  if(!scientific||!validFinanceDate(chick.date))return 'Confirme a origem e o nascimento do filhote.';
  const normalized=upper(ring).trim();
  if(!normalized)return 'Informe a anilha para cadastrar a ave.';
+ const stockRing=db.rings.find(row=>syncCore.ringKey(row.code)===syncCore.ringKey(normalized));
+ if(stockRing&&stockRing.id!==chick.stockRingId||chick.stockRingId&&syncCore.ringKey(chick.ring)!==syncCore.ringKey(normalized))
+  return 'Vincule a anilha pelo estoque na ficha do filhote antes de cadastrar no Plantel.';
  if(db.chicks.some(c=>!sameId(c.id,chick.id)&&upper(c.ring).trim()===normalized))return 'A anilha já está em outro filhote.';
  const stamp=new Date().toISOString(), bird={
   id:id(), name:upper(name).trim(), sex, scientific, birthDate:chick.date, ring:normalized,
   father:ctx.male?.id||'',mother:ctx.female?.id||'',ringDiameter:chick.ringDiameter||'',status:'PENDENTE DE DOCUMENTAÇÃO',
-  condition:'',notes:'',sourceChick:chick.id,createdAt:stamp,updatedAt:stamp
+  condition:'',notes:'',sourceChick:chick.id,sispassDeclaredAt:chick.sispassDeclaredAt||'',createdAt:stamp,updatedAt:stamp
  };
  const error=validate('birds',bird,null);
  if(error)return error;
@@ -4415,6 +4573,8 @@ function operationalNoticeTitle(item){
  return 'Anilhamento · período aberto';
 }
 function operationalNoticeAction(item){
+ if(item.type.startsWith('pair-'))return `<button type="button" class="btn small secondary" data-management="pairDetails" data-id="${esc(item.source)}">Abrir pareamento</button>`;
+ if(item.type.startsWith('sispass-'))return `<button type="button" class="btn small secondary" data-edit="chicks" data-id="${esc(item.source)}">Abrir filhote</button>`;
  if(item.type==='health')return `<button type="button" class="btn small secondary" data-edit="health" data-id="${esc(item.source)}">Abrir registro</button>`;
  if(item.type==='tournament')return tournamentButton('open','Abrir torneio',{id:item.source});
  if(item.chick)return `<button type="button" class="btn small" data-ring-reminder="${esc(item.chick)}">Registrar anilha</button>`;
@@ -4787,73 +4947,233 @@ async function loadBadgePhoto(src){
   image.src=src;
  });
 }
-async function birdBadgePDF(bird,jsPDF,profile){
+const badgeModels={
+ classic:{label:'Clássico',size:[100,70],description:'Ficha completa com foto lateral.'},
+ photo:{label:'Com foto',size:[100,70],description:'Foto em destaque, nome e anilha.'},
+ compact:{label:'Compacto',size:[70,40],description:'Identificação para gaiolas com menos espaço.'},
+ qr:{label:'Com QR Code',size:[100,60],description:'Abre a ficha da gaiola vinculada no aplicativo.'}
+};
+async function birdBadgeArtwork(bird,model,profile,cage){
  const species=matchedBirdSpecies(bird);
- const personal=photoData(bird.photo)||customSpeciesPhoto(species);
- const catalog=speciesPhoto(species);
- const source=personal||catalog?.url||NEUTRAL_BIRD_IMAGE;
- let image=await loadBadgePhoto(source);
- const credit=image&&!personal&&!catalog?.providedByUser?catalog:null;
- if(!image&&source!==NEUTRAL_BIRD_IMAGE)image=await loadBadgePhoto(NEUTRAL_BIRD_IMAGE);
+ const common=species?.common||birdSpeciesLabel(bird)||'ESPÉCIE NÃO INFORMADA';
+ const paper='#fffcf3', dark='#172c29', green='#25463b', muted='#52675b', pale='#e4e9d5';
+ const [width,height]=badgeModels[model].size;
+ const ops=[];
+ const rect=(...args)=>ops.push(['rect',...args]);
+ const line=(x,y,w)=>rect(x,y,w,.2,'#bdc7b8');
+ const text=(value,x,y,w,size,{color=dark,family='helvetica',style='bold'}={})=>
+  ops.push(['text',String(value??'').trim().replace(/\s+/g,' ')||'—',x,y,w,size,color,family,style]);
+ const field=(label,value,x,y,w,size=10,options)=>{
+  text(label,x,y,w,6.3,{color:muted});
+  text(value,x,y+4.4,w,size,options);
+ };
+ const name=birdName(bird);
+ const title={family:'times'};
+ const ring={family:'courier'};
+ const white={color:'#ffffff'};
+ const sub={color:pale};
+ rect(0,0,width,height,paper);
 
- const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:[100,70]});
- const dark='#172c29', green='#25463b', muted='#52675b';
- function fit(value,x,y,width,size,{color=dark,family='helvetica',style='bold'}={}){
-  const label=String(value??'').trim().replace(/\s+/g,' ')||'—';
-  pdf.setFont(family,style);
-  pdf.setFontSize(size);
-  const measured=pdf.getTextWidth(label);
-  if(measured>width)pdf.setFontSize(size*width/measured);
-  pdf.setTextColor(color);
-  pdf.text(label,x,y);
+ if(model==='classic'||model==='photo'){
+  const classic=model==='classic';
+  const personal=photoData(bird.photo)||customSpeciesPhoto(species);
+  const catalog=speciesPhoto(species);
+  const source=personal||catalog?.url||NEUTRAL_BIRD_IMAGE;
+  let image=await loadBadgePhoto(source);
+  const credit=image&&!personal&&!catalog?.providedByUser?catalog:null;
+  if(!image&&source!==NEUTRAL_BIRD_IMAGE)image=await loadBadgePhoto(NEUTRAL_BIRD_IMAGE);
+  rect(0,0,classic?34.5:100,70,green);
+  if(image){
+   const w=classic?34.5:100,h=classic?53.75:43;
+   const crop=document.createElement('canvas');
+   crop.width=Math.round(w*12);
+   crop.height=Math.round(h*12);
+   const scale=Math.max(crop.width/image.naturalWidth,crop.height/image.naturalHeight);
+   const iw=image.naturalWidth*scale,ih=image.naturalHeight*scale;
+   const [alignX,alignY]=classic?[.36,.5]:[.5,.4];
+   crop.getContext('2d').drawImage(image,(crop.width-iw)*alignX,(crop.height-ih)*alignY,iw,ih);
+   ops.push(['image',crop,0,0,w,h]);
+  }
+  if(classic){
+   text(common,3,59.2,28.5,10,white);
+   text(bird.scientific||bird.scientificName||species?.scientific,3,64.6,28.5,8,{...sub,style:'italic'});
+   text('NOME DA AVE',38.5,6,57.5,6.3,{color:muted});
+   text(name,38.2,14.2,57.8,21,title);
+   line(38.5,18,57.5);
+   field('PROPRIETÁRIO',profile.owner,38.5,23,57.5);
+   rect(37.7,30,59,11.2,'#e7ede2',1.3);
+   field('ANILHA',bird.ring,40,33.5,54.5,12,ring);
+   field('NASCIMENTO',fmtDate(bird.birthDate),38.5,47.5,31);
+   field('SEXO',sexValue(bird.sex),73,47.5,23,9);
+   if(profile.ctf)field('CTF',profile.ctf,38.5,59,57.5);
+  }else{
+   rect(0,43,100,1.2,'#d5ad66');
+   text(name,5,55,60,20,{...title,...white});
+   text([common,profile.name].filter(Boolean).join(' · '),5,63,60,8,sub);
+   text('ANILHA',70,52,25,7,sub);
+   text(bird.ring,70,59,25,11,{...ring,...white});
+  }
+  if(credit?.author){
+   const x=classic?3:5,w=classic?28.5:90;
+   text(credit.author+' · '+credit.license,x,68,w,4.8,{...sub,style:'normal'});
+   if(credit.page)ops.push(['link',x,65.8,w,3.3,credit.page]);
+  }
+ }else if(model==='compact'){
+  rect(0,0,3.5,40,green);
+  text(profile.name,7,8,57,7,{color:muted});
+  text(name,7,19,57,20,title);
+  line(7,22,57);
+  text(bird.ring,7,32,34,13,{...ring,color:green});
+  text(common,44,32,21,8,{color:muted});
+ }else{
+  if(!cage)throw Error('Vincule uma gaiola à ave antes de usar o QR Code.');
+  const url=cageSheetURL(cage.id);
+  const qr=createCageQR(url), count=qr.getModuleCount(), cell=34/(count+8);
+  rect(0,0,100,11,green);
+  text(profile.name,5,7,90,9,white);
+  text(name,5,24,54,23,title);
+  text(common,5,31,52,8,{color:muted});
+  line(5,36,52);
+  field('ANILHA',bird.ring,5,43,52,12,ring);
+  text(cage.name,5,55,52,8,{color:muted});
+  rect(62,15,34,34,'#ffffff');
+  for(let row=0;row<count;row++){
+   for(let col=0;col<count;col++){
+    if(qr.isDark(row,col))rect(62+(col+4)*cell,15+(row+4)*cell,cell,cell,dark);
+   }
+  }
+  text('FICHA DA GAIOLA',62,55,34,7,{color:muted});
+  ops.push(['link',62,15,34,34,url]);
  }
- function field(label,value,x,y,width,size=10,options){
-  fit(label,x,y,width,6.3,{color:muted});
-  fit(value,x,y+4.4,width,size,options);
+ return {width,height,ops};
+}
+function badgePreview(canvas,{width,height,ops}){
+ canvas.width=width*12;
+ canvas.height=height*12;
+ const ctx=canvas.getContext('2d');
+ ctx.scale(12,12);
+ for(const [kind,a,b,c,d,e,f,g,h] of ops){
+  if(kind==='rect'){
+   ctx.fillStyle=e;
+   if(f){ctx.beginPath();ctx.roundRect(a,b,c,d,f);ctx.fill()}
+   else ctx.fillRect(a,b,c,d);
+  }
+  if(kind==='image')ctx.drawImage(a,b,c,d,e);
+  if(kind==='text'){
+   ctx.fillStyle=f;
+   const font={times:'serif',helvetica:'sans-serif',courier:'monospace'}[g];
+   ctx.font=(h==='normal'?'':h+' ')+(e*25.4/72)+'px '+font;
+   ctx.fillText(a,b,c,d);
+  }
  }
- pdf.setFillColor('#fffcf3');pdf.rect(0,0,100,70,'F');
- pdf.setFillColor(green);pdf.rect(0,0,34.5,70,'F');
- if(image){
-  const canvas=document.createElement('canvas');
-  canvas.width=414;
-  canvas.height=645;
-  const ctx=canvas.getContext('2d');
-  const scale=Math.max(canvas.width/image.naturalWidth,canvas.height/image.naturalHeight);
-  const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
-  ctx.drawImage(image,(canvas.width-width)*0.36,(canvas.height-height)/2,width,height);
-  pdf.addImage(canvas.toDataURL('image/jpeg',0.88),'JPEG',0,0,34.5,53.75);
+}
+function badgePDF({width,height,ops}){
+ const pdf=new globalThis.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:[width,height],precision:5});
+ for(const [kind,a,b,c,d,e,f,g,h] of ops){
+  if(kind==='rect'){
+   pdf.setFillColor(e);
+   if(f)pdf.roundedRect(a,b,c,d,f,f,'F');
+   else pdf.rect(a,b,c,d,'F');
+  }
+  if(kind==='image')pdf.addImage(a.toDataURL('image/jpeg',.88),'JPEG',b,c,d,e);
+  if(kind==='link')pdf.link(a,b,c,d,{url:e});
+  if(kind==='text'){
+   pdf.setFont(g,h);
+   pdf.setFontSize(e);
+   pdf.setTextColor(f);
+   const measured=pdf.getTextWidth(a);
+   if(measured>d)pdf.setFontSize(e*d/measured);
+   pdf.text(a,b,c);
+  }
  }
- fit(species?.common||'ESPÉCIE',3,59.2,28.5,10,{color:'#ffffff'});
- fit(bird.scientific||bird.scientificName||species?.scientific,3,64.6,28.5,8,{color:'#e4e9d5',style:'italic'});
- if(credit?.author){
-  const label=credit.author+' · '+credit.license;
-  fit(label,3,68,28.5,4.8,{color:'#e4e9d5',style:'normal'});
-  if(credit.page)pdf.link(3,65.8,28.5,3.3,{url:credit.page});
- }
- fit('NOME DA AVE',38.5,6,57.5,6.3,{color:muted});
- fit(birdName(bird),38.2,14.2,57.8,21,{family:'times'});
- pdf.setDrawColor('#bdc7b8');pdf.line(38.5,18,96,18);
- field('PROPRIETÁRIO',profile.owner,38.5,23,57.5);
- pdf.setFillColor('#e7ede2');pdf.roundedRect(37.7,30,59,11.2,1.3,1.3,'F');
- field('ANILHA',bird.ring,40,33.5,54.5,12,{family:'courier'});
- field('NASCIMENTO',fmtDate(bird.birthDate),38.5,47.5,31);
- field('SEXO',sexValue(bird.sex),73,47.5,23,9);
- if(profile.ctf)field('CTF',profile.ctf,38.5,59,57.5);
  return pdf;
 }
-async function downloadBirdBadge(bird,button){
- if(button.disabled)return;
- if(!globalThis.jspdf)return toast('PDF indisponível nesta instalação.');
- button.disabled=true;
- try{
-  const pdf=await birdBadgePDF(bird,globalThis.jspdf.jsPDF,db.settings);
-  download(pdf.output('blob'),'cracha-'+slugOfCage(birdName(bird))+'.pdf');
- }catch(error){
-  console.warn('Não foi possível gerar o crachá',error);
-  toast('Não foi possível gerar o crachá. Tente novamente.');
- }finally{
-  button.disabled=false;
+function openBirdBadges(birdId){
+ const birds=byBirdName(db.birds.filter(bird=>bird.id===birdId||!birdOutOfPlantel(bird)));
+ if(!birds.length){
+  modal('Crachás para gaiolas','<p>Cadastre uma ave no Plantel para gerar um crachá.</p>');
+  return;
  }
+ const preferred=db.settings.badgeModel;
+ const initial=Object.hasOwn(badgeModels,preferred)?preferred:'classic';
+ modal('Crachás para gaiolas',`<div class="badge-controls">
+  <label for="badgeBird">Ave</label>
+  <select id="badgeBird" class="field">${birds.map(bird=>`<option value="${esc(bird.id)}" ${bird.id===birdId?'selected':''}>${esc(birdName(bird))} · ${esc(bird.ring||'Sem anilha')}</option>`).join('')}</select>
+ </div>
+ <fieldset class="badge-models"><legend>Modelo</legend>
+ ${Object.entries(badgeModels).map(([key,{label,size,description}])=>`<label class="badge-model">
+  <input type="radio" name="badgeModel" value="${key}" ${key===initial?'checked':''}>
+  <span><strong>${label} · ${size.map(mm=>String(mm/10).replace('.',',')).join(' × ')} cm</strong><small>${description}</small></span>
+ </label>`).join('')}
+ </fieldset>
+ <p class="helper" id="badgeQRHint" hidden>Vincule uma gaiola à ave no Plantel para escolher o modelo com QR Code.</p>
+ <p id="badgeStatus" role="status"></p>
+ <canvas class="badge-preview" role="img" hidden></canvas>
+ <div class="modal-foot">
+  <button class="btn secondary" type="button" id="badgeFavorite">Definir como favorito</button>
+  <button class="btn" type="button" id="badgeDownload" disabled>Baixar PDF</button>
+ </div>`);
+ const dialog=document.querySelector('#modalRoot .modal');
+ const select=dialog.querySelector('#badgeBird');
+ const models=dialog.querySelector('.badge-models');
+ const qrOption=models.querySelector('[value=qr]');
+ const preview=dialog.querySelector('canvas');
+ const status=dialog.querySelector('#badgeStatus');
+ const favorite=dialog.querySelector('#badgeFavorite');
+ const downloadButton=dialog.querySelector('#badgeDownload');
+ let request=0, art=null, selectedBird=null, selectedModel=null;
+ async function refresh(){
+  const current=++request;
+  selectedBird=findBird(select.value);
+  const cage=birdCage(selectedBird.id);
+  qrOption.disabled=!cage||!globalThis.qrcode;
+  dialog.querySelector('#badgeQRHint').hidden=!qrOption.disabled;
+  if(qrOption.disabled&&qrOption.checked)models.querySelector('[value=classic]').checked=true;
+  selectedModel=models.querySelector(':checked').value;
+  favorite.disabled=db.settings.badgeModel===selectedModel;
+  favorite.textContent=favorite.disabled?'Modelo favorito':'Definir como favorito';
+  art=null;
+  downloadButton.disabled=true;
+  preview.hidden=true;
+  status.textContent='Gerando prévia…';
+  try{
+   const output=await birdBadgeArtwork(selectedBird,selectedModel,db.settings,cage);
+   if(current!==request||!dialog.isConnected)return;
+   badgePreview(preview,output);
+   art=output;
+   preview.setAttribute('aria-label','Prévia do modelo '+badgeModels[selectedModel].label+' para '+birdName(selectedBird));
+   preview.hidden=false;
+   downloadButton.disabled=!globalThis.jspdf;
+   status.textContent=downloadButton.disabled?'Exportação em PDF indisponível nesta instalação.':'';
+  }catch(error){
+   if(current===request&&dialog.isConnected)status.textContent='Não foi possível gerar a prévia.';
+   console.warn('Falha ao gerar o crachá',error);
+  }
+ }
+ select.onchange=models.onchange=refresh;
+ favorite.onclick=()=>{
+  const previous=db.settings.badgeModel;
+  db.settings.badgeModel=selectedModel;
+  if(!save()){
+   if(previous===undefined)delete db.settings.badgeModel;
+   else db.settings.badgeModel=previous;
+   return;
+  }
+  favorite.disabled=true;
+  favorite.textContent='Modelo favorito';
+  status.textContent='Modelo favorito salvo.';
+ };
+ downloadButton.onclick=()=>{
+  if(!art)return;
+  try{
+   const suffix=selectedModel==='classic'?'':'-'+selectedModel;
+   download(badgePDF(art).output('blob'),'cracha-'+slugOfCage(birdName(selectedBird))+suffix+'.pdf');
+  }catch(error){
+   status.textContent='Não foi possível gerar o PDF. Tente novamente.';
+   console.warn('Falha ao exportar o crachá',error);
+  }
+ };
+ void refresh();
 }
 function birdTimelineMarkup(entries){
  return entries.length?`<ul class="mini-list">${entries.map(r=>`<li><span><strong>${fmtDate(r.date)} · ${esc(r.title)}</strong><br>
@@ -4941,6 +5261,8 @@ function openSispassDeclaration(birdId){
   const before=JSON.stringify(db);
   Object.assign(bird,{sispassDeclaredAt:declared.value,sispassReference:declared.value?reference.value.trim():'',
    updatedAt:new Date().toISOString()});
+  const origin=getRecord('chicks',bird.sourceChick);
+  if(origin)origin.sispassDeclaredAt=declared.value;
   const error=finishReproChange('birds','ATUALIZAR DECLARAÇÃO INFORMADA',bird,before);
   if(error)return formFeedback(form,error);
   closeModal();render();toast('Informação de declaração atualizada.');
@@ -5037,10 +5359,7 @@ document.addEventListener('click',event=>{
   document.querySelector(`[data-plantel-filter="${plantelFilter}"]`)?.focus();
  }
  if(data.profileBird)openBirdProfile(data.profileBird,data.profileSection||'data',Boolean(data.profileSection));
- if(data.birdBadge){
-  const bird=findBird(data.birdBadge);
-  if(bird)void downloadBirdBadge(bird,button);
- }
+ if(button.hasAttribute('data-open-badges')||data.birdBadge)openBirdBadges(data.birdBadge);
  if(data.birdPdf||data.pedigreePdf){
   const bird=data.pedigreePdf?findAncestor(data.pedigreePdf):findBird(data.birdPdf);
   if(bird)birdProfilePDF(bird,!!data.pedigreePdf);
@@ -5299,8 +5618,8 @@ document.addEventListener('click',event=>{
 });
 
 function pushPanel(){
- return `<section class="panel" aria-labelledby="pushTitle"><h2 id="pushTitle">Notificações neste aparelho</h2>
- <p class="helper">Autorize as notificações neste aparelho para receber lembretes de registros sincronizados. O envio automático começa a partir das 6h no fuso do criadouro e depende do agendamento do serviço. Ao tocar em um lembrete, você abre a Agenda.
+ return `<section class="panel" aria-labelledby="pushTitle"><h2 id="pushTitle">Notificações no celular</h2>
+ <p class="helper">Receba lembretes de registros sincronizados a partir das 6h no fuso do criadouro, incluindo um resumo do manejo do dia quando houver atividades pendentes.
  No iPhone ou iPad, use Compartilhar → Adicionar à Tela de Início e abra o aplicativo pelo ícone.</p>
  <p id="pushFeedback" role="status"></p><div class="actions">
  <button type="button" class="btn secondary" data-push-action="enable">Ativar notificações neste aparelho</button>
@@ -5345,7 +5664,7 @@ async function managePush(action){
   throw Error('Ative as notificações neste aparelho antes de enviar o teste.');
  }
  await cloudAPI('/api/push','POST',{action,endpoint:subscription.endpoint});
- if(action==='test')return 'O serviço de push aceitou o envio do teste. Confirme o recebimento na central de notificações deste aparelho.';
+ if(action==='test')return 'Teste enviado. Confira a central de notificações do aparelho.';
  await subscription.unsubscribe();
  return 'Notificações desativadas neste aparelho.';
 }
@@ -5412,6 +5731,806 @@ window.addEventListener('hashchange',()=>{
 });
 navigator.serviceWorker?.addEventListener('message',event=>{
  if(event.data?.account===activeAccount&&typeof event.data?.reminder==='string')followReminderLink(event.data.reminder);
+});
+
+const ringStates=['Disponível','Reservada','Utilizada','Cancelada','Extraviada'];
+const sispassSource='https://www.gov.br/ibama/pt-br/phocadownload/fauna/sispass/2018-01-08-IN.10.11.alterada-pela-IN-14.17.pdf/@@download/file';
+const sispassDefaults={enabled:false,minMonths:10,ringDays:8,birthDays:15,source:sispassSource,reviewedAt:'',authority:''};
+const checkedRules=()=>({...sispassDefaults,...db.settings.sispassRules});
+const modalButtons=(label='Salvar')=>`<p class="form-feedback" role="alert" hidden></p><div class="modal-foot">
+ <button type="button" class="btn secondary" data-action="close">Cancelar</button><button class="btn" type="submit">${esc(label)}</button></div>`;
+function managementForm(title,fields,onSave,label){
+ modal(title,`<form id="managementForm"><div class="form-grid">${fields}</div>${modalButtons(label)}</form>`);
+ const form=document.getElementById('managementForm');
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const submitter=form.querySelector('[type=submit]');
+  submitter.disabled=true;
+  try {
+   const error=await onSave(Object.fromEntries(new FormData(form)),form);
+   if(error)formFeedback(form,error);
+  } catch(error){formFeedback(form,error.message||'Não foi possível concluir o registro.');}
+  finally {submitter.disabled=false;}
+ };
+ return form;
+}
+function commitManagement(collection,action,record,apply){
+ const before=JSON.stringify(db), prior=JSON.parse(before);
+ try{apply();}catch(error){db=prior;return error.message;}
+ const issue=syncCore.managementIssues(prior,db)[0]||syncCore.reproductionIssues(prior,db)[0];
+ if(issue||!persist(collection,action,record)){
+  db=prior;
+  return issue?.label||'Não foi possível salvar. Os dados anteriores foram mantidos.';
+ }
+ closeModal();render();toast('Registro salvo.');
+ return '';
+}
+function managedBirdOptions(sex,selected=''){
+ const birds=byBirdName(db.birds.filter(bird=>!birdOutOfPlantel(bird)&&(!sex||sexValue(bird.sex)===sex)));
+ return '<option value="">Selecione</option>'+birds.map(bird=>`<option value="${esc(bird.id)}" ${bird.id===selected?'selected':''}>${esc(birdName(bird))} · ${esc(bird.ring||'Sem anilha')} · ${esc(bird.id)}</option>`).join('');
+}
+function pairChecks(pair,date=today()){
+ const rules=checkedRules(), errors=[];
+ for(const bird of [findBird(pair.male),findBird(pair.female)]){
+  if(!bird){errors.push('Cadastre os dois reprodutores.');continue;}
+  const proof=bird.sispassEvidence;
+  if(!bird.ring)errors.push(birdName(bird)+': falta identificação individual.');
+  if(!proof?.confirmedAt||!proof.authorizedSpecies||!proof.attachment)errors.push(birdName(bird)+': confira cadastro e espécie com comprovante.');
+  if(!rules.enabled)continue;
+  if(!syncCore.dateOk(proof?.declaredBirth)||proof.declaredBirth>date){
+   errors.push(birdName(bird)+': informe a data de nascimento declarada no SisPass.');continue;
+  }
+  const [y,m,d]=proof.declaredBirth.split('-').map(Number);
+  const start=new Date(Date.UTC(y,m-1+Number(rules.minMonths),1));
+  const last=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+1,0)).getUTCDate();
+  start.setUTCDate(Math.min(d,last));
+  if(start.toISOString().slice(0,10)>date&&!proof?.exception)errors.push(birdName(bird)+': idade inferior ao parâmetro aplicável.');
+ }
+ if(!rules.enabled)errors.push('Confirme as regras aplicáveis em Conformidade SisPass.');
+ const female=findBird(pair.female);
+ if(!db.rings.some(ring=>ring.order&&syncCore.compatibleRing(ring,{species:female?.scientific,female:pair.female})))
+  errors.push('Confira o requerimento prévio e a disponibilidade de anilhas da fêmea.');
+ return errors;
+}
+function pairingPage(){
+ const rows=byName(db.couples,pairLabel);
+ return `${header('Pareamento de Casais','Planeje períodos, registre decisões e consulte a reprodução.','Formar casal','managedPair')}
+ ${table(['Casal e espécie','Período atual','Situação','Ações'],rows.map(pair=>{
+  const period=syncCore.pairingPeriod(pair,today());
+  return [`<strong>${esc(pairLabel(pair))}</strong><br>${esc(findBird(pair.female)?.scientific||'Espécie não informada')}`,
+  period?`${fmtDate(period.start)} a ${fmtDate(period.end)}<br>${Math.round((Date.parse(period.end)-Date.parse(period.start))/86400000)+1} dias`:'Sem período programado',
+  esc(syncCore.pairingStatus(pair,today())),
+  `<button class="btn small secondary" data-management="pairDetails" data-id="${esc(pair.id)}">Consultar</button>`];
+ }))}`;
+}
+function openPairPeriod(pair){
+ const previous=pair?.periods?.at(-1);
+ const initial=previous?syncCore.offsetDate(previous.end,1):pair?.start||today();
+ const fields=pair?'':`<div><label for="mpMale">Macho</label><select id="mpMale" name="male" required>${managedBirdOptions('MACHO')}</select></div>
+ <div><label for="mpFemale">Fêmea</label><select id="mpFemale" name="female" required>${managedBirdOptions('FÊMEA')}</select></div>`;
+ const form=managementForm(previous?'Renovar pareamento':pair?'Programar pareamento':'Formar casal',
+  fields+`<p class="wide" id="pairFormSummary" aria-live="polite">${previous?'Período anterior: '+fmtDate(previous.start)+' a '+fmtDate(previous.end):''}</p>
+  ${input('start','Data de início','date',initial,true)}${input('end','Encerramento previsto','date','',true)}
+  ${input('objective','Objetivo','text',previous?.objective||'',true)}
+  ${input('alerts','Antecedências em dias, separadas por vírgula','text',(previous?.alertDays||[7,3,1]).join(', '))}
+  ${textarea('notes',previous?'Justificativa da renovação':'Observações','',Boolean(previous))}
+  <p class="wide helper">O período é de acompanhamento interno do criadouro. Autorizações de transporte e permanência em outro criadouro são tratadas separadamente.</p>`,
+  values=>{
+   if(!syncCore.dateOk(values.start)||!syncCore.dateOk(values.end)||values.start>values.end||
+     (previous&&values.start<=previous.end))return 'Confira as datas. Uma renovação começa após o término do período anterior.';
+   if(previous&&!values.notes.trim())return 'Informe a justificativa da renovação.';
+   if(!values.objective.trim())return 'Informe o objetivo do pareamento.';
+   if(!/^\s*(\d{1,3}\s*(,\s*\d{1,3}\s*)*)?$/.test(values.alerts))return 'Informe antecedências inteiras separadas por vírgula.';
+   const alertDays=[...new Set(values.alerts.split(',').map(Number).filter(Boolean))];
+   if(alertDays.some(day=>day>365))return 'Use antecedências de até 365 dias.';
+   if(pair&&(getRecord('couples',pair.id)!==pair||pair.end))return 'Reabra o pareamento para conferir a situação atual.';
+   const row=pair||{id:id(),male:values.male,female:values.female,start:values.start};
+   const male=findBird(row.male),female=findBird(row.female);
+   if(!male||!female||male.id===female.id||birdOutOfPlantel(male)||birdOutOfPlantel(female)||
+     sexValue(male.sex)!=='MACHO'||sexValue(female.sex)!=='FÊMEA')return 'Selecione um macho e uma fêmea distintos e ativos no Plantel.';
+   if(!male.scientific||syncCore.speciesCode(male.scientific)!==syncCore.speciesCode(female.scientific))return 'Selecione aves da mesma espécie.';
+   const next={...row,species:male.scientific,suspendedAt:'',
+    periods:[...(row.periods||[]),{start:values.start,end:values.end,objective:values.objective.trim(),notes:values.notes.trim(),alertDays,recordedAt:new Date().toISOString()}]};
+   const pending=pairChecks(next,values.start);
+   if(pending.length&&!confirm('Pendências de conferência antes da reprodução:\n- '+pending.join('\n- ')+'\n\nSalvar o planejamento interno?'))return '';
+   return commitManagement('couples',previous?'RENOVAR PAREAMENTO':'PROGRAMAR PAREAMENTO',next,()=>{
+    if(pair)Object.assign(pair,next);else db.couples.push(next);
+   });
+  });
+ if(!pair){
+  const update=()=>{
+   const male=findBird(form.elements.male.value),female=findBird(form.elements.female.value);
+   form.querySelector('#pairFormSummary').textContent=[male,female].filter(Boolean).map(bird=>
+    [birdName(bird),bird.ring,bird.scientific].filter(Boolean).join(' · ')).join(' | ');
+  };
+  form.addEventListener('change',update);
+ }
+}
+function openPairDetails(pair){
+ const male=findBird(pair.male),female=findBird(pair.female),checks=pairChecks(pair,pair.periods?.at(-1)?.start||today());
+ modal('Pareamento de casal',`<h3>${esc(pairLabel(pair))}</h3><p>${esc(syncCore.pairingStatus(pair,today()))} · ${esc(female?.scientific||'')}</p>
+ <p>Macho: ${esc(male?.id||'—')} · ${esc(male?.ring||'Sem anilha')}<br>Fêmea: ${esc(female?.id||'—')} · ${esc(female?.ring||'Sem anilha')}</p>
+ ${checks.length?`<div class="notice"><strong>Pendências para iniciar a reprodução</strong><ul>${checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p>Itens de conferência preenchidos com as informações registradas pelo criador.</p>'}
+ ${table(['Início','Previsão de término','Objetivo','Observação'],(pair.periods||[]).map(period=>[fmtDate(period.start),fmtDate(period.end),esc(period.objective),esc(period.notes)]))}
+ ${(pair.decisions||[]).map(entry=>`<p>${fmtDate(entry.date)} · ${esc(entry.action)} · ${esc(entry.reason)}</p>`).join('')}
+ ${pair.end?`<p>Encerramento: ${fmtDate(pair.end)} · ${esc(pair.endReason||'')}</p>`:''}
+ <div class="notice info"><strong>Orientações de manejo</strong><ul>
+ <li>Antes: confira documentação, identificação, idade, anilhas e condições de saúde, alimentação e ambiente.</li>
+ <li>Durante: observe adaptação, alimentação, rejeição e agressividade.</li>
+ <li>Na reprodução: acompanhe postura, ovoscopia, incubação, nascimento e anilhamento.</li>
+ <li>Depois: avalie os resultados e registre encerramento e descanso.</li></ul>As recomendações não substituem orientação veterinária.</div>
+ <div class="actions"><button class="btn secondary" data-management="pairReproduction" data-id="${esc(pair.id)}">Abrir reprodução</button>
+ ${pair.end?'':`<button class="btn" data-management="pairPeriod" data-id="${esc(pair.id)}">${pair.periods?.length?'Renovar pareamento':'Programar período'}</button>
+ <button class="btn secondary" data-management="pairDecision" data-id="${esc(pair.id)}" data-decision="${pair.suspendedAt?'Retomar':'Suspender'}">${pair.suspendedAt?'Retomar':'Suspender'}</button>
+ <button class="btn secondary" data-management="pairDecision" data-id="${esc(pair.id)}" data-decision="Encerrar">Encerrar</button>`}</div>`);
+}
+function openPairDecision(pair,action){
+ managementForm(action+' pareamento',input('date','Data da decisão','date',today(),true)+textarea('reason','Motivo','',true),values=>{
+  if(!syncCore.dateOk(values.date)||values.date>today()||!values.reason.trim()||pair.end||action==='Encerrar'&&pair.start&&values.date<pair.start)return 'Informe a data e o motivo da decisão.';
+  return commitManagement('couples',action.toUpperCase()+' PAREAMENTO',pair,()=>{
+   if(action==='Encerrar'){pair.end=values.date;pair.endReason=values.reason.trim();}
+   else pair.suspendedAt=action==='Suspender'?values.date:'';
+   pair.decisions=[...(pair.decisions||[]),{action,date:values.date,reason:values.reason.trim(),at:new Date().toISOString()}];
+  });
+ });
+}
+function sispassPage(){
+ const rules=checkedRules();
+ return `${header('Conformidade SisPass','Conferência documental informada pelo criador. Os registros não são enviados ao SisPass.','Revisar regras','sispassRules')}
+ <div class="panel"><p>${rules.enabled?`Parâmetros conferidos: ${esc(rules.minMonths)} meses · anilhamento ${esc(rules.ringDays)} dias · declaração ${esc(rules.birthDays)} dias.`:'Parâmetros de referência aguardando conferência para a jurisdição do criadouro.'}</p>
+ <p>Fonte: <a href="${/^https:\/\//.test(rules.source)?esc(rules.source):esc(sispassSource)}" target="_blank" rel="noopener noreferrer">Consultar norma</a> · Última revisão: ${rules.reviewedAt?fmtDate(rules.reviewedAt):'pendente no criadouro · referência federal consultada em 29/11/2026'}</p></div>
+ ${table(['Ave','Conferência','Ação'],byBirdName(db.birds).map(bird=>[esc(birdName(bird)),
+ esc(bird.sispassEvidence?.confirmedAt?'Comprovante informado em '+fmtDate(bird.sispassEvidence.confirmedAt):'Pendente'),
+ `<button class="btn small secondary" data-management="proof" data-id="${esc(bird.id)}">Conferir documentos</button>`]))}`;
+}
+function openSispassRules(){
+ const r=checkedRules();
+ managementForm('Revisar parâmetros SisPass',input('minMonths','Idade mínima em meses','number',r.minMonths,true,'min="1" max="120"')+
+  input('ringDays','Prazo de anilhamento em dias','number',r.ringDays,true,'min="1" max="365"')+
+  input('birthDays','Prazo de declaração em dias','number',r.birthDays,true,'min="1" max="365"')+
+  input('source','Fonte oficial','url',r.source,true)+input('authority','Órgão ou jurisdição','text',r.authority,true)+
+  input('reviewedAt','Data da revisão','date',r.reviewedAt||today(),true)+
+  `<label class="wide"><input type="checkbox" name="enabled" ${r.enabled?'checked':''}> Conferi a regra aplicável e quero ativar os prazos na Agenda.</label>`,
+  values=>{
+   if(!/^https:\/\//.test(values.source)||!values.authority.trim()||!syncCore.dateOk(values.reviewedAt))return 'Informe a fonte oficial, a jurisdição e a data de revisão.';
+   const {minMonths,ringDays,birthDays}=values;
+   if(![minMonths,ringDays,birthDays].map(Number).every(value=>Number.isInteger(value)&&value>0&&value<=365))return 'Revise os prazos informados.';
+   return commitManagement('settings','REVISAR PRAZOS SISPASS',null,()=>{
+    db.settings.sispassRules={...values,minMonths:Number(minMonths),ringDays:Number(ringDays),birthDays:Number(birthDays),enabled:!!values.enabled};
+   });
+  });
+}
+async function managementAttachment(file){
+ if(!file)return null;
+ if(file.size>300000)throw Error('Use um PDF de até 300 KB para preservar a sincronização e o backup desta versão.');
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ if(new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')throw Error('Selecione um PDF válido.');
+ let binary='';
+ for(const byte of bytes)binary+=String.fromCharCode(byte);
+ return {name:file.name,encoded:btoa(binary),receivedAt:new Date().toISOString()};
+}
+function downloadManagementPDF(attachment){
+ if(!attachment)return;
+ const bytes=Uint8Array.from(atob(attachment.encoded),x=>x.charCodeAt(0));
+ download(new Blob([bytes],{type:'application/pdf'}),attachment.name);
+}
+function openBirdProof(bird){
+ const proof=bird.sispassEvidence||{};
+ managementForm('Conferência documental · '+birdName(bird),
+  input('confirmedAt','Data da conferência','date',proof.confirmedAt||today(),true)+
+  input('declaredBirth','Nascimento declarado no SisPass','date',proof.declaredBirth||'',true)+
+  input('reference','Referência do comprovante','text',proof.reference||'',true)+
+  textarea('exception','Exceção formal · referência e observação',proof.exception||'')+
+  `<label class="wide"><input type="checkbox" name="authorizedSpecies" ${proof.authorizedSpecies?'checked':''}> Conferi a espécie autorizada no documento.</label>
+  <div class="wide"><label for="proofPDF">Comprovante em PDF</label><input id="proofPDF" type="file" accept="application/pdf">
+  ${proof.attachment?`<button type="button" class="btn small secondary" data-management="proofPdf" data-id="${esc(bird.id)}">Baixar comprovante atual</button>`:''}</div>`,
+  async(values,form)=>{
+   const file=form.querySelector('#proofPDF').files[0];
+   const attachment=file?await managementAttachment(file):proof.attachment;
+   if(!attachment||!values.reference.trim()||values.declaredBirth>values.confirmedAt||values.confirmedAt>today())return 'Confira as datas e anexe o comprovante.';
+   return commitManagement('birds','REGISTRAR CONFERÊNCIA SISPASS',bird,()=>{
+    bird.sispassEvidence={...values,authorizedSpecies:!!values.authorizedSpecies,attachment};
+   });
+  });
+}
+function ringsPage(){
+ const rows=byName(db.rings,ring=>ring.code);
+ const filters=uiState.ringFilters||{};
+ const columns=[['species','Espécie'],['year','Ano'],['lot','Lote'],['female','Fêmea'],['status','Situação'],['code','Número']];
+ const value=(ring,key)=>key==='female'?findBird(ring.female)?.name||'':ring[key];
+ const visible=rows.filter(row=>columns.every(([key])=>!filters[key]||syncCore.speciesCode(value(row,key)).includes(syncCore.speciesCode(filters[key]))));
+ return `${header('Cadastro de Anilhas','Estoque digital das anilhas informadas nos documentos de origem.','Cadastrar anilha','manageRings')}
+ <div class="quick-actions"><button class="btn secondary" data-action="importRings">Anexar PDF de anilhas</button>
+ <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button></div>
+ <div class="panel"><p>Total: ${rows.length} · Disponíveis: ${rows.filter(r=>r.status==='Disponível').length} · Reservadas: ${rows.filter(r=>r.status==='Reservada').length} · Utilizadas: ${rows.filter(r=>r.status==='Utilizada').length}</p>
+ <form id="ringFilterForm" class="form-grid">${columns.map(([key,label])=>input(key,label,'text',filters[key]||'')).join('')}
+ <div class="wide"><button class="btn small" type="submit">Filtrar</button> <button class="btn small secondary" type="button" data-management="clearRings">Limpar filtros</button></div></form></div>
+ ${table(['Número','Espécie / ano','Lote','Situação','Filhote / utilização','Ações'],visible.map(ring=>[
+  esc(ring.code),esc([ring.species,ring.year].filter(Boolean).join(' · ')),esc(ring.lot||'—'),esc(ring.status),
+  esc([getRecord('chicks',ring.chick)?.name,ring.usedAt&&fmtDate(ring.usedAt)].filter(Boolean).join(' · ')||'—'),
+  `<button class="btn small secondary" data-management="ring" data-id="${esc(ring.id)}">Ficha da anilha</button>`
+ ]))}`;
+}
+const ringMetaFields=[
+ ['species','Espécie · nome científico'],['year','Ano de referência'],['diameter','Diâmetro em mm'],['material','Material'],
+ ['lot','Identificação do lote'],['order','Pedido ou autorização'],['received','Data de recebimento','date'],
+ ['breeder','Criador responsável'],['reference','Referência do documento de origem'],['declaredQuantity','Quantidade recebida segundo o documento','number']
+];
+function ringMetadata(initial={}){
+ return ringMetaFields.map(([key,label,kind])=>input(key,label,kind||'text',initial[key]||'',
+   ['species','lot','reference'].includes(key))).join('')+
+  `<div><label for="ringFemale">Fêmea vinculada</label><select id="ringFemale" name="female">${managedBirdOptions('FÊMEA',initial.female)}</select></div>
+  ${textarea('notes','Observações',initial.notes||'')}`;
+}
+function ringBatchData(values,attachment,items){
+ const selected=items.filter(item=>item.code.trim());
+ if(!selected.length)throw Error('Informe pelo menos um número completo.');
+ if(selected.length>500)throw Error('Divida o lote em até 500 anilhas por registro.');
+ const {species,year,diameter,material,lot,order,received,breeder,reference,female,notes,declaredQuantity}=values;
+ if(!lot.trim()||!reference.trim()||received&&!syncCore.dateOk(received))throw Error('Informe identificação do lote e documento de origem.');
+ if(declaredQuantity&&(!Number.isInteger(Number(declaredQuantity))||Number(declaredQuantity)<selected.length))throw Error('A quantidade documentada deve ser inteira e comportar as anilhas selecionadas.');
+ const femaleBird=findBird(female);
+ const lotId=id(), stamp=new Date().toISOString();
+ const metadata={species:species.trim(),year:year.trim(),diameter:diameter.trim(),material:material.trim(),
+  lot:lot.trim(),order:order.trim(),received,breeder:breeder.trim(),reference:reference.trim(),female,notes:notes.trim()};
+ const records=selected.map(item=>{
+  const record={...metadata,...item,id:id(),lotId,code:item.code.trim(),status:'Disponível',createdAt:stamp};
+  if(!record.species||record.year&&!/^\d{4}$/.test(record.year)||
+     record.diameter&&!(stockDecimal(record.diameter)>0))throw Error('Confira espécie, ano e diâmetro de '+record.code+'.');
+  if(female&&syncCore.speciesCode(femaleBird?.scientific)!==syncCore.speciesCode(record.species))throw Error('A fêmea precisa pertencer à espécie informada.');
+  return record;
+ });
+ return {lot:{id:lotId,name:metadata.lot,...metadata,quantity:records.length,declaredQuantity:declaredQuantity?Number(declaredQuantity):null,attachment,importedAt:stamp},records};
+}
+async function readRingPDF(file,feedback){
+ const attachment=await managementAttachment(file);
+ if(!attachment)throw Error('Selecione o PDF.');
+ await loadLib('./vendor/pdfjs.min.js',()=>window.pdfjsLib);
+ pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdfjs.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+ let raw='';
+ try{
+  for(let n=1;n<=pdf.numPages;n++){
+   feedback.textContent='Lendo página '+n+' de '+pdf.numPages+'…';
+   const page=await pdf.getPage(n);
+   const data=await page.getTextContent();
+   let line='', previousY=null;
+   for(const item of data.items){
+    if(typeof item.str!=='string')continue;
+    const y=item.transform?.[5];
+    if(previousY!==null&&Math.abs(y-previousY)>3)line+='\n';
+    line+=item.str+(item.hasEOL?'\n':' ');
+    previousY=y;
+   }
+   if(unusablePDFText(line)){
+    await loadLib('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',()=>window.Tesseract);
+    const canvas=document.createElement('canvas'),viewport=page.getViewport({scale:2.5});
+    canvas.width=viewport.width;canvas.height=viewport.height;
+    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+    line=(await Tesseract.recognize(canvas,'por')).data.text;
+   }
+   raw+=line+'\n';
+  }
+ }finally{await pdf.destroy();}
+ return {attachment,raw};
+}
+function ringPdfCandidates(raw){
+ const extract=(label,value)=>raw.match(new RegExp('^\\s*(?:'+label+')\\s*[:=]\\s*('+value+')','im'))?.[1]?.trim()||'';
+ const meta={species:extract('espécie|especie|nome científico','[A-Z][a-z]+\\s+[a-z]+'),
+  year:extract('ano(?: de referência)?','\\d{4}'),lot:extract('lote','[^\\r\\n]+'),
+  diameter:extract('diâmetro|diametro','[0-9]+(?:[,.][0-9]+)?'),
+  order:extract('pedido|autorização','[^\\r\\n]+')};
+ const codes=[];
+ for(const line of raw.split(/\r?\n/)){
+  const labeled=line.match(/^\s*(?:anilha|n[º°o.]?\s*(?:da\s+)?anilha|número da anilha)\s*[:=]\s*(.+)$/i);
+  const pipe=line.split('|').map(value=>value.trim());
+  const code=labeled?.[1]?.trim()||(pipe.length>=2?pipe[0]:'');
+  if(code&&/[0-9]/.test(code)&&/^[\p{L}\d\s./-]{4,80}$/u.test(code))codes.push({code,species:pipe[1]||'',year:pipe[2]||''});
+ }
+ return {meta,codes};
+}
+function openRingRegistration(pdfMode){
+ let pdfAttachment=null;
+ const form=managementForm(pdfMode?'Anexar PDF de anilhas':'Cadastrar anilhas',
+  ringMetadata()+
+  `<div class="wide"><label for="ringLotPDF">PDF do lote</label><input type="file" id="ringLotPDF" accept="application/pdf">
+  ${pdfMode?`<button class="btn secondary small" type="button" id="ringReadPDF">Ler PDF</button>
+   <p role="status" id="ringPdfState">Confira cada linha com o documento. Nenhuma sugestão vem pré-selecionada.</p>
+   <details><summary>Texto extraído</summary><textarea id="ringPdfText" readonly></textarea></details>
+   <div id="ringPdfRows"></div>`:''}</div>
+  ${textarea('codes','Números conferidos manualmente, um por linha','')}`,
+  async(values,form)=>{
+   const pdfFile=form.querySelector('#ringLotPDF').files[0];
+   const attachment=pdfAttachment||await managementAttachment(pdfFile);
+   if(pdfMode&&!attachment)return 'Anexe o PDF original do lote.';
+   const suggestions=[...form.querySelectorAll('[data-pdf-ring]:checked')].map(check=>{
+    const row=check.closest('fieldset');
+    const item={code:row.querySelector('[data-code]').value.trim()};
+    for(const key of ['species','year']){
+     const field=row.querySelector('[data-'+key+']');
+     if(field?.value.trim())item[key]=field.value.trim();
+    }
+    return item;
+   });
+   const manual=values.codes.split(/\r?\n/).map(code=>({code}));
+   const batch=ringBatchData(values,attachment,[...suggestions,...manual]);
+   return commitManagement('ringLots',pdfMode?'IMPORTAR ANILHAS DE PDF':'CADASTRAR ANILHAS',batch.lot,()=>{
+    db.ringLots.push(batch.lot);db.rings.push(...batch.records);
+   });
+  },'Confirmar registros conferidos');
+ if(!pdfMode)return;
+ const picker=form.querySelector('#ringLotPDF'), state=form.querySelector('#ringPdfState'), read=form.querySelector('#ringReadPDF');
+ const suggestions=form.querySelector('#ringPdfRows'), raw=form.querySelector('#ringPdfText');
+ picker.onchange=()=>{pdfAttachment=null;suggestions.textContent='';raw.value='';};
+ read.onclick=async()=>{
+  read.disabled=true;picker.disabled=true;
+  try{
+   const result=await readRingPDF(picker.files[0],state);
+   pdfAttachment=result.attachment;raw.value=result.raw;
+   const {meta,codes}=ringPdfCandidates(result.raw);
+   for(const [key,value] of Object.entries(meta))if(value&&!form.elements[key].value)form.elements[key].value=value;
+   if(!form.elements.reference.value)form.elements.reference.value=pdfAttachment.name;
+   suggestions.innerHTML=codes.slice(0,500).map((row,index)=>`<fieldset><legend>Linha ${index+1}</legend>
+   <label><input type="checkbox" data-pdf-ring> Importar esta linha após conferir</label>
+   <label>Número completo<input data-code value="${esc(row.code)}"></label>
+   <label>Espécie (usa a do lote se vazia)<input data-species value="${esc(row.species)}"></label>
+   <label>Ano (usa o do lote se vazio)<input data-year value="${esc(row.year)}"></label></fieldset>`).join('');
+   state.textContent=codes.length?'Compare as sugestões com o original e selecione os registros corretos.':
+    'Nenhum número identificado com segurança. Consulte o original e preencha manualmente.';
+  } catch(error){state.textContent='Leitura indisponível: '+error.message+' Confira o original e preencha manualmente.';}
+  finally{read.disabled=false;picker.disabled=false;}
+ };
+}
+function openRingRecord(ring){
+ const lot=getRecord('ringLots',ring.lotId);
+ const chick=getRecord('chicks',ring.chick);
+ const fields=ringMetaFields.map(([key,label])=>`<dt>${label}</dt><dd>${esc(ring[key]||'—')}</dd>`).join('');
+ const statusOptions=ringStates.filter(x=>x!=='Utilizada');
+ managementForm('Anilha · '+ring.code,
+  `<dl class="wide">${fields}</dl><p class="wide">Fêmea: ${esc(findBird(ring.female)?.name||'—')} · Registros importados: ${esc(lot?.quantity??1)} ${lot?.declaredQuantity?' · Quantidade documentada: '+esc(lot.declaredQuantity):''}</p>
+  <p class="wide">Situação: ${esc(ring.status)} · Importação: ${esc(lot?.importedAt?.slice(0,10)||'—')}
+  ${chick?' · '+esc(chick.name)+' · '+fmtDate(ring.usedAt):''}</p>
+  <p class="wide">${esc(ring.notes||'')}</p>
+  ${lot?.attachment?`<button type="button" class="btn secondary" data-management="lotPdf" data-id="${esc(lot.id)}">Baixar PDF de origem</button>`:''}
+  ${(ring.history||[]).map(entry=>`<p class="wide">${esc(entry.at.slice(0,10))} · ${esc(entry.action)} · ${esc(entry.reason||entry.chick||'')}</p>`).join('')}
+  ${chick?`<button type="button" class="btn secondary" data-management="unlinkRing" data-id="${esc(ring.id)}">Corrigir vinculação</button>`:select('status','Nova situação',statusOptions,ring.status)}
+  ${!chick?textarea('reason','Motivo da alteração','',true):''}`,
+  values=>{
+   if(chick){closeModal();return '';}
+   if(!statusOptions.includes(values.status)||!values.reason.trim())return 'Informe a situação e o motivo.';
+   return commitManagement('rings','ALTERAR SITUAÇÃO DA ANILHA',ring,()=>{
+    ring.status=values.status;ring.history=[...(ring.history||[]),{action:values.status,reason:values.reason.trim(),at:new Date().toISOString()}];
+   });
+  });
+}
+function unlinkManagedRing(ring){
+ const chick=getRecord('chicks',ring.chick);
+ if(!chick)return;
+ managementForm('Corrigir vinculação da anilha',`<p class="wide">${esc(ring.code)} · ${esc(chick.name)}</p>`+
+  textarea('reason','Justificativa','',true)+
+  '<label class="wide"><input type="checkbox" name="confirmed" required> Confirmo a correção do vínculo digital. A anilha ficará reservada para conferência física.</label>',
+  values=>{
+   if(!values.confirmed||!values.reason.trim())return 'Confirme e justifique a correção.';
+   return commitManagement('rings','CORRIGIR VÍNCULO DE ANILHA',ring,()=>{
+    ring.history=[...(ring.history||[]),{action:'Correção do vínculo',reason:values.reason.trim(),chick:chick.id,at:new Date().toISOString()}];
+    Object.assign(ring,{status:'Reservada',chick:'',usedAt:'',pairId:''});
+    Object.assign(chick,{ring:'',stockRingId:'',ringedAt:''});
+    const bird=db.birds.find(row=>sameId(row.sourceChick,chick.id));
+    if(bird)bird.ring='';
+   });
+  },'Confirmar correção');
+}
+function chickStockContext(chick){
+ const ctx=lineage('chicks',chick);
+ return {pair:ctx.couple, species:ctx.female?.scientific||ctx.male?.scientific, female:ctx.female?.id,diameter:chick.ringDiameter};
+}
+function chickRingOptions(chick){
+ const context=chickStockContext(chick);
+ const available=byName(db.rings.filter(row=>syncCore.compatibleRing(row,context)),row=>row.code);
+ return '<option value="">Selecione, se aplicável</option>'+available.map(ring=>
+  `<option value="${esc(ring.id)}">${esc([ring.code,ring.species,ring.year,ring.lot,ring.status].filter(Boolean).join(' · '))}</option>`).join('');
+}
+function applyChickRingUse(row,ring,usedAt){
+ const context=chickStockContext(row);
+ if(!ring||!context.pair||!syncCore.compatibleRing(ring,context))return 'A anilha deixou de estar disponível ou não é compatível com o filhote.';
+ if(!syncCore.dateOk(usedAt)||!syncCore.dateOk(row.date)||usedAt<row.date||usedAt>today())return 'Informe uma data de anilhamento entre o nascimento e hoje.';
+ Object.assign(row,{ring:ring.code,stockRingId:ring.id,ringedAt:usedAt,ringDiameter:ring.diameter||row.ringDiameter});
+ Object.assign(ring,{status:'Utilizada',chick:row.id,usedAt,pairId:context.pair.id,
+  history:[...(ring.history||[]),{action:'Utilizada',chick:row.id,at:new Date().toISOString()}]});
+ return '';
+}
+function setupChickRingField(form,existing){
+ form.querySelector('.form-grid').insertAdjacentHTML('beforeend',`<div class="wide" id="chickStockRingPanel">${existing?.stockRingId?
+  `<p>Anilha de estoque: <strong>${esc(existing.ring)}</strong></p><button type="button" class="btn secondary" data-management="unlinkRing" data-id="${esc(existing.stockRingId)}">Corrigir vinculação</button>`:
+  '<label for="chickStockRing">Selecionar anilha do estoque</label><select id="chickStockRing" name="stockRingId"></select>'}</div>
+  ${existing?.stockRingId?'':input('ringedAt','Data do anilhamento','date',existing?.ringedAt||'')}
+  ${input('sex','Sexo informado','text',existing?.sex||'')}
+  ${input('sispassDeclaredAt','Nascimento declarado no SisPass em','date',existing?.sispassDeclaredAt||findBird(existing?.plantelBirdId)?.sispassDeclaredAt||'')}`);
+ if(existing?.stockRingId){form.elements.ring.readOnly=true;return;}
+ const picker=form.elements.stockRingId, field=form.elements.ring;
+ const refresh=()=>{
+  const selected=picker.value;
+  const origin={...existing,nest:form.elements.nest?.value,egg:form.elements.egg?.value};
+  picker.innerHTML=chickRingOptions(origin);
+  if([...picker.options].some(option=>option.value===selected))picker.value=selected;
+  update();
+ };
+ const update=()=>{
+  field.readOnly=Boolean(picker.value);
+  if(picker.value){field.value=getRecord('rings',picker.value)?.code||'';if(!form.elements.ringedAt.value)form.elements.ringedAt.value=today();}
+  else if(field.dataset.stockFilled)field.value=existing?.ring||'';
+  field.dataset.stockFilled=picker.value?'1':'';
+ };
+ picker.onchange=update;
+ form.addEventListener('change',event=>{
+  if(['egg','nest','reproCoupleFilter'].includes(event.target.name)||event.target.id==='reproCoupleFilter')refresh();
+ });
+ refresh();
+}
+const stockUnits={G:['g',1],KG:['g',1000],ML:['ml',1],L:['ml',1000],UN:['un',1],UNIDADE:['un',1],UNIDADES:['un',1]};
+function stockUnit(unit){
+ const key=String(unit||'').trim().toUpperCase();
+ return stockUnits[key]||[key,1];
+}
+function stockGroupKey(row){
+ return JSON.stringify([syncCore.speciesCode(row.category),syncCore.speciesCode(row.name),stockUnit(row.unit)[0]]);
+}
+function groupedProducts(){
+ const groups=new Map();
+ for(const row of byName(db.stock)){
+  const key=stockGroupKey(row);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(row);
+ }
+ return [...groups.values()];
+}
+function productLedger(group){
+ const baseUnit=stockUnit(group[0].unit)[0], rows=[];
+ let known=true;
+ const byStock=new Map();
+ for(const move of db.movements){
+  if(!byStock.has(move.stock))byStock.set(move.stock,[]);
+  byStock.get(move.stock).push(move);
+ }
+ for(const item of group){
+  const factor=stockUnit(item.unit)[1], movements=byStock.get(item.id)||[];
+  const opening=Number(item.quantity)-movements.reduce((sum,move)=>sum+(move.type==='ENTRADA'?1:-1)*Number(move.quantity),0);
+  const acquired=stockAcquisitionQuantity(item);
+  if(opening){
+   const verified=Number.isFinite(opening)&&Math.abs(opening-Number(acquired))<1e-8&&syncCore.dateOk(item.date);
+   rows.push({id:item.id,date:verified?item.date:'',type:verified?'Aquisição inicial':'Saldo inicial a conferir',
+    quantity:opening*factor,cost:verified?stockExpenseValue('stock',item):null,notes:item.notes||''});
+  }
+  for(const move of movements){
+   const entry=move.type==='ENTRADA';
+   rows.push({...move,type:entry?(move.adjustment?'Ajuste de entrada':move.saleId?'Devolução':'Compra'):
+      move.adjustment?'Ajuste de saída':move.saleId?'Venda':move.purpose?'Consumo · '+move.purpose:'Saída / consumo',
+    quantity:(entry?1:-1)*Number(move.quantity)*factor,cost:entry&&!move.saleId?stockExpenseValue('movements',move):null});
+  }
+ }
+ rows.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+ let available=0,valuation=0;
+ for(const row of rows){
+  if(row.quantity>0){valuation+=row.cost||0;if(!row.cost)known=false;}
+  else if(available>0){valuation+=row.quantity*valuation/available;}
+  available+=row.quantity;
+  if(available<=1e-8){valuation=0;known=available>=-1e-8;}
+ }
+ const balance=group.reduce((sum,item)=>sum+(Number(item.quantity)||0)*stockUnit(item.unit)[1],0);
+ return {unit:baseUnit,balance,average:known&&available>0?valuation/available:null,rows};
+}
+const stockNumber=value=>Number(value).toLocaleString('pt-BR',{maximumFractionDigits:6});
+function groupStockPanel(){
+ const groups=groupedProducts().filter(group=>!query||
+  syncCore.speciesCode(group[0].name+' '+group[0].category).includes(syncCore.speciesCode(query)));
+ return `<div class="toolbar"><input class="field" id="search" placeholder="Buscar produtos…" aria-label="Buscar produtos" value="${esc(query)}">
+ <button class="btn secondary" data-action="new:stock">Cadastrar produto</button>
+ <button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div>
+ ${table(['Produto','Categoria','Saldo disponível','Custo médio por unidade','Ação'],groups.map(group=>{
+  const item=group[0], ledger=productLedger(group);
+  const threshold=Math.max(0,...group.map(row=>(Number(row.min)||0)*stockUnit(row.unit)[1]));
+  const low=threshold>0&&ledger.balance<=threshold;
+  return [esc(item.name),esc(item.category),`${esc(stockNumber(ledger.balance))} ${esc(ledger.unit)}${low?' <span class="tag warm">Estoque baixo</span>':''}`,
+   ledger.average===null?'A conferir':esc(brl(ledger.average)+'/'+ledger.unit),
+   `<button class="btn small secondary" data-management="product" data-id="${esc(item.id)}">Ver produto</button>`];
+ }))}`;
+}
+function openStockProduct(idValue){
+ const item=getRecord('stock',idValue);
+ if(!item)return;
+ const group=db.stock.filter(row=>stockGroupKey(row)===stockGroupKey(item));
+ const ledger=productLedger(group);
+ modal('Estoque · '+item.name,`<p><strong>${esc(stockNumber(ledger.balance))} ${esc(ledger.unit)}</strong> disponíveis · Custo médio:
+ ${ledger.average===null?'a conferir':esc(brl(ledger.average)+'/'+ledger.unit)}</p>
+ <div class="actions"><button class="btn" data-management="purchase" data-id="${esc(item.id)}">Registrar compra</button>
+ <button class="btn secondary" data-management="consumption" data-id="${esc(item.id)}">Registrar consumo</button></div>
+ ${table(['Data','Movimentação','Quantidade','Custo total','Observação'],ledger.rows.map(row=>[
+  row.date?fmtDate(row.date):'A conferir',esc(row.type),esc(stockNumber(row.quantity)+' '+ledger.unit),row.cost===null?'—':brl(row.cost),esc(row.notes||'')
+ ]))}
+ ${group.map(row=>`<div class="actions"><span>${esc(row.name)} · ${esc(row.quantity)} ${esc(row.unit)}</span>${act('stock',row)}</div>`).join('')}
+ <button class="btn secondary" data-management="adjustStock" data-id="${esc(item.id)}">Registrar ajuste documentado</button>`);
+}
+function quantityInUnit(value,from,to){
+ const amount=stockDecimal(value), a=stockUnit(from),b=stockUnit(to);
+ return a[0]===b[0]&&Number.isFinite(amount)?amount*a[1]/b[1]:NaN;
+}
+function saveStockConsumption(item,values,adjustment=false){
+ const entered=stockDecimal(values.amount);
+ const base=quantityInUnit(entered,values.unit,stockUnit(item.unit)[0]);
+ if(!(base>0)||!syncCore.dateOk(values.date)||!values.notes.trim()&&!values.purpose.trim())return 'Informe uma quantidade compatível, a data e a finalidade ou observação.';
+ const basePerItem=stockUnit(item.unit)[1];
+ if(stockUnit(item.unit)[0]==='un'&&!Number.isInteger(base))return 'Informe unidades inteiras.';
+ const group=db.stock.filter(row=>stockGroupKey(row)===stockGroupKey(item));
+ const entry=adjustment&&values.direction==='ENTRADA';
+ const ordered=[item,...group.filter(row=>row!==item)];
+ const free=row=>Math.max(0,Number(row.quantity)-stockReserved(row.id))*stockUnit(row.unit)[1];
+ if(!entry&&base>ordered.reduce((sum,row)=>sum+free(row),0)+1e-8)return 'O consumo supera o saldo disponível.';
+ const batchId=id(), stamp=new Date().toISOString();
+ const operations=[];
+ let left=base;
+ for(const row of ordered){
+  if(left<=1e-8)break;
+  const amount=entry?left:Math.min(left,free(row));
+  if(!amount)continue;
+  const quantity=entry?amount/basePerItem:amount/stockUnit(row.unit)[1];
+  operations.push({row,move:{id:id(),stock:row.id,type:entry?'ENTRADA':'SAÍDA',quantity,date:values.date,
+    notes:values.notes.trim(),purpose:values.purpose.trim(),adjustment,batchId,createdAt:stamp}});
+  left-=amount;
+ }
+ return commitManagement('movements',adjustment?'AJUSTAR ESTOQUE':'REGISTRAR CONSUMO',operations[0]?.move,()=>{
+  for(const {row,move} of operations){
+   row.quantity=Math.round((Number(row.quantity)+(entry?1:-1)*move.quantity)*1e9)/1e9;
+   db.movements.push(move);
+   const error=syncCageUnits(row);
+   if(error)throw Error(error);
+  }
+ });
+}
+function openGroupedConsumption(defaultId='',adjustment=false,feeding=false){
+ const groups=groupedProducts();
+ const products=groups.map(group=>group.find(row=>sameId(row.id,defaultId))||group[0]);
+ if(!products.length)return toast('Cadastre um produto antes de registrar o consumo.');
+ const picker=`<div><label for="consumptionProduct">Produto</label><select id="consumptionProduct" name="stock" required>
+ ${products.map(row=>`<option value="${esc(row.id)}" ${row.id===defaultId?'selected':''}>${esc(row.name+' · '+row.category+' · '+stockUnit(row.unit)[0])}</option>`).join('')}</select></div>`;
+ const form=managementForm(adjustment?'Ajuste de estoque':'Registrar consumo',picker+
+  input('amount','Quantidade','text','',true)+`<div><label for="consumptionUnit">Unidade</label><select id="consumptionUnit" name="unit" required></select></div>`+
+  (adjustment?select('direction','Tipo de ajuste',['ENTRADA','SAÍDA'],'ENTRADA',true):'')+
+  input('date','Data','date',today(),true)+input('purpose','Finalidade / grupo de aves','text',feeding?'ALIMENTAÇÃO':'')+
+  textarea('notes',adjustment?'Justificativa do ajuste':'Observação','',adjustment)+
+  '<p class="wide helper" id="consumptionBalance"></p>',(values)=>{
+   if(adjustment&&!values.notes.trim())return 'Documente o motivo do ajuste.';
+   const item=getRecord('stock',values.stock);
+   return item?saveStockConsumption(item,values,adjustment):'Produto não encontrado.';
+  });
+ const update=()=>{
+  const item=getRecord('stock',form.elements.stock.value);
+  const compatible=Object.keys(stockUnits).filter(key=>stockUnit(key)[0]===stockUnit(item.unit)[0]);
+  form.elements.unit.innerHTML=options([...new Set([item.unit,...compatible])],item.unit);
+  const {balance,unit}=productLedger(db.stock.filter(row=>stockGroupKey(row)===stockGroupKey(item)));
+  form.querySelector('#consumptionBalance').textContent='Saldo do produto: '+stockNumber(balance)+' '+unit+'.';
+ };
+ form.elements.stock.onchange=update;update();
+}
+function configurePurchasePreview(form,type,record){
+ const {quantity,acquisitionQuantity,cost,unitCost}=form.elements;
+ if(type==='stock'&&record){
+  quantity.readOnly=true;
+  form.elements.unit.disabled=true;
+ }
+ if(type==='stock'&&!record){
+  acquisitionQuantity.required=false;
+  form.elements.date.required=false;
+  const refresh=()=>{
+   const {category,name,unit}=form.elements;
+   const product={category:category.value,name:name.value,unit:unit.value};
+   const entered=stockDecimal(acquisitionQuantity.value)||0;
+   const previous=db.stock.filter(row=>stockGroupKey(row)===stockGroupKey(product))
+    .reduce((sum,row)=>sum+(quantityInUnit(row.quantity,row.unit,product.unit)||0),0);
+   quantity.value=stockNumber(previous+entered).replace(/\./g,'');
+   form.querySelector('#stockBalanceHelp').textContent='Saldo anterior: '+stockNumber(previous)+' '+unit.value+'. Após esta compra: '+stockNumber(previous+entered)+'.';
+  };
+  for(const field of [form.elements.category,form.elements.name,form.elements.unit])field.addEventListener('change',refresh);
+  acquisitionQuantity.addEventListener('input',refresh);
+  refresh();
+ }
+ if(type==='movements'&&!record){
+  form.querySelector('.form-grid').insertAdjacentHTML('beforeend',input('previewStockBalance','Quantidade atual após movimentação','text','',false,'readonly')+
+   '<p class="wide helper" id="movementUnit"></p>');
+  const refresh=()=>{
+   const item=getRecord('stock',form.elements.stock?.value);
+   const preview=form.elements.previewStockBalance;
+   if(!item){preview.value='';return;}
+   const amount=stockDecimal(quantity.value)||0;
+   const group=db.stock.filter(row=>stockGroupKey(row)===stockGroupKey(item));
+   const balance=productLedger(group).balance/stockUnit(item.unit)[1];
+   preview.value=stockNumber(balance+(form.elements.type.value==='ENTRADA'?amount:-amount));
+   form.querySelector('#movementUnit').textContent='Unidade do produto: '+item.unit+'.';
+   if(quantity.labels?.length)quantity.labels[0].textContent=form.elements.type.value==='ENTRADA'?'Quantidade adquirida *':'Quantidade de saída *';
+  };
+  form.addEventListener('input',refresh);form.addEventListener('change',refresh);refresh();
+ }
+ const refreshCost=()=>{
+  const acquired=type==='stock'?stockDecimal(acquisitionQuantity.value):stockDecimal(quantity.value);
+  if(cost.dataset.stockCalculated||!Number.isFinite(acquired)||acquired<=0||!(stockDecimal(cost.value)>0))return;
+  unitCost.value=(stockDecimal(cost.value)/acquired).toFixed(8).replace(/0+$/,'').replace(/\.$/,'').replace('.',',');
+ };
+ form.addEventListener('input',refreshCost);
+}
+function managementReport(type,from,to,pairId=''){
+ const within=date=>syncCore.dateOk(date)&&date>=from&&date<=to;
+ if(type==='stock')return {
+  title:'Relatório de estoque',columns:['Produto','Saldo atual','Unidade','Entrada no período','Consumo no período','Saída no período','Custo de entradas','Custo médio atual'],
+  rows:groupedProducts().map(group=>{
+   const ledger=productLedger(group), rows=ledger.rows.filter(row=>within(row.date));
+   const sum=entries=>entries.reduce((n,row)=>n+Math.abs(row.quantity),0);
+   return [group[0].name,stockNumber(ledger.balance),ledger.unit,stockNumber(sum(rows.filter(row=>row.quantity>0))),
+    stockNumber(sum(rows.filter(row=>row.type.startsWith('Consumo')||row.type==='Saída / consumo'))),
+    stockNumber(sum(rows.filter(row=>row.quantity<0))),brl(rows.reduce((n,row)=>n+(row.cost||0),0)),
+    ledger.average===null?'A conferir':brl(ledger.average)];
+  })
+ };
+ if(type==='rings'){
+  const rings=byName(db.rings,row=>row.lot+' '+row.code).filter(row=>!row.received||within(row.received)||within(row.usedAt));
+  return {title:'Relatório de anilhas', summary:['Registros no recorte: '+rings.length,
+   ...ringStates.map(status=>status+': '+rings.filter(ring=>ring.status===status).length)].join(' · '),
+   columns:['Lote','Anilha','Recebimento','Situação','Filhote','Utilização'],
+   rows:rings.map(row=>[row.lot,row.code,row.received?fmtDate(row.received):'—',row.status,
+    getRecord('chicks',row.chick)?.name||'—',row.usedAt?fmtDate(row.usedAt):'—'])};
+ }
+ return {title:'Relatório reprodutivo',columns:['Casal','Períodos','Renovações','Encerramento','Posturas','Ovos','Nascidos','Anilhados','Anilhas','Resultados'],
+  rows:db.couples.filter(row=>!pairId||row.id===pairId).map(pair=>{
+   const periods=(pair.periods||[]).filter(period=>period.start<=to&&period.end>=from);
+   const nests=db.nests.filter(row=>within(row.date)&&sameId(lineage('nests',row).couple?.id,pair.id));
+   const eggs=db.eggs.filter(row=>within(row.date)&&sameId(lineage('eggs',row).couple?.id,pair.id));
+   const chicks=db.chicks.filter(row=>within(row.date)&&sameId(lineage('chicks',row).couple?.id,pair.id));
+   return [pairLabel(pair),periods.map(p=>fmtDate(p.start)+' a '+fmtDate(p.end)).join(' / ')||'—',
+    pair.periods?.slice(1).filter(p=>within(p.start)).length||0,within(pair.end)?fmtDate(pair.end):'—',
+    nests.length,eggs.length,chicks.length,chicks.filter(row=>row.ring).length,
+    chicks.map(row=>row.ring).filter(Boolean).join(' / ')||'—',
+    eggs.filter(row=>row.status==='FÉRTIL').length+' férteis · '+eggs.filter(row=>row.hatchedAt).length+' eclodidos'];
+  }).filter(row=>pairId||row[1]!=='—'||row[3]!=='—'||row[4]||row[5]||row[6])
+ };
+}
+function openManagementReport(kind,filters={}){
+ const year=today().slice(0,4), from=filters.from||year+'-01-01', to=filters.to||year+'-12-31';
+ const report=managementReport(kind,from,to,filters.pair);
+ modal(report.title,`<form id="managementReportForm" class="form-grid">${input('from','De','date',from,true)}${input('to','Até','date',to,true)}
+ ${kind==='reproduction'?makeSelect('couple',filters.pair||'').replace('SELECIONE','Todos os casais'):''}
+ <div class="wide actions"><button class="btn small" type="submit">Aplicar período</button>
+ <button class="btn small secondary" type="button" id="managementCsv">Exportar CSV</button>
+ <button class="btn small secondary" type="button" id="managementPdf">Baixar PDF para impressão</button></div></form>
+ ${report.summary?`<p>${esc(report.summary)}</p>`:''}
+ ${table(report.columns,report.rows.map(row=>row.map(esc)))}`);
+ const form=document.getElementById('managementReportForm');
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(form.elements.from.value>form.elements.to.value)return toast('Confira o período.');
+  openManagementReport(kind,{from:form.elements.from.value,to:form.elements.to.value,pair:form.elements.couple?.value});
+ };
+ document.getElementById('managementCsv').onclick=()=>{
+  const cell=value=>'"'+String(value).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
+  const text=[report.columns,...report.rows].map(row=>row.map(cell).join(';')).join('\r\n');
+  download(new Blob(['\ufeff',text],{type:'text/csv;charset=utf-8'}),kind+'-'+from+'-'+to+'.csv');
+ };
+ document.getElementById('managementPdf').onclick=async()=>{
+  try{
+   await loadLib('./vendor/jspdf.umd.min.js',()=>window.jspdf);
+   const pdf=new window.jspdf.jsPDF();
+   pdf.text(report.title,15,18);pdf.setFontSize(10);
+   pdf.text(fmtDate(from)+' a '+fmtDate(to),15,26);
+   let y=34;
+   if(report.summary){
+    const summary=pdf.splitTextToSize(report.summary,180);pdf.text(summary,15,y);y+=5*summary.length+4;
+   }
+   for(const row of report.rows){
+    const lines=pdf.splitTextToSize(row.map((v,i)=>report.columns[i]+': '+v).join(' | '),180);
+    for(const line of lines){if(y>280){pdf.addPage();y=20;}pdf.text(line,15,y);y+=5;}
+    y+=3;
+   }
+   pdf.save(kind+'-'+from+'-'+to+'.pdf');
+  }catch(error){toast('Não foi possível gerar PDF: '+error.message);}
+ };
+}
+function calendarSchedule(){
+ const mode=uiState.calendarMode||'month', pivot=uiState.calendarDate||today();
+ const weekday=new Date(pivot+'T00:00:00Z').getUTCDay();
+ const from=mode==='day'?pivot:mode==='week'?syncCore.offsetDate(pivot,-((weekday+6)%7)):pivot.slice(0,7)+'-01';
+ const to=mode==='day'?from:mode==='week'?syncCore.offsetDate(from,6):
+  syncCore.offsetDate(syncCore.offsetDate(from,32).slice(0,7)+'-01',-1);
+ const items=agendaNotices().filter(row=>!['pair-start','pair-end'].includes(row.type))
+  .map(row=>({date:row.date,name:row.label,detail:row.detail}));
+ for(const row of db.events)items.push({date:row.date,name:row.title,detail:row.notes||''});
+ for(const pair of db.couples){
+  const detail=pairLabel(pair);
+  (pair.periods||[]).forEach((period,index)=>{
+   items.push({date:period.start,name:index?'Renovação de pareamento':'Início do pareamento',detail});
+   items.push({date:period.end,name:'Encerramento previsto',detail});
+  });
+  if(pair.end)items.push({date:pair.end,name:'Encerramento registrado',detail});
+ }
+ for(const row of db.nests){
+  items.push({date:row.date,name:'Postura',detail:row.name});
+  if(row.ovoscopy?.date)items.push({date:row.ovoscopy.date,name:'Ovoscopia registrada',detail:row.name});
+  const hatching=expectedEggHatch(row);
+  if(hatching)items.push({date:hatching,name:'Eclosão prevista',detail:row.name});
+ }
+ for(const chick of db.chicks){
+  items.push({date:chick.date,name:'Nascimento',detail:chick.name});
+  if(checkedRules().enabled&&!chick.sispassDeclaredAt&&!findBird(chick.plantelBirdId)?.sispassDeclaredAt&&chick.date<=today())items.push({date:today(),name:'Declaração pendente',detail:chick.name});
+ }
+ return `<section class="panel"><h2>Calendário de manejo</h2><div class="toolbar" role="group" aria-label="Período do calendário">
+ ${[['day','Dia'],['week','Semana'],['month','Mês']].map(([key,label])=>`<button class="btn small ${mode===key?'':'secondary'}" aria-pressed="${mode===key}" data-management="calendar" data-id="${key}">${label}</button>`).join('')}
+ <label>Data de referência <input class="field" type="date" id="calendarPivot" value="${esc(pivot)}"></label></div>
+ ${table(['Data','Compromisso','Detalhes'],items.filter(row=>row.date&&row.date>=from&&row.date<=to).sort((a,b)=>a.date.localeCompare(b.date))
+ .map(row=>[fmtDate(row.date),esc(row.name),esc(row.detail)]))}</section>`;
+}
+function openOvoscopy(nest){
+ const eggs=db.eggs.filter(row=>sameId(row.nest,nest.id)&&!row.hatchedAt);
+ const fields=eggs.map((egg,i)=>select('egg'+i,egg.name||'Ovo '+(i+1),['FÉRTIL','INFÉRTIL','PENDENTE'],egg.status||'PENDENTE',true)).join('');
+ managementForm('Registrar ovoscopia',input('date','Data do exame','date',today(),true)+fields+textarea('notes','Observações',''),values=>{
+  if(!eggs.length)return 'Cadastre os ovos antes de registrar o exame.';
+  if(!syncCore.dateOk(values.date)||values.date>today()||nest.date&&values.date<nest.date)return 'Confira a data do exame.';
+  return commitManagement('nests','REGISTRAR OVOSCOPIA',nest,()=>{
+   const counts={fertile:0,infertile:0};
+   eggs.forEach((egg,index)=>{
+    const status=values['egg'+index];
+    if(status==='FÉRTIL')counts.fertile++;
+    if(status==='INFÉRTIL')counts.infertile++;
+    egg.status=status==='PENDENTE'?'DESCONHECIDO':status;
+   });
+   nest.ovoscopy={date:values.date,notes:values.notes.trim(),...counts};
+   nest.ovoscopyHistory=[...(nest.ovoscopyHistory||[]),nest.ovoscopy];
+  });
+ });
+}
+const priorManagementAction=handleAction;
+handleAction=function(action){
+ if(action==='managedPair')return openPairPeriod();
+ if(action==='manageRings')return openRingRegistration(false);
+ if(action==='importRings')return openRingRegistration(true);
+ if(action==='sispassRules')return openSispassRules();
+ if(action==='quickConsumption')return openGroupedConsumption();
+ return priorManagementAction(action);
+};
+document.addEventListener('submit',event=>{
+ if(event.target.id!=='ringFilterForm')return;
+ event.preventDefault();uiState.ringFilters=Object.fromEntries(new FormData(event.target));render();
+});
+document.addEventListener('change',event=>{
+ if(event.target.id==='calendarPivot'&&syncCore.dateOk(event.target.value)){
+  uiState.calendarDate=event.target.value;render();document.getElementById('calendarPivot')?.focus();
+ }
+});
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-management]');
+ if(!button)return;
+ const {management:action,id:recordId}=button.dataset;
+ if(['pairDetails','pairPeriod','pairDecision','pairReproduction'].includes(action)){
+  const pair=getRecord('couples',recordId);
+  if(!pair)return;
+  if(action==='pairDetails')return openPairDetails(pair);
+  if(action==='pairPeriod')return openPairPeriod(pair);
+  if(action==='pairDecision')return openPairDecision(pair,button.dataset.decision);
+  closeModal();reproSelection=pair.id;reproFilter='all';go('reproduction',{sub:'reproCards'});return;
+ }
+ if(action==='proof'||action==='proofPdf'){
+  const bird=findBird(recordId);
+  if(!bird)return;
+  return action==='proof'?openBirdProof(bird):downloadManagementPDF(bird.sispassEvidence?.attachment);
+ }
+ if(action==='ring'||action==='unlinkRing'){
+  const ring=getRecord('rings',recordId);
+  if(!ring)return;
+  return action==='ring'?openRingRecord(ring):unlinkManagedRing(ring);
+ }
+ if(action==='lotPdf')return downloadManagementPDF(getRecord('ringLots',recordId)?.attachment);
+ if(action==='clearRings'){delete uiState.ringFilters;return render();}
+ if(action==='product')return openStockProduct(recordId);
+ if(action==='purchase')return openStockMovement('ENTRADA',recordId);
+ if(action==='consumption'||action==='adjustStock'||action==='feedingStock')return openGroupedConsumption(recordId,action==='adjustStock',action==='feedingStock');
+ if(action==='report')return openManagementReport(recordId);
+ if(action==='ovoscopy'){const nest=getRecord('nests',recordId);if(nest)return openOvoscopy(nest);}
+ if(action==='calendar'){uiState.calendarMode=recordId;render();document.querySelector('[data-management="calendar"][aria-pressed="true"]')?.focus();}
 });
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(console.warn);

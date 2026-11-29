@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const {readFile}=require('node:fs/promises');
 const {execFileSync}=require('node:child_process');
-const modules='home birds tree reproduction tasks feedings health events stock expenses revenues reports facilities trips tournaments documents knowledge settings'.split(' ');
+const modules='home birds tree reproduction pairing rings sispass tasks feedings health events stock expenses revenues reports facilities trips tournaments documents knowledge settings'.split(' ');
 const url=process.env.CANTO_URL||'http://127.0.0.1:8770';
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
@@ -35,7 +35,7 @@ const url=process.env.CANTO_URL||'http://127.0.0.1:8770';
   const balance=async expected=>{
    await click(p.locator('[data-sub=stock]').first());
    const quantity=await p.locator('#content .data-table tbody tr').filter({hasText:'PEPINO'}).first().locator('td').nth(2).innerText();
-   assert.equal(Number(quantity.replace(',','.')),expected);
+   assert.equal(Number(quantity.split(' ')[0].replace(/\./g,'').replace(',','.')),expected*1000);
   };
   const feedback=()=>p.locator('#recordForm .form-feedback').innerText();
   await p.goto(url);
@@ -79,11 +79,9 @@ const url=process.env.CANTO_URL||'http://127.0.0.1:8770';
     assert.ok(contrast>=4.5,'Contraste '+value+': '+contrast);
     colors.add(accent);
     contrasts.push(value+' '+contrast.toFixed(2)+':1');
-    if(value!=='current'){
-     for(const selector of mobile?['.sidebar','.topbar','.mobile-nav']:['.sidebar','.topbar']){
-      const color=await p.locator(selector).evaluate(el=>getComputedStyle(el).backgroundColor);
-      assert.equal(color,await p.locator('.sidebar').evaluate(el=>getComputedStyle(el).backgroundColor));
-     }
+    if(mobile){
+     const colors=await p.evaluate(()=>['.topbar','.mobile-nav'].map(selector=>getComputedStyle(document.querySelector(selector)).backgroundColor));
+     assert.equal(colors[0],colors[1]);
     }
    }
    assert.equal(colors.size,10);
@@ -165,14 +163,16 @@ const url=process.env.CANTO_URL||'http://127.0.0.1:8770';
    assert.match(await p.locator('#content tbody').innerText(),/12,50/);
    await go('stock');
    await click(p.locator('[data-action=quickConsumption]').first());
-   await f.locator('[name=stock]').selectOption('seed');
-   await f.locator('[name=date]').fill('2026-02-03');
-   await f.locator('[name=quantity]').fill('8');
-   await click(submit);
-   assert.match(await feedback(),/SALDO DISPONÍVEL INSUFICIENTE/);
-   await f.locator('[name=quantity]').fill('2');
-   await click(submit);
-   await f.waitFor({state:'hidden'});
+   const consumption=p.locator('#managementForm');
+   await consumption.locator('[name=stock]').selectOption('seed');
+   await consumption.locator('[name=date]').fill('2026-02-03');
+   await consumption.locator('[name=amount]').fill('8');
+   await consumption.locator('[name=purpose]').fill('ALIMENTAÇÃO');
+   await click(consumption.locator('[type=submit]'));
+   assert.match(await consumption.locator('.form-feedback').innerText(),/supera o saldo/);
+   await consumption.locator('[name=amount]').fill('2');
+   await click(consumption.locator('[type=submit]'));
+   await consumption.waitFor({state:'hidden'});
    await balance(4.5);
    await click(p.locator('[data-sub=movements]').first());
    await click(p.locator('#content tbody tr').filter({hasText:'SAÍDA'}).locator('[data-delete=movements]'));

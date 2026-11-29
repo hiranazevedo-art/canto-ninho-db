@@ -460,6 +460,386 @@ async function main() {
    body: JSON.stringify({ action: 'createInvite', login: third }) });
   assert.equal(renewed.status, 201);
   assert.equal(sqlite.prepare('SELECT password_hash FROM accounts WHERE id=?').get('owner').password_hash, legacyHash);
+  const change = (collection, id, values) => ({
+   collection, id, value: values === null ? null : collection === 'settings' ? values : { id, ...values }
+  });
+  const write = (method, body) => page.evaluate(async ({ method, body, pilot }) => {
+   const response = await fetch('/api/data', { method,
+    headers: { 'x-canto-account': pilot, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+   return { status: response.status, data: await response.json() };
+  }, { method, body, pilot });
+  const readPilot = async () => (await api('data', null, pilot)).data;
+  let snapshot = await readPilot();
+  const pair = { male: 'blue-male', female: 'blue-female', start: taskDay };
+  const species = 'cyanoloxia brissonii';
+  const seed = [
+   change('settings', 'appPalette', 'sage'),
+   change('settings', 'speciesFeatured', species),
+   change('settings', 'speciesSelected', [species]),
+   change('birds', pair.male, { name: 'AZUL', sex: 'MACHO', scientific: 'Cyanoloxia brissonii' }),
+   change('birds', pair.female, { name: 'SAFIRA', sex: 'FÊMEA', scientific: 'Cyanoloxia brissonii' }),
+   change('couples', 'mistaken-pair', pair),
+   change('couples', 'linked-pair', pair),
+   change('seasons', 'season', { name: 'TEMPORADA TESTE', couple: 'LINKED-PAIR', start: taskDay }),
+   change('attempts', 'attempt', { season: 'season', start: taskDay }),
+   change('nests', 'nest', { name: 'NINHADA TESTE', attempt: 'attempt', date: taskDay }),
+   change('eggs', 'egg', { name: 'OVO TESTE', nest: 'nest', date: taskDay }),
+   change('chicks', 'chick', { name: 'FILHOTE TESTE', egg: 'egg', date: taskDay }),
+   change('events', 'pair-event', { title: 'AGENDA REPRODUTIVA', sourceNest: 'nest', date: taskDay })
+  ];
+  assert.equal((await write('PATCH', { revision: snapshot.revision, operationId: 'pairs-seed', changes: seed })).status, 200);
+  await page.reload();
+  await appReady(page);
+
+  for (const viewport of [360, 390, 1280]) {
+   await page.setViewportSize({ width: viewport, height: 820 });
+   await page.locator('#speciesHeroImage').evaluate(image => image.decode());
+   const layout = await page.evaluate(() => {
+    const hero = document.querySelector('.hero'), image = document.querySelector('#speciesHeroImage');
+    const rect = image.getBoundingClientRect(), banner = hero.getBoundingClientRect();
+    const fill = selector => getComputedStyle(document.querySelector(selector)).backgroundColor;
+    return {
+     fits: document.documentElement.scrollWidth === innerWidth,
+     fillsWidth: Math.abs(rect.width - banner.width) < 1,
+     preservesAspect: Math.abs(rect.height - rect.width * image.naturalHeight / image.naturalWidth) < 1,
+     photo: image.getAttribute('src'), fit: getComputedStyle(image).objectFit,
+     photoBackground: fill('#speciesHeroImage'), hero: fill('.hero'), button: fill('.hero .btn'),
+     top: fill('.topbar'), bottom: fill('.mobile-nav'),
+     meta: document.querySelector('meta[name="theme-color"]').content,
+     mobileNavVisible: !!document.querySelector('.mobile-nav').getClientRects().length
+    };
+   });
+   assert.equal(layout.fits, true, `largura ${viewport}`);
+   assert.equal(layout.photo, './images/azulao.png');
+   assert.equal(layout.hero, 'rgb(224, 233, 220)');
+   assert.equal(layout.hero, layout.photoBackground);
+   assert.equal(layout.button, 'rgb(38, 72, 56)');
+   assert.equal(layout.meta, '#264838');
+   assert.equal(layout.mobileNavVisible, viewport !== 1280);
+   if (viewport !== 1280) {
+    assert.ok(layout.fillsWidth && layout.preservesAspect);
+    assert.equal(layout.fit, 'cover');
+    assert.equal(layout.top, layout.bottom);
+   } else {
+    assert.equal(layout.fillsWidth, false);
+    assert.equal(layout.fit, 'contain');
+   }
+  }
+  const manifest = await (await context.request.get(origin + '/manifest.webmanifest')).json();
+  assert.equal(manifest.theme_color, manifest.background_color);
+
+  snapshot = await readPilot();
+  for (const changes of [
+   [change('couples', 'linked-pair', null)],
+   [change('couples', 'linked-pair', null), ...seed.slice(7).map(row => change(row.collection, row.id, null))]
+  ]) {
+   const rejected = await write('PATCH', { revision: snapshot.revision, operationId: 'pairs-blocked', changes });
+   assert.equal(rejected.status, 422);
+   assert.match(rejected.data.error, /temporadas.*TEMPORADA TESTE.*tentativas.*ninhadas.*ovos.*filhotes/);
+   assert.match(rejected.data.error, /eventos da Agenda/);
+  }
+  const restored = { ...snapshot.data, couples: snapshot.data.couples.filter(row => row.id !== 'linked-pair') };
+  assert.equal((await write('PUT', { mode: 'restore', revision: snapshot.revision, data: restored })).status, 422);
+  for (const [collection,id] of [['seasons','season'],['attempts','attempt'],['nests','nest'],['eggs','egg']]) {
+   const rejected=await write('PATCH',{revision:snapshot.revision,operationId:'remove-'+collection,
+    changes:[change(collection,id,null)]});
+   assert.equal(rejected.status,422);
+   assert.equal(rejected.data.reason,'reproduction-link');
+  }
+  assert.deepEqual(await readPilot(), snapshot);
+
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.locator('#mobileNav [data-page="reproduction"]').click();
+  const openPair = id => page.locator(`button.repro-toggle[data-repro-select="${id}"]`).click();
+  const detail = page.locator('#reproPairDetails');
+  const dialogue = page.getByRole('dialog', { name: 'Excluir casal' });
+  await openPair('mistaken-pair');
+  await detail.getByRole('button', { name: 'Excluir casal' }).click();
+  await dialogue.getByText('AZUL × SAFIRA', { exact: true }).waitFor();
+  await dialogue.getByRole('button', { name: 'Cancelar' }).click();
+  assert.deepEqual(await readPilot(), snapshot);
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  await detail.getByRole('button', { name: 'Excluir casal' }).click();
+  await dialogue.getByRole('button', { name: 'Excluir casal' }).click();
+  await page.locator('[data-repro-select="mistaken-pair"]').waitFor({ state: 'detached' });
+  await page.reload();
+  await page.locator('.app').waitFor({ state: 'visible' });
+  await page.locator('#mobileNav [data-page="reproduction"]').click();
+  await page.locator('button.repro-toggle[data-repro-select="linked-pair"]').waitFor();
+  assert.equal(await page.locator('[data-repro-select="mistaken-pair"]').count(), 0);
+  await context.setOffline(false);
+  await appReady(page);
+  const deleted = await readPilot();
+  assert.deepEqual(deleted.data.birds, snapshot.data.birds);
+  assert.deepEqual(deleted.data.events, snapshot.data.events);
+  assert.deepEqual(deleted.data.couples.map(row => row.id), ['linked-pair']);
+  assert.deepEqual(deleted.data.audit.slice(snapshot.data.audit.length).map(row => row.action), ['EXCLUIR']);
+
+  await page.reload();
+  await appReady(page);
+  await page.locator('#mobileNav [data-page="home"]').click();
+  assert.equal(await page.locator('.stat').filter({ hasText: 'Casais ativos' }).locator('.number').textContent(), '1');
+  await page.locator('#mobileNav [data-page="reproduction"]').click();
+  await openPair('linked-pair');
+  await detail.getByRole('button', { name: 'Excluir casal' }).click();
+  for (const label of ['TEMPORADA TESTE','NINHADA TESTE','OVO TESTE','FILHOTE TESTE','AGENDA REPRODUTIVA']) {
+   assert.match(await dialogue.getByRole('alert').textContent(), new RegExp(label));
+  }
+  assert.equal(await dialogue.getByRole('button', { name: 'Excluir casal' }).count(), 0);
+  await dialogue.getByRole('button', { name: 'Voltar' }).click();
+  await detail.getByRole('button', { name: 'Encerrar casal' }).click();
+  const close = page.getByRole('dialog', { name: 'Encerrar casal' });
+  await close.getByRole('button', { name: 'Encerrar casal' }).click();
+  await appReady(page);
+  const closed = await readPilot();
+  assert.equal(closed.data.couples[0].end, taskDay);
+  assert.deepEqual(closed.data.eggs, snapshot.data.eggs);
+  assert.deepEqual(closed.data.chicks, snapshot.data.chicks);
+  assert.equal(closed.data.audit.at(-1).action, 'ENCERRAR');
+
+  const dangling = await write('PATCH', {
+   revision: closed.revision, operationId: 'stale-pair-link',
+   changes: [change('seasons', 'stale-season', { couple: 'mistaken-pair' })]
+  });
+  assert.equal(dangling.status, 422);
+  await page.reload();
+  await appReady(page);
+  await page.locator('#mobileNav [data-page="reproduction"]').click();
+  await openPair('linked-pair');
+  assert.equal(await detail.getByRole('button', { name: 'Encerrar casal' }).count(), 0);
+  await page.getByRole('button', { name: 'Histórico e detalhes' }).click();
+  await page.locator('[data-sub="seasons"]').click();
+  await page.locator('[data-action="new:seasons"]').click();
+  const options = await page.locator('#recordForm select[name="couple"] option').evaluateAll(rows => rows.map(row => row.value));
+  assert.deepEqual(options, ['', 'linked-pair']);
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.locator('#navigation [data-page="reports"]').click();
+  const reportRow = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Casais', exact: true }) });
+  assert.deepEqual(await reportRow.getByRole('cell').allTextContents(), ['Casais', '1']);
+  page.setDefaultTimeout(8000);
+  const navigate = async name => page.locator('#navigation [data-page="'+name+'"]').click();
+  const management = page.locator('#managementForm');
+  const fillManagement = async values => {
+   for(const [name,value] of Object.entries(values)){
+    const field=management.locator('[name="'+name+'"]');
+    if(await field.evaluate(el=>el.tagName==='SELECT'))await field.selectOption(value);
+    else await field.fill(value);
+   }
+  };
+  const saveManaged=async()=>{
+   await management.locator('[type=submit]').click();
+   try{await management.waitFor({state:'detached',timeout:5000});}catch(error){throw new Error(await management.innerText(),{cause:error});}
+   await appReady(page);
+  };
+  await navigate('pairing');
+  await page.getByRole('button',{name:'Formar casal'}).click();
+  const nextDay=date=>new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
+  const closeDay=nextDay(taskDay);
+  await fillManagement({male:pair.male,female:pair.female,start:taskDay,end:closeDay,objective:'Acompanhamento'});
+  await saveManaged();
+  let managed=await readPilot();
+  const active=managed.data.couples.find(row=>row.periods?.length);
+  assert.equal(active.periods[0].end,closeDay);
+  await navigate('events');
+  await page.getByText('Início do pareamento',{exact:false}).first().waitFor();
+  await navigate('pairing');
+  await page.locator('[data-management="pairDetails"][data-id="'+active.id+'"]').click();
+  await page.getByRole('button',{name:'Renovar pareamento'}).click();
+  const renewal=nextDay(closeDay);
+  await fillManagement({start:renewal,end:nextDay(renewal),objective:'Acompanhamento',notes:'Novo período confirmado'});
+  await saveManaged();
+  managed=await readPilot();
+  assert.equal(managed.data.couples.find(row=>row.id===active.id).periods.length,2);
+
+  await navigate('rings');
+  await page.locator('[data-action=manageRings]').click();
+  const ringMeta={species:'Cyanoloxia brissonii',year:taskDay.slice(0,4),diameter:'3,0',lot:'LOTE TESTE',order:'PEDIDO TESTE',received:taskDay,reference:'Documento fictício'};
+  await fillManagement({...ringMeta,codes:'IBAMA ZZ 020001'});
+  await saveManaged();
+  await page.locator('[data-action=manageRings]').click();
+  await fillManagement({...ringMeta,codes:'IBAMA ZZ020001'});
+  await management.locator('[type=submit]').click();
+  await management.getByRole('alert').filter({hasText:/duplicado/}).waitFor();
+  await management.getByRole('button',{name:'Cancelar'}).click();
+
+  await page.getByRole('button',{name:'Anexar PDF de anilhas'}).click();
+  const {jsPDF}=require('../public/vendor/jspdf.umd.min.js');
+  const documentPDF=new jsPDF();
+  documentPDF.text(['Especie: Cyanoloxia brissonii','Lote: LOTE PDF','Ano: '+taskDay.slice(0,4),'Anilha: IBAMA ZZ 020002'],15,20);
+  await management.locator('#ringLotPDF').setInputFiles({name:'anilhas-ficticias.pdf',mimeType:'application/pdf',buffer:Buffer.from(documentPDF.output('arraybuffer'))});
+  await management.locator('#ringReadPDF').click();
+  await management.locator('[data-pdf-ring]').first().waitFor({timeout:12000});
+  assert.equal(await management.locator('[data-pdf-ring]').first().isChecked(),false);
+  await management.locator('[data-pdf-ring]').first().check();
+  await saveManaged();
+  managed=await readPilot();
+  assert.equal(managed.data.rings.length,2);
+  assert.ok(managed.data.ringLots.find(row=>row.attachment?.name==='anilhas-ficticias.pdf').attachment.encoded);
+  const stockedRing=managed.data.rings.find(row=>row.code==='IBAMA ZZ 020001');
+
+  await navigate('reproduction');
+  await page.locator('[data-sub=reproCards]').click();
+  await openPair(active.id);
+  await detail.locator('[data-repro-action=eggs]').click();
+  const posture=page.locator('#quickReproForm');
+  await posture.locator('[name=amount]').fill('2');
+  await posture.locator('[type=submit]').click();
+  await posture.waitFor({state:'detached'});
+  await appReady(page);
+  const laid=await readPilot();
+  const newNest=laid.data.nests.find(row=>row.id!=='nest');
+  assert.ok(newNest);
+  const newEggs=laid.data.eggs.filter(row=>row.nest===newNest.id);
+  assert.equal(newEggs.length,2);
+  await detail.locator('[data-management=ovoscopy][data-id="'+newNest.id+'"]').click();
+  await fillManagement({date:taskDay,egg0:'FÉRTIL',egg1:'INFÉRTIL',notes:'Exame fictício'});
+  await saveManaged();
+  assert.equal((await readPilot()).data.nests.find(row=>row.id===newNest.id).ovoscopy.fertile,1);
+  await detail.locator('[data-nest-timing][data-nest-timing="'+newNest.id+'"]').click();
+  const timing=page.locator('#nestTimingForm');
+  await timing.locator('[name=incubationStart]').fill(taskDay);
+  await timing.locator('[name=hatch]').fill('12');
+  await timing.getByRole('button',{name:'Salvar datas'}).click();
+  await timing.waitFor({state:'detached'});
+  await appReady(page);
+  assert.equal((await readPilot()).data.nests.find(row=>row.id===newNest.id).incubationStart,taskDay);
+  await detail.locator('[data-hatch-egg="'+newEggs[0].id+'"]').click();
+  const hatch=page.locator('#eggHatchForm');
+  await hatch.locator('[type=submit]').click();
+  await hatch.waitFor({state:'detached'});
+  await appReady(page);
+  const born=(await readPilot()).data.chicks.find(row=>row.egg===newEggs[0].id);
+  assert.equal(born.nest,newNest.id);
+  assert.equal(born.couple,active.id);
+
+  await navigate('reproduction');
+  await page.getByRole('button',{name:'Histórico e detalhes'}).click();
+  await page.locator('[data-sub=chicks]').click();
+  await page.locator('[data-action="new:chicks"]').click();
+  const recordForm=page.locator('#recordForm');
+  await recordForm.locator('[name=name]').fill('FILHOTE COM ESTOQUE');
+  await recordForm.locator('[name=date]').fill(taskDay);
+  await recordForm.locator('[name=nest]').selectOption('nest');
+  await recordForm.locator('[name=stockRingId]').selectOption(stockedRing.id);
+  await recordForm.locator('[type=submit]').click();
+  await recordForm.waitFor({state:'detached',timeout:5000});
+  await appReady(page);
+  managed=await readPilot();
+  const newChick=managed.data.chicks.find(row=>row.name==='FILHOTE COM ESTOQUE');
+  assert.ok(newChick);
+  assert.equal(managed.data.rings.find(row=>row.id===stockedRing.id).chick,newChick.id);
+  assert.equal(managed.data.rings.find(row=>row.id===stockedRing.id).status,'Utilizada');
+  await page.locator('[data-action="new:chicks"]').click();
+  await recordForm.locator('[name=nest]').selectOption('nest');
+  assert.equal(await recordForm.locator('[name=stockRingId] option[value="'+stockedRing.id+'"]').count(),0);
+  await recordForm.getByRole('button',{name:'Cancelar'}).click();
+  await navigate('tree');
+  await page.locator('#treeSelect').selectOption(pair.male);
+  await page.locator('.tree-card').filter({hasText:'FILHOTE COM ESTOQUE'}).waitFor();
+
+  await navigate('stock');
+  const createProduct=async(quantity,cost='',unit='G')=>{
+   await page.getByRole('button',{name:'Cadastrar produto',exact:true}).click();
+   await recordForm.locator('[name=category]').selectOption('GRÃOS SECOS E GERMINADOS');
+   await recordForm.locator('[name=name]').selectOption('NÍGER');
+   await recordForm.locator('[name=unit]').selectOption(unit);
+   await recordForm.locator('[name=acquisitionQuantity]').fill(quantity);
+   if(cost)await recordForm.locator('[name=cost]').fill(cost);
+  };
+  const saveProduct=async()=>{
+   await recordForm.locator('[type=submit]').click();
+   await recordForm.waitFor({state:'detached',timeout:5000});
+   await appReady(page);
+  };
+  const getNiger=async()=>(await readPilot()).data.stock.filter(row=>row.name==='NÍGER');
+  await createProduct('0');await saveProduct();
+  assert.equal((await getNiger())[0].quantity,0);
+  await createProduct('200','800');
+  assert.equal(await recordForm.locator('[name=quantity]').inputValue(),'200');
+  assert.equal(await recordForm.locator('[name=unitCost]').inputValue(),'4');
+  await saveProduct();
+  assert.equal((await getNiger())[0].quantity,200);
+  await createProduct('0,3','600','KG');await saveProduct();
+  const products=await getNiger();
+  assert.equal(products.length,1);
+  assert.equal(products[0].quantity,500);
+  await page.locator('[data-management=product][data-id="'+products[0].id+'"]').click();
+  const stockDialog=page.getByRole('dialog',{name:/Estoque · NÍGER/});
+  assert.match(await stockDialog.textContent(),/2,80/);
+  await stockDialog.getByRole('button',{name:'Registrar consumo'}).click();
+  await fillManagement({amount:'100',purpose:'ALIMENTAÇÃO'});
+  await saveManaged();
+  assert.equal((await getNiger())[0].quantity,400);
+  await page.locator('[data-management=product][data-id="'+products[0].id+'"]').click();
+  assert.match(await stockDialog.textContent(),/Consumo · ALIMENTAÇÃO/);
+  await stockDialog.getByRole('button',{name:'Registrar consumo'}).click();
+  await fillManagement({amount:'401',purpose:'ALIMENTAÇÃO'});
+  await management.locator('[type=submit]').click();
+  await management.getByRole('alert').filter({hasText:/supera o saldo/}).waitFor();
+  await management.getByRole('button',{name:'Cancelar'}).click();
+  await page.reload();
+  await appReady(page);
+  assert.equal((await getNiger())[0].quantity,400);
+  console.log('PASS: pareamento e renovação, lembretes, cadastro manual, PDF original, vínculo da anilha, árvore e estoque cumulativo.');
+
+  const unlinked=await readPilot();
+  assert.equal((await write('PATCH',{revision:unlinked.revision,operationId:'race-seed',
+   changes:[change('couples','race-pair',pair)]})).status,200);
+  const common=await readPilot();
+  const removal=[change('couples','race-pair',null)];
+  const addition=[change('seasons','race-season',{couple:'RACE-PAIR',name:'TEMPORADA CONCORRENTE',start:taskDay})];
+  const [addResult,deleteResult]=await Promise.all([
+   write('PATCH',{revision:common.revision,operationId:'race-add',changes:addition}),
+   write('PATCH',{revision:common.revision,operationId:'race-remove',changes:removal})
+  ]);
+  assert.deepEqual([addResult.status,deleteResult.status].sort(),[200,409]);
+  const winner=await readPilot();
+  const retry=await write('PATCH',{revision:winner.revision,operationId:'race-retry',
+   changes:addResult.status===200?removal:addition});
+  assert.equal(retry.status,422);
+  assert.equal(retry.data.reason,'couple-link');
+  assert.deepEqual(await readPilot(),winner);
+
+  await page.reload();
+  await appReady(page);
+  const exported=page.waitForEvent('download');
+  await page.locator('#backupTop').click();
+  const bytes=readFileSync(await (await exported).path());
+  const backup=JSON.parse(bytes);
+  for(const collection of ['couples','seasons','attempts','nests','eggs','chicks','events']){
+   assert.deepEqual(backup[collection],winner.data[collection]);
+  }
+  const file=(name,buffer)=>({name,mimeType:'application/json',buffer});
+  const bad={...backup,seasons:backup.seasons.filter(row=>row.id!=='season')};
+  const rejectedFile=page.waitForEvent('dialog',{predicate:dialog=>dialog.type()==='alert'&&dialog.message().includes('temporada ausente')});
+  await page.locator('#backupImportGlobal').setInputFiles(file('invalido.json',Buffer.from(JSON.stringify(bad))));
+  await rejectedFile;
+  assert.equal(await page.locator('#backupApplyLocal').count(),0);
+  assert.deepEqual(await readPilot(),winner);
+
+  await page.locator('#backupImportGlobal').setInputFiles(file('valido.json',bytes));
+  await page.locator('#backupApplyCloud').click();
+  await page.locator('#backupApplyCloud').waitFor({state:'detached'});
+  await appReady(page);
+  const recovered=await readPilot();
+  assert.equal(recovered.revision,winner.revision+1);
+  assert.deepEqual(recovered.data.couples,backup.couples);
+  assert.deepEqual(recovered.data.nests,backup.nests);
+  assert.deepEqual(recovered.data.chicks,backup.chicks);
+
+  await page.locator('#backupImportGlobal').setInputFiles(file('valido-local.json',bytes));
+  await page.locator('#backupApplyLocal').click();
+  await page.locator('#backupApplyLocal').waitFor({state:'detached'});
+  await page.reload();
+  await page.getByRole('button',{name:/Backup restaurado/}).waitFor();
+  await page.locator('#navigation [data-page="reproduction"]').click();
+  await openPair('linked-pair');
+  await detail.getByText('NINHADA TESTE',{exact:false}).first().waitFor();
+  assert.deepEqual(await readPilot(),recovered);
+  console.log('PASS: exclusão, cancelamento, encerramento, concorrência, exportação e restauração local e na nuvem de teste.');
+  console.log('PASS: banner em 360/390/1280 px, cancelamento, exclusão, proteção de vínculos e encerramento sincronizados.');
   assert.deepEqual(pageErrors, []);
   console.log('PASS: migração aditiva, convites, sincronização, troca de conta e notificações simuladas.');
  } finally {

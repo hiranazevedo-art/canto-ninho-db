@@ -174,3 +174,75 @@ test('o agendador tenta novamente após 503 e preserva a marca depois do sucesso
  assert.equal(statuses.length,0);
  assert.equal(claims.size,1);
 });
+
+test('a exclusão é bloqueada se outro aparelho criar um vínculo com o casal', async () => {
+ const { app, sync } = await loadApp();
+ const base = app.defaults();
+ base.couples = [{ id: 'casal' }];
+ const local = { ...base, couples: [] };
+ const remote = { ...base, chicks: [{ id: 'filhote-legado', name: 'Filhote legado', couple: 'CASAL' }] };
+ const conflict = sync.merge(base, local, remote).conflicts[0];
+ assert.equal(conflict.id, 'casal');
+ assert.match(conflict.label, /filhotes.*Filhote legado/);
+ // Uma gravação desatualizada também não pode criar um vínculo após a exclusão.
+ assert.equal(sync.integrityIssues(local, { ...local, chicks: remote.chicks })[0].reason, 'couple-link');
+ assert.equal(sync.integrityIssues({ ...local, chicks: remote.chicks }, {
+  ...local, chicks: [{ ...remote.chicks[0], notes: 'Anotação em ficha legada' }]
+ }).length, 0);
+});
+
+test('a reprodução protege toda a cadeia de vínculos e recusa backup incompleto', async () => {
+ const {app,sync}=await loadApp();
+ const base=app.defaults();
+ Object.assign(base,{
+  couples:[{id:'casal'}],seasons:[{id:'temporada',couple:'CASAL'}],
+  attempts:[{id:'tentativa',season:'temporada'}],nests:[{id:'ninhada',attempt:'tentativa'}],
+  eggs:[{id:'ovo',nest:'ninhada'}],chicks:[{id:'filhote',egg:'ovo'}],
+  events:[{id:'lembrete',sourceChick:'filhote'}]
+ });
+ assert.equal(sync.reproductionIssues(null,base).length,0);
+ assert.equal(app.validateBackupObject(base).chicks[0].id,'filhote');
+ const broken={...base,seasons:[]};
+ assert.match(sync.integrityIssues(base,broken)[0].label,/tentativa.*temporada ausente/);
+ assert.throws(()=>app.validateBackupObject(broken),/temporada ausente/);
+ assert.equal(sync.integrityIssues(broken,{...broken,attempts:[{...broken.attempts[0],notes:'legado'}]}).length,0);
+ const emptySeason={...base,attempts:[],nests:[],eggs:[],chicks:[],events:[]};
+ const local={...emptySeason,seasons:[]};
+ const remote={...emptySeason,attempts:[{id:'tentativa',season:'TEMPORADA'}]};
+ assert.ok(sync.merge(emptySeason,local,remote).conflicts.some(row=>row.collection==='seasons'));
+ assert.ok(sync.merge(emptySeason,remote,local).conflicts.some(row=>row.collection==='attempts'));
+});
+
+test('pareamento, alertas configuráveis e integridade de anilha usam as mesmas regras na sincronização', async () => {
+ const {app,sync}=await loadApp();
+ const base=app.defaults();
+ base.birds=[
+  {id:'male',scientific:'Cyanoloxia brissonii',sex:'MACHO'},
+  {id:'female',scientific:'Cyanoloxia brissonii',sex:'FÊMEA'}
+ ];
+ const period={start:'2026-11-01',end:'2026-11-15',alertDays:[7,3,1]};
+ const pair={id:'pair',male:'male',female:'female',periods:[period]};
+ base.couples=[pair];base.chicks=[{id:'chick',couple:'pair',date:'2026-11-10'}];
+ const row={id:'ring',code:'ZZ 1234',species:'Cyanoloxia brissonii',female:'female',status:'Disponível',diameter:'3,0'};
+ base.rings=[row];
+ assert.equal(sync.pairingStatus(pair,'2026-10-31'),'Planejado');
+ assert.equal(sync.pairingStatus(pair,'2026-11-01'),'Ativo');
+ assert.equal(sync.pairingStatus(pair,'2026-11-16'),'Aguardando renovação');
+ assert.equal(sync.pairingStatus({...pair,suspendedAt:'2026-11-07'},'2026-11-08'),'Suspenso');
+ const renewed={...pair,periods:[period,{start:'2026-11-16',end:'2026-12-15'}]};
+ assert.equal(sync.pairingStatus(renewed,'2026-11-12'),'Ativo');
+ assert.equal(sync.pairingStatus(renewed,'2026-11-16'),'Renovado');
+ const alerts=sync.managementNotices(base,'2026-11-16');
+ assert.deepEqual(Array.from(alerts,n=>n.date),['2026-11-01','2026-11-08','2026-11-12','2026-11-14','2026-11-15','2026-11-16']);
+ assert.ok(sync.compatibleRing(row,{species:row.species,female:'female',diameter:'3'}));
+ assert.equal(sync.compatibleRing({...row,status:'Reservada'},{species:row.species,female:'female'}),false);
+ assert.equal(sync.compatibleRing(row,{species:row.species,female:'other'}),false);
+ const used={...base,chicks:[{...base.chicks[0],ring:row.code,stockRingId:'ring',ringDiameter:'3',ringedAt:'2026-11-13'}],
+  rings:[{...row,status:'Utilizada',chick:'chick',pairId:'pair',usedAt:'2026-11-13'}]};
+ assert.equal(sync.managementIssues(base,used).length,0);
+ assert.match(sync.managementIssues({...base,rings:[{...row,status:'Extraviada'}]},used)[0].label,/incompatível/);
+ assert.ok(sync.managementIssues(used,{...used,chicks:[...used.chicks,{...used.chicks[0],id:'second'}]}).length);
+ assert.equal(app.validateBackupObject(used).rings[0].chick,'chick');
+ const {remindersForDay}=await import('../push-worker/reminders.js');
+ assert.equal(remindersForDay(base,'2026-11-14').find(item=>item.kind==='pair-warning').id,'pair');
+});
