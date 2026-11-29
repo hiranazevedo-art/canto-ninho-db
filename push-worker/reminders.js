@@ -1,3 +1,4 @@
+import '../public/sync-core.js';
 const unavailable=new Set(['INFÉRTIL','NÃO ECLODIDO','ECLODIDO']);
 const rowKey=id=>String(id||'').toLowerCase();
 function validDate(value){
@@ -24,6 +25,9 @@ export function remindersForDay(data,day){
  const add=(date,kind,id,label,extra='')=>{
   if(date===day&&typeof id==='string'&&id)items.push({key:JSON.stringify([kind,id,date,extra]),kind,id,date,label,extra});
  };
+ for(const notice of globalThis.CantoSync.managementNotices(data,day)){
+  add(notice.date,notice.kind,notice.id,notice.label,notice.cycle||'');
+ }
  const nests=new Map(data.nests.map(nest=>[rowKey(nest.id),nest]));
  const eggs=new Map(data.eggs.map(egg=>[rowKey(egg.id),egg]));
  for(const nest of data.nests){

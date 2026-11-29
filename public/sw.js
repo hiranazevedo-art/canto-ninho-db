@@ -1,6 +1,6 @@
-const CACHE='canto-ninho-v39-cores-compartilhadas';
+const CACHE='canto-ninho-v43-gestao-reprodutiva';
 const ASSETS=['./','./index.html','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
- './images/caboclinho.png','./images/azulao.png','./sync-core.js?v=17','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js'];
+ './images/caboclinho.png','./images/azulao.png','./sync-core.js?v=20','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js','./vendor/pdfjs.min.js','./vendor/pdfjs.worker.min.js'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });

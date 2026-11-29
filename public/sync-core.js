@@ -3,7 +3,7 @@
   'use strict';
   const collections = ['birds', 'food', 'feedings', 'feedingPreferences', 'couples', 'seasons', 'attempts', 'nests',
     'eggs', 'chicks', 'tasks', 'health', 'trips', 'events', 'stock', 'movements', 'expenses',
-    'revenues', 'facilities', 'transfers', 'documents', 'knowledge', 'pedigreeBirds', 'tournaments', 'audit'];
+    'revenues', 'facilities', 'transfers', 'documents', 'knowledge', 'pedigreeBirds', 'tournaments', 'rings', 'ringLots', 'audit'];
   const recordMap = rows => new Map((rows || []).map(row => [row.id, row]));
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const field = (record, key) => Object.hasOwn(record || {}, key) ? record[key] : null;
@@ -78,6 +78,7 @@
 
   const links = {
     birds: { sourceChick: 'chicks' },
+    rings: { lotId:'ringLots', chick:'chicks', female:'birds' },
     couples: { male: 'birds', female: 'birds' },
     seasons: { couple: 'couples' },
     attempts: { couple: 'couples', season: 'seasons', facility: 'facilities' },
@@ -100,6 +101,7 @@
   function references(collection, row) {
     if (!row || !object(row)) return [];
     const fields = Object.entries(links[collection] || {});
+    if (row.couple && !links[collection]?.couple && collection !== 'audit') fields.push(['couple', 'couples']);
     if (collection === 'birds' || collection === 'pedigreeBirds') {
       for (const key of ['father', 'mother']) {
         fields.push([key, String(row[key] || '').startsWith('ancestral_') ? 'pedigreeBirds' : 'birds']);
@@ -111,6 +113,92 @@
     }
     return fields.flatMap(([key, target]) => [row[key]].flat().filter(Boolean)
       .map(id => target + ':' + id));
+  }
+
+  function dependencyIndex(data) {
+    const index = new Map();
+    for (const collection of collections) {
+      for (const row of data[collection] || []) {
+        for (const ref of new Set(references(collection, row).map(ref => ref.toLowerCase()))) {
+          if (!index.has(ref)) index.set(ref, []);
+          index.get(ref).push({ collection, row });
+        }
+      }
+    }
+    return index;
+  }
+
+  function coupleDependents(data, id, index = dependencyIndex(data)) {
+    const pending = ['couples:' + id.toLowerCase()];
+    const visited = new Set(pending);
+    const dependents = [];
+    for (const parent of pending) {
+      for (const entry of index.get(parent) || []) {
+        const key = entry.collection + ':' + entry.row.id.toLowerCase();
+        if (visited.has(key)) continue;
+        visited.add(key);
+        pending.push(key);
+        dependents.push(entry);
+      }
+    }
+    return dependents;
+  }
+
+  function coupleDependencyMessage(dependents) {
+    if (!dependents.length) return '';
+    const labels = { seasons: 'temporadas', attempts: 'tentativas', nests: 'ninhadas',
+      eggs: 'ovos', chicks: 'filhotes', birds: 'fichas do Plantel', events: 'eventos da Agenda' };
+    const groups = new Map();
+    for (const { collection, row } of dependents) {
+      const label = labels[collection] || 'outros registros vinculados';
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(row.name || row.title || row.ring || row.start || row.date || row.id);
+    }
+    const summary = [...groups].map(([label, names]) =>
+      names.length + ' ' + label + ' (' + names.slice(0, 3).join(', ') + (names.length > 3 ? ', …' : '') + ')');
+    return 'Exclusão bloqueada. Confira os registros vinculados: ' + summary.join(', ') + '.';
+  }
+
+  const reproductionTargets = {
+    couples: 'casal', seasons: 'temporada', attempts: 'tentativa',
+    nests: 'ninhada', eggs: 'ovo', chicks: 'filhote'
+  };
+
+  function reproductionIssues(previous, next) {
+    const old = previous || {};
+    const key = (collection, row) => collection + ':' + String(row.id).toLowerCase();
+    const targets = data => new Set(Object.keys(reproductionTargets)
+      .flatMap(collection => (data[collection] || []).map(row => key(collection, row))));
+    const before = targets(old), after = targets(next);
+    const retained = recordMap(next.couples);
+    const issues = [];
+    const removed = (old.couples || []).filter(row => !retained.has(row.id));
+    if (removed.length) {
+      const oldIndex = dependencyIndex(old);
+      for (const couple of removed) {
+        // A remoção simultânea dos dependentes não autoriza apagar o histórico do casal.
+        const label = coupleDependencyMessage(coupleDependents(old, couple.id, oldIndex));
+        if (label) issues.push({ collection: 'couples', id: couple.id, label, reason: 'couple-link' });
+      }
+    }
+    for (const collection of collections) {
+      if (collection === 'audit') continue;
+      const rows = recordMap(old[collection]);
+      for (const row of next[collection] || []) {
+        const formerRefs = new Set(references(collection, rows.get(row.id)).map(ref => ref.toLowerCase()));
+        for (const target of new Set(references(collection, row).map(ref => ref.toLowerCase()))) {
+          const targetCollection = target.split(':', 1)[0];
+          if (!Object.hasOwn(reproductionTargets, targetCollection) || after.has(target)) continue;
+          // Vínculos legados já incompletos podem ser mantidos enquanto forem revisados.
+          if (!before.has(target) && formerRefs.has(target)) continue;
+          const label = 'O registro ' + (row.name || row.title || row.ring || row.id) +
+            ' faz referência a ' + reproductionTargets[targetCollection] + ' ausente. Confira a Reprodução.';
+          issues.push({ collection, id: row.id, target, label,
+            reason: targetCollection === 'couples' ? 'couple-link' : 'reproduction-link' });
+        }
+      }
+    }
+    return issues;
   }
 
   function merge(base, local, remote) {
@@ -149,7 +237,9 @@
         strongDependencies.includes(change.collection) && remoteEdits.has(ref) &&
         !same(localKeys.get(ref)?.value, remoteEdits.get(ref).value));
       const dependentWhileDeleting = change.value === null && organization.has(id) && !localDeletes.has(key(organization.get(id)));
-      if (other || dependsOnEdit || dependentWhileDeleting || sharedPhysicalAsset) {
+      if (change.collection === 'couples' && change.value === null && dependentWhileDeleting) {
+        conflicts.push({ ...change, label: coupleDependencyMessage(coupleDependents(remote, change.id)) });
+      } else if (other || dependsOnEdit || dependentWhileDeleting || sharedPhysicalAsset) {
         conflicts.push({ ...change, label: (change.value || previous)?.name ||
           (change.value || previous)?.ring || (change.value || previous)?.title || change.id });
       } else {
@@ -171,8 +261,9 @@
       }
     }
     for(const issue of integrityIssues(remote,result)){
-      if(!['egg-outcome','feeding-period','cage-overlap'].includes(issue.reason))continue;
-      const change=localKeys.get(key(issue));
+      if(!['egg-outcome','feeding-period','cage-overlap','couple-link','reproduction-link','management-integrity'].includes(issue.reason))continue;
+      const change=localKeys.get(key(issue)) || (issue.target &&
+        localChanges.find(edit => edit.value === null && key(edit).toLowerCase() === issue.target));
       if(change&&!conflicts.some(existing=>key(existing)===key(change)))
         conflicts.push({...change,label:issue.label});
     }
@@ -257,7 +348,7 @@
       return result;
     }
     const old = indexes(previous || {}), updated = indexes(next);
-    const issues = [];
+    const issues = [...reproductionIssues(previous, next), ...managementIssues(previous,next)];
     for (const [key, group] of updated) {
       if (group.size < 2 || [...group.keys()].every(id => old.get(key)?.has(id))) continue;
       const kind = key.split(':', 1)[0];
@@ -342,6 +433,159 @@
     return integrityIssues(remote,result).length ? null : result;
   }
 
+  const ringKey = value => String(value || '').normalize('NFKC').toUpperCase().replace(/\s+/g, '');
+  const speciesCode = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g,' ');
+  const dateOk = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
+  function offsetDate(date, days) {
+    return dateOk(date) && Number.isInteger(days) ? new Date(Date.parse(date)+days*86400000).toISOString().slice(0,10) : '';
+  }
+  function pairingPeriod(pair, day) {
+    const periods = pair.periods || [];
+    return periods.find(period => day >= period.start && day <= period.end) ||
+      periods.find(period => day < period.start) || periods.at(-1);
+  }
+  function pairingStatus(pair, day) {
+    const period = pairingPeriod(pair,day);
+    if (pair.end) return 'Encerrado';
+    if (pair.suspendedAt) return 'Suspenso';
+    if (!period) return 'Ativo';
+    if (day < period.start) return 'Planejado';
+    if (day > period.end) return 'Aguardando renovação';
+    return pair.periods.indexOf(period) > 0 ? 'Renovado' : 'Ativo';
+  }
+  function compatibleRing(ring, { species, female, diameter } = {}) {
+    return ring.status === 'Disponível' && Boolean(species) && speciesCode(ring.species) === speciesCode(species) &&
+      (!ring.female || ring.female === female) &&
+      (!diameter || Number(String(ring.diameter).replace(',','.')) === Number(String(diameter).replace(',','.')));
+  }
+  function managementNotices(data, day) {
+    const result = [];
+    for (const pair of data.couples || []) {
+      const periods = pair.periods || [];
+      if (!periods.length || pair.end || pair.suspendedAt) continue;
+      for (const period of periods) {
+        const add = (date, label, kind) => {
+          if (date && date >= period.start) result.push({date,label,kind,id:pair.id,cycle:period.start});
+        };
+        add(period.start,'Início do pareamento','pair-start');
+        for (const days of period.alertDays || [7,3,1]) add(offsetDate(period.end,-days),'Pareamento próximo do encerramento','pair-warning');
+        add(period.end,'Encerramento previsto do pareamento','pair-end');
+      }
+      const final = periods.at(-1);
+      if (day > final.end) result.push({date:day,label:'Pareamento vencido · registre uma decisão',kind:'pair-overdue',id:pair.id,cycle:final.start});
+    }
+    const rules = data.settings?.sispassRules;
+    const declared = new Set((data.birds||[]).filter(bird=>bird.sispassDeclaredAt&&bird.sourceChick).map(bird=>bird.sourceChick));
+    if (rules?.enabled) for (const chick of data.chicks || []) {
+      if (!chick.ringedAt && !chick.ring) {
+        const due = offsetDate(chick.date,Number(rules.ringDays));
+        if (due) result.push({date:due,label:'Prazo de anilhamento',kind:'sispass-ring',id:chick.id});
+      }
+      if (!chick.sispassDeclaredAt && !declared.has(chick.id)) {
+        const due = offsetDate(chick.date,Number(rules.birthDays));
+        if (due) result.push({date:due,label:'Prazo de declaração de nascimento',kind:'sispass-birth',id:chick.id});
+      }
+    }
+    return result;
+  }
+
+  function managementIssues(previous,next) {
+    const issues = [];
+    const oldRings = recordMap(previous?.rings), rings = recordMap(next.rings);
+    const oldChicks = recordMap(previous?.chicks), chicks = recordMap(next.chicks);
+    const birds = recordMap(next.birds), lots = recordMap(next.ringLots), pairs = recordMap(next.couples);
+    const add = (collection,id,label) => issues.push({collection,id,label,reason:'management-integrity'});
+    const normalizedRows = collection => new Map((next[collection]||[]).map(row=>[String(row.id).toLowerCase(),row]));
+    const origins = Object.fromEntries(['birds','couples','seasons','attempts','nests','eggs'].map(collection=>[collection,normalizedRows(collection)]));
+    const resolve = (collection,ref) => origins[collection].get(String(ref||'').toLowerCase());
+    const pairFor = chick => {
+      const nest = resolve('nests',resolve('eggs',chick?.egg)?.nest || chick?.nest);
+      const attempt = resolve('attempts',nest?.attempt);
+      return resolve('couples', attempt?.couple || resolve('seasons',attempt?.season)?.couple || chick?.couple);
+    };
+    const codes = new Set();
+    const chickCodes = new Map();
+    for (const chick of chicks.values()) {
+      const code = ringKey(chick.ring);
+      if (!code) continue;
+      if (!chickCodes.has(code)) chickCodes.set(code,[]);
+      chickCodes.get(code).push(chick.id);
+    }
+    const birdCodes = new Map();
+    for (const bird of birds.values()) {
+      const code = ringKey(bird.ring);
+      if (!code) continue;
+      if (!birdCodes.has(code)) birdCodes.set(code,[]);
+      birdCodes.get(code).push(bird);
+    }
+    for (const ring of rings.values()) {
+      const code = ringKey(ring.code);
+      if (!code || codes.has(code) || !ring.species || !['Disponível','Reservada','Utilizada','Cancelada','Extraviada'].includes(ring.status)) {
+        add('rings',ring.id,'Cadastro de anilha inválido ou duplicado.');
+      }
+      codes.add(code);
+      if (ring.lotId && !lots.has(ring.lotId)) add('rings',ring.id,'Lote da anilha ausente.');
+      const matching = chickCodes.get(code)||[];
+      const usedByBird = (birdCodes.get(code)||[]).some(bird => !ring.chick || bird.sourceChick !== ring.chick);
+      if (usedByBird || matching.length > 1 || (ring.chick ? matching[0] !== ring.chick : matching.length)) {
+        add('rings',ring.id,'A anilha de estoque já está vinculada a outro registro.');
+      }
+      if (ring.chick) {
+        const chick = chicks.get(ring.chick);
+        if (ring.status !== 'Utilizada' || chick?.stockRingId !== ring.id || ringKey(chick?.ring) !== code ||
+            !dateOk(ring.usedAt) || ring.usedAt < chick?.date) add('rings',ring.id,'Vínculo ou data de utilização da anilha inválidos.');
+        const former = oldRings.get(ring.id);
+        const pair = pairFor(chick), female = resolve('birds',pair?.female);
+        const priorStatus = former && former.chick !== ring.chick ? former.status : 'Disponível';
+        if (!pair || ring.pairId !== pair.id ||
+            !compatibleRing({...ring,status:priorStatus},
+              {species:female?.scientific,female:female?.id,diameter:chick?.ringDiameter}))
+          add('rings',ring.id,'A anilha não estava disponível ou é incompatível com o casal do filhote.');
+      } else if (ring.status === 'Utilizada') add('rings',ring.id,'Informe o filhote antes de registrar a utilização.');
+    }
+    for (const chick of chicks.values()) {
+      if (chick.stockRingId && rings.get(chick.stockRingId)?.chick !== chick.id) add('chicks',chick.id,'Vínculo de anilha do filhote incompleto.');
+      if (oldChicks.get(chick.id)?.stockRingId && !chick.stockRingId && chick.ring) add('chicks',chick.id,'Registre a correção do vínculo da anilha.');
+    }
+    for (const ring of oldRings.values()) if (!rings.has(ring.id)) add('rings',ring.id,'Use a situação da anilha para preservar o registro.');
+    const oldPairs = recordMap(previous?.couples);
+    for (const pair of pairs.values()) {
+      if (!pair.periods?.length || same(oldPairs.get(pair.id),pair)) continue;
+      const male = resolve('birds',pair.male), female = resolve('birds',pair.female);
+      if (!male || !female || male.id===female.id || !speciesCode(male.scientific) ||
+          speciesCode(male.scientific)!==speciesCode(female.scientific) ||
+          pair.periods.some((period,index) => !dateOk(period.start) || !dateOk(period.end) ||
+            period.end < period.start || index > 0 && period.start <= pair.periods[index-1].end)) {
+        add('couples',pair.id,'Revise identificação, espécie e datas do pareamento.');
+      }
+    }
+    const oldStock = recordMap(previous?.stock);
+    const productKey = row=>JSON.stringify([speciesCode(row.category),speciesCode(row.name)]);
+    const oldProducts = new Map();
+    for(const row of oldStock.values()){
+      const key=productKey(row);
+      if(!oldProducts.has(key))oldProducts.set(key,new Set());
+      oldProducts.get(key).add(row.id);
+    }
+    const products = new Map();
+    for(const row of next.stock||[]){
+      const key=productKey(row);
+      if(!products.has(key))products.set(key,[]);
+      products.get(key).push(row);
+    }
+    if(previous) for(const [key,rows] of products){
+      if(rows.length<2)continue;
+      for(const row of rows)if(!oldProducts.get(key)?.has(row.id))
+        add('stock',row.id,'O produto já está cadastrado. Registre a compra no estoque existente.');
+    }
+    for (const row of next.stock || []) {
+      if (!same(oldStock.get(row.id),row) && row.quantity!==undefined && (!Number.isFinite(Number(row.quantity)) || Number(row.quantity)<0))
+        add('stock',row.id,'O saldo do produto não pode ser negativo.');
+    }
+    return issues;
+  }
+
   globalThis.CantoSync = { same, differences, validChanges, apply, merge, collections, integrityIssues,
-    cageKind, transferOverlaps, reviewConflicts, resolveConflicts };
+    cageKind, transferOverlaps, reviewConflicts, resolveConflicts, coupleDependents, coupleDependencyMessage, reproductionIssues, ringKey, speciesCode, dateOk, offsetDate, pairingPeriod, pairingStatus, compatibleRing, managementNotices, managementIssues };
 })();
