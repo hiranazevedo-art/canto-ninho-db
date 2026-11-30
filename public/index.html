@@ -338,7 +338,7 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .badge-model input{accent-color:var(--accent);flex:none}
 .badge-preview{width:min(100%,420px);height:auto;margin:12px auto;border:1px solid var(--control-border)}
 .badge-preview:not([hidden]){display:block}
-</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=20"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=21"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -936,7 +936,7 @@ const configs={
  documents:{title:'Registros documentais',subtitle:'Controle referencial local (sem anexos nesta versão).',fields:[['name','Documento','text',true],['bird','Ave relacionada','bird'],['type','Tipo','choices',['AUTORIZAÇÃO','REGISTRO','COMPROVANTE','DOCUMENTO DO CRIADOURO','OUTRO']],['status','Verificação','choices',['INFORMAÇÃO CADASTRADA','PENDÊNCIA DE REGISTRO OFICIAL','REGISTRO OFICIAL CONFIRMADO (INFORMADO PELO USUÁRIO)']],['date','Data','date'],['reference','Referência / número','text'],['notes','Observações','textarea']],cols:[['Documento','name'],['Ave','bird'],['Verificação','status'],['Referência','reference']]},
  knowledge:{title:'Biblioteca técnica',subtitle:'Catálogo de referências inseridas pelo usuário; sem validação automática.',fields:[['name','Título','text',true],['author','Autor ou instituição','text',true],['reference','Referência','text'],['date','Publicação','date'],['revised','Revisão','date'],['species','Espécie','text'],['scope','Aplicação','choices',['ESPECÍFICA DO CABOCLINHO','GERAL PARA PASSERIFORMES']],['status','Validação','choices',['NÃO VERIFICADA','VERIFICADA PELO RESPONSÁVEL']],['notes','Observações','textarea']],cols:[['Título','name'],['Autor','author'],['Espécie','species'],['Validação','status']]}
 };
-function descValue(k,val){if(!val)return '—';if(k==='food')return esc(foodNames(val));if(k==='bird')return birdIds(val).map(x=>esc(birdName(findBird(x)))).join(', ')||'—';if(k==='male'||k==='female')return esc(birdName(findBird(val)));const map={season:['seasons','name'],couple:['couples','male'],attempt:['attempts','id'],nest:['nests','name'],egg:['eggs','name'],stock:['stock','name'],facility:['facilities','name']};if(map[k]){const [col,field]=map[k];const obj=getRecord(col,val);if(!obj)return 'REMOVIDO';return k==='couple'?esc(birdName(findBird(obj.male)))+' + '+esc(birdName(findBird(obj.female))):k==='attempt'?'TENTATIVA '+esc(obj.start||obj.id.slice(0,6)):esc(obj[field])}if(['date','start','end','expiry','done','revised','separatedAt'].includes(k)&&/^\d{4}-\d{2}-\d{2}$/.test(val))return fmtDate(val);if(k==='value'||k==='cost')return brl(val);return esc(val)}
+function descValue(k,val){if(!val)return '—';if(k==='food')return esc(foodNames(val));if(k==='bird')return birdIds(val).map(x=>esc(birdName(findBird(x)))).join(', ')||'—';if(k==='male'||k==='female')return esc(birdName(findAncestor(val)));const map={season:['seasons','name'],couple:['couples','male'],attempt:['attempts','id'],nest:['nests','name'],egg:['eggs','name'],stock:['stock','name'],facility:['facilities','name']};if(map[k]){const [col,field]=map[k];const obj=getRecord(col,val);if(!obj)return 'REMOVIDO';return k==='couple'?esc(birdName(findAncestor(obj.male)))+' + '+esc(birdName(findAncestor(obj.female))):k==='attempt'?'TENTATIVA '+esc(obj.start||obj.id.slice(0,6)):esc(obj[field])}if(['date','start','end','expiry','done','revised','separatedAt'].includes(k)&&/^\d{4}-\d{2}-\d{2}$/.test(val))return fmtDate(val);if(k==='value'||k==='cost')return brl(val);return esc(val)}
 function recordActions(type,record){
  const extra=type==='facilities'&&upper(record.type)==='GAIOLA'
   ?`<button type="button" class="btn secondary small" data-cage-sheet="${esc(record.id)}">Ficha e QR Code</button>`
@@ -969,8 +969,16 @@ const reproTabs={couples:'Casais',seasons:'Temporadas',attempts:'Tentativas',nes
 const quickReproActions={eggs:'Registrar postura',chicks:'Registrar nascimento',ring:'Registrar anilha',close:'Encerrar ninhada'};
 const reproOpenDetails=new Set();
 const nestResults=['Com filhotes','Sem nascimentos','Resultado parcial','Resultado não informado'];
+function externalPair(pair){
+ const male=!!getRecord('pedigreeBirds',pair.male);
+ const female=!!getRecord('pedigreeBirds',pair.female);
+ return male!==female&&!!findBird(male?pair.female:pair.male);
+}
+function inactiveCoupleBird(pair){
+ return [pair.male,pair.female].some(ref=>birdOutOfPlantel(findBird(ref)));
+}
 function pairLabel(couple){
- return birdName(findBird(couple.male))+' × '+birdName(findBird(couple.female));
+ return birdName(findAncestor(couple.male))+' × '+birdName(findAncestor(couple.female));
 }
 function pairNests(coupleId){
  return db.nests.filter(nest=>sameId(lineage('nests',nest).couple?.id,coupleId))
@@ -1069,6 +1077,7 @@ function reproPairDetails(summary){
   <div class="actions">${couple.end?'':reproButton('eggs',couple.id,suggested,!open.length)+reproButton('chicks',couple.id,suggested,!!open.length)}
   ${pairRingCandidates(nests,history).length?reproButton('ring',couple.id):''}
   ${open.length?reproButton('close',couple.id,open.length===1?open[0].id:''):''}
+  ${couple.periods?.length||externalPair(couple)?`<button type="button" class="btn secondary small" data-management="pairDetails" data-id="${esc(couple.id)}">Consultar períodos</button>`:''}
   <button type="button" class="btn secondary small" data-edit="couples" data-id="${esc(couple.id)}">Editar casal</button>
   ${couple.end?'':`<button type="button" class="btn secondary small" data-close-couple="${esc(couple.id)}">Encerrar casal</button>`}
   <button type="button" class="btn danger small" data-delete="couples" data-id="${esc(couple.id)}">Excluir casal</button></div>
@@ -1088,7 +1097,7 @@ function reproductionCards(){
   eggCounts.set(nestId,(eggCounts.get(nestId)||0)+1);
  }
  const couples=db.couples.filter(couple=>{
-  const parents=[findBird(couple.male),findBird(couple.female)];
+  const parents=[findAncestor(couple.male),findAncestor(couple.female)];
   return upper(parents.map(bird=>[birdName(bird),bird?.ring].join(' ')).join(' ')).includes(upper(query));
  }).map(couple=>reproOverview(couple,pairNests(couple.id),upcoming,
    eggCounts,date))
@@ -1179,7 +1188,7 @@ function saveQuickRepro(action,coupleId,nestId,date,amount,result='',dates){
  const couple=getRecord('couples',coupleId);
  if(!couple)return 'O casal não foi encontrado.';
  const closing=action==='close';
- if(!closing&&(birdOutOfPlantel(findBird(couple.male))||birdOutOfPlantel(findBird(couple.female))))return 'Este casal tem uma ave fora do Plantel.';
+ if(!closing&&inactiveCoupleBird(couple))return 'Este casal tem uma ave fora do Plantel.';
  if(!closing&&((couple.start&&date<couple.start)||(couple.end&&date>couple.end)))return 'Informe uma data dentro do período do casal.';
  if(!nestId||closing&&nestId==='new')return 'Selecione a ninhada.';
  if(!closing&&nestId==='new'&&couple.periods?.length){
@@ -1250,7 +1259,7 @@ function openQuickRepro(action,coupleId,nestId){
   <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button>
   <button type="submit" class="btn">${closing?'Encerrar ninhada':'Salvar registro'}</button></div></form>`);
  const form=document.getElementById('quickReproForm');
- const timing=newNestTiming(findBird(couple.female)?.scientific||findBird(couple.male)?.scientific);
+ const timing=newNestTiming(findAncestor(couple.female)?.scientific||findAncestor(couple.male)?.scientific);
  if(timing){
   const dates=form.querySelector('[data-new-nest-dates]');
   dates.innerHTML=newNestDateFields(timing);
@@ -2085,7 +2094,7 @@ document.addEventListener('change',event=>{
  applyAppPalette();
 });
 function render(){applyAppPalette();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel():'');}
-function makeSelect(kind,value=''){let entries=[];if(kind==='bird'||kind==='male'||kind==='female')entries=db.birds.filter(b=>kind==='bird'||sexValue(b.sex)===(kind==='male'?'MACHO':'FÊMEA')).map(b=>[b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA')]);else{const mapping={food:'food',season:'seasons',couple:'couples',attempt:'attempts',nest:'nests',egg:'eggs',stock:'stock',facility:'facilities'};entries=db[mapping[kind]].filter(r=>kind!=='facility'||!cageUnavailable(r)||r.id===value).map(r=>[r.id,kind==='couple'?birdName(findBird(r.male))+' + '+birdName(findBird(r.female)):kind==='attempt'?'TENTATIVA '+(r.start||r.id.slice(0,5)):r.name||'SEM IDENTIFICAÇÃO'])}return `<select name="${kind}" ${['bird','male','female'].includes(kind)?'':' '}><option value="">SELECIONE</option>${(kind==='attempt'?entries:byName(entries,entry=>entry[1])).map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
+function makeSelect(kind,value=''){let entries=[];if(kind==='bird'||kind==='male'||kind==='female')entries=db.birds.filter(b=>kind==='bird'||sexValue(b.sex)===(kind==='male'?'MACHO':'FÊMEA')).map(b=>[b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA')]);else{const mapping={food:'food',season:'seasons',couple:'couples',attempt:'attempts',nest:'nests',egg:'eggs',stock:'stock',facility:'facilities'};entries=db[mapping[kind]].filter(r=>kind!=='facility'||!cageUnavailable(r)||r.id===value).map(r=>[r.id,kind==='couple'?birdName(findAncestor(r.male))+' + '+birdName(findAncestor(r.female)):kind==='attempt'?'TENTATIVA '+(r.start||r.id.slice(0,5)):r.name||'SEM IDENTIFICAÇÃO'])}return `<select name="${kind}" ${['bird','male','female'].includes(kind)?'':' '}><option value="">SELECIONE</option>${(kind==='attempt'?entries:byName(entries,entry=>entry[1])).map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
 function formField(f,r){const [k,title,type,extra]=f,val=r[k]??'',required=extra===true?'required':'';if(type==='textarea')return textarea(k,title,val);if(type==='stockProduct')return select(k,title,[], '',true);if(type==='choices')return select(k,title,extra,val,required==='required');if(['bird','male','female','food','season','couple','attempt','nest','egg','stock','facility'].includes(type))return `<div><label for="f_${k}">${title}${required?' *':''}</label>${makeSelect(type,val).replace(/name="[^"]*"/,`id="f_${k}" name="${k}" ${required}`)}</div>`;return input(k,title,type,val,required==='required',type==='number'?'step="any" min="0"':'')}
 let modalTrigger=null;
 function modal(title,html){
@@ -2114,7 +2123,7 @@ else fields=configs[type].fields.map(f=>formField(f,record||{})).join('');const 
 }
 function checkCycle(candidate,relative,birds){let visited=new Set();function walk(x){if(!x||visited.has(x))return false;if(sameId(x,candidate))return true;visited.add(x);const b=birds.find(z=>sameId(z.id,x));return b?walk(b.father)||walk(b.mother):false}return walk(relative)}
 function validate(type,r,current,pendingParents=[]){if(type==='birds'){if(!r.scientific.trim())return 'O NOME CIENTÍFICO É OBRIGATÓRIO.';if(r.ring&&db.birds.some(b=>b.id!==current&&upper(b.ring)===upper(r.ring)))return 'ESSA ANILHA JÁ ESTÁ CADASTRADA.';if(current&&(r.father===current||r.mother===current))return 'A AVE NÃO PODE SER SEU PRÓPRIO PAI OU MÃE.';if(r.father&&sexValue(findAncestor(r.father,pendingParents)?.sex)!=='MACHO')return parentError(r.father,'PAI','MACHO');if(r.mother&&sexValue(findAncestor(r.mother,pendingParents)?.sex)!=='FÊMEA')return parentError(r.mother,'MÃE','FÊMEA');const candidates=[...ancestryBirds().filter(b=>!sameId(b.id,r.id)),...pendingParents,r];if(checkCycle(r.id||current,r.father,candidates)||checkCycle(r.id||current,r.mother,candidates))return 'VÍNCULO GENEALÓGICO CIRCULAR NÃO PERMITIDO.'}
-if(type==='couples'){if(!r.male||!r.female||r.male===r.female)return 'SELECIONE UM MACHO E UMA FÊMEA DIFERENTES.';if(findBird(r.male)?.scientific!==findBird(r.female)?.scientific)return 'NÃO É PERMITIDO FORMAR CASAL ENTRE ESPÉCIES DIFERENTES.'}
+if(type==='couples'){if(!r.male||!r.female||r.male===r.female)return 'SELECIONE UM MACHO E UMA FÊMEA DIFERENTES.';if(syncCore.speciesCode(findAncestor(r.male)?.scientific)!==syncCore.speciesCode(findAncestor(r.female)?.scientific))return 'NÃO É PERMITIDO FORMAR CASAL ENTRE ESPÉCIES DIFERENTES.'}
 if(type==='chicks'&&r.ring&&db.chicks.some(x=>x.id!==current&&x.ring===r.ring))return 'ANILHA JÁ UTILIZADA EM OUTRO FILHOTE.';
 if(type==='movements'){const s=db.stock.find(s=>s.id===r.stock);if(!s)return 'SELECIONE UM PRODUTO.';const previous=db.movements.find(x=>x.id===current);const reversed=previous&&previous.stock===r.stock?(previous.type==='ENTRADA'?-Number(previous.quantity):Number(previous.quantity)):0;const delta=r.type==='ENTRADA'?Number(r.quantity):-Number(r.quantity);if(Number(s.quantity)+reversed+delta<stockReserved(s.id))return 'SALDO DISPONÍVEL INSUFICIENTE PARA ESTA MOVIMENTAÇÃO.';if(previous&&previous.stock!==r.stock){const p=db.stock.find(x=>x.id===previous.stock);if(p&&Number(p.quantity)+(previous.type==='ENTRADA'?-Number(previous.quantity):Number(previous.quantity))<stockReserved(p.id))return 'A TRANSFERÊNCIA DE MOVIMENTAÇÃO GERARIA SALDO NEGATIVO NO PRODUTO ANTERIOR.'}}
 if(type==='feedings'&&!birdIds(r.bird).length&&!r.group)return 'INFORME A AVE OU O GRUPO.';
@@ -2403,7 +2412,7 @@ function hasDependents(type,ref){const links={birds:[['birds','father'],['birds'
 function lineage(type,r,seen=new Set()){
  if(!r)return {};const token=type+':'+r.id;if(seen.has(token))return {};seen.add(token);
  const get=(col,ref)=>getRecord(col,ref);
- if(type==='couples')return {couple:r,male:findBird(r.male),female:findBird(r.female)};
+ if(type==='couples')return {couple:r,male:findAncestor(r.male),female:findAncestor(r.female)};
  if(type==='seasons'){
   // Inferência somente para leitura, nunca altera temporadas antigas.
   let cid=r.couple;if(!cid){const ids=[...new Set(db.attempts.filter(a=>sameId(a.season,r.id)).map(a=>get('couples',a.couple)?.id).filter(Boolean))];if(ids.length===1)cid=ids[0]}
@@ -2492,6 +2501,12 @@ formField=function(f,r){const [key,label,type]=f;
   return `<div class="wide"><div id="f_${key}_group">${esc(label)}</div><div class="bird-checks" role="group" aria-labelledby="f_${key}_group">${bulk}${options}${history}</div></div>`;
  }
  if(type==='brDate')return `<div><label for="f_${key}">${label}</label><div class="date-dual"><input id="f_${key}" name="${key}" data-br-date type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" value="${r[key]?esc(fmtDate(r[key])):''}" aria-label="Data da separação dos pais em DD/MM/AAAA"><input type="date" data-date-picker="${key}" value="${esc(r[key]||'')}" aria-label="Selecionar data da separação no calendário"></div><div class="helper">Opcional. Deixe em branco enquanto estiver com os pais.</div></div>`;
+ if((key==='male'||key==='female')&&r.male&&r.female&&externalPair(r)){
+  const bird=findAncestor(r[key]);
+  return `<div><label for="f_${key}">${esc(label)}</label>
+   <input id="f_${key}" type="text" value="${esc(birdName(bird)+' · '+(bird.ring||'Sem anilha'))}" readonly>
+   <input type="hidden" name="${key}" value="${esc(bird.id)}"></div>`;
+ }
  const v={...r};if(referenceCollections[key]&&v[key])v[key]=getRecord(referenceCollections[key],v[key])?.id||v[key];return baseFormField(f,v);
 };
 const baseOpenForm=openForm;
@@ -2581,10 +2596,11 @@ function validateIntegrated(type,r,old,pendingParents=[]){
  }
  const fields=type==='birds'?[]:configs[type].fields;
  for(const [key,label,kind,required]of fields){if(required===true&&(!r[key]||(kind==='birdsMulti'&&!birdIds(r[key]).length))&&!(type==='stock'&&key==='quantity'&&r.quantity===0)&&!(type==='seasons'&&old&&!old.couple&&key==='couple'))return 'PREENCHA: '+label.toUpperCase()}
- for(const [key,col]of Object.entries(referenceCollections)){if(!r[key])continue;for(const ref of Array.isArray(r[key])?r[key]:[r[key]]){if(!(key==='father'||key==='mother'?findAncestor(ref,pendingParents):getRecord(col,ref)))return 'VÍNCULO NÃO LOCALIZADO: '+key.toUpperCase()+'. REVISE A SELEÇÃO.'}}
+ for(const [key,col]of Object.entries(referenceCollections)){if(!r[key])continue;for(const ref of Array.isArray(r[key])?r[key]:[r[key]]){if(!(['father','mother','male','female'].includes(key)?findAncestor(ref,pendingParents):getRecord(col,ref)))return 'VÍNCULO NÃO LOCALIZADO: '+key.toUpperCase()+'. REVISE A SELEÇÃO.'}}
  if(type==='couples'){
-  if(sexValue(findBird(r.male)?.sex)!=='MACHO')return parentError(r.male,'MACHO DO CASAL','MACHO');if(sexValue(findBird(r.female)?.sex)!=='FÊMEA')return parentError(r.female,'FÊMEA DO CASAL','FÊMEA');
-  if(old&&(old.periods?.length||hasDependents(type,old.id))&&(!sameId(old.male,r.male)||!sameId(old.female,r.female)))return 'ESTE CASAL POSSUI HISTÓRICO. CADASTRE OUTRO CASAL PARA TROCAR OS REPRODUTORES.';
+  if(sexValue(findAncestor(r.male)?.sex)!=='MACHO')return parentError(r.male,'MACHO DO CASAL','MACHO');if(sexValue(findAncestor(r.female)?.sex)!=='FÊMEA')return parentError(r.female,'FÊMEA DO CASAL','FÊMEA');
+  if([r.male,r.female].some(ref=>getRecord('pedigreeBirds',ref))&&(!old||!externalPair(old)))return 'CADASTRE O CRUZAMENTO EXTERNO EM PAREAMENTO DE CASAIS.';
+  if(old&&(externalPair(old)||old.periods?.length||hasDependents(type,old.id))&&(!sameId(old.male,r.male)||!sameId(old.female,r.female)))return 'ESTE CASAL POSSUI HISTÓRICO. CADASTRE OUTRO CASAL PARA TROCAR OS REPRODUTORES.';
  }
  const originKeys={seasons:['couple'],attempts:['season','couple'],nests:['attempt'],eggs:['nest']};
  if(old&&hasDependents(type,old.id)&&(originKeys[type]||[]).some(k=>r[k]!==old[k]&&!sameId(r[k],old[k])))return 'REGISTRO COM DESCENDENTES: NÃO É POSSÍVEL ALTERAR A ORIGEM HISTÓRICA. CRIE OUTRO REGISTRO.';
@@ -4116,7 +4132,7 @@ validate=function(type,record,current,pendingParents){
   if(days!==null&&days>0&&!record.expiresAt)return 'Informe a data de vencimento para criar um lembrete.';
  }
  if(type==='couples'&&!record.end&&
-   (birdOutOfPlantel(findBird(record.male))||birdOutOfPlantel(findBird(record.female)))){
+   inactiveCoupleBird(record)){
   return 'Selecione aves ativas ou informe a data de separação.';
  }
  if(type==='chicks'&&record.plantelBirdId&&getRecord('chicks',current)?.ring!==record.ring){
@@ -4518,10 +4534,11 @@ function readParentFields(form){
 function openExternalAncestor(ref){
  const ancestor=getRecord('pedigreeBirds',ref);
  if(!ancestor)return;
+ const usedInPair=db.couples.some(pair=>sameId(pair.male,ref)||sameId(pair.female,ref));
  modal('Editar ancestral externo',`<form id="externalAncestorForm">
- <div class="form-grid">${input('name','Nome ou identificação','text',ancestor.name,false,'maxlength="100"')}
- ${input('ring','Código de anilha','text',ancestor.ring,false,'maxlength="100"')}
- ${input('breeder','Criadouro de origem','text',ancestor.breeder,false,'maxlength="100"')}</div>
+ <div class="form-grid">${input('name','Nome ou identificação','text',ancestor.name,usedInPair,'maxlength="100"')}
+ ${input('ring','Código de anilha','text',ancestor.ring,usedInPair,'maxlength="100"')}
+ ${input('breeder','Criadouro de origem','text',ancestor.breeder,usedInPair,'maxlength="100"')}</div>
  <p class="helper">A correção será exibida em todas as árvores que usam esta ficha.</p>
  <p class="form-feedback" role="alert" hidden></p><div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button>
  <button class="btn">Salvar ancestral</button></div></form>`);
@@ -4531,8 +4548,11 @@ function openExternalAncestor(ref){
   const original=getRecord('pedigreeBirds',ref);
   if(!original)return formFeedback(form,'A ficha já não está disponível.');
   const values=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,value.trim()]));
+  if(usedInPair&&syncCore.speciesCode(values.breeder)===syncCore.speciesCode(db.settings.name))
+   return formFeedback(form,'Informe o nome de outro criadouro.');
+  if(usedInPair&&(!values.name||!syncCore.ringKey(values.ring)||!values.breeder))return formFeedback(form,'Preencha a identificação, a anilha completa e o criadouro de origem.');
   if(!values.name&&!values.ring)return formFeedback(form,'Informe o nome ou a anilha do ancestral.');
-  if(values.ring&&ancestryBirds().some(b=>!sameId(b.id,ref)&&canonicalRing(b.ring)===canonicalRing(values.ring))){
+  if(values.ring&&ancestryBirds().some(b=>!sameId(b.id,ref)&&syncCore.ringKey(b.ring)===syncCore.ringKey(values.ring))){
    return formFeedback(form,'Esta anilha já identifica outra ave.');
   }
   const before=JSON.stringify(db);
@@ -4691,6 +4711,7 @@ function cageBreedingActions(unitId){
 function coupleWarning(form){
  const label=form.querySelector('#coupleKinship');
  const {male,female}=form.elements;
+ if(!label)return;
  label.hidden=!male.value||!female.value;
  if(label.hidden)return;
  label.textContent=related(male.value,female.value)||'Nenhum ancestral em comum encontrado nos dados cadastrados.';
@@ -5765,13 +5786,13 @@ function commitManagement(collection,action,record,apply){
  closeModal();render();toast('Registro salvo.');
  return '';
 }
-function managedBirdOptions(sex,selected=''){
- const birds=byBirdName(db.birds.filter(bird=>!birdOutOfPlantel(bird)&&(!sex||sexValue(bird.sex)===sex)));
- return '<option value="">Selecione</option>'+birds.map(bird=>`<option value="${esc(bird.id)}" ${bird.id===selected?'selected':''}>${esc(birdName(bird))} · ${esc(bird.ring||'Sem anilha')} · ${esc(bird.id)}</option>`).join('');
+function managedBirdOptions(sex,selected='',pairing=false){
+ const birds=byBirdName(db.birds.filter(bird=>!birdOutOfPlantel(bird)&&(pairing?['MACHO','FÊMEA'].includes(sexValue(bird.sex)):!sex||sexValue(bird.sex)===sex)));
+ return '<option value="">Selecione</option>'+birds.map(bird=>`<option value="${esc(bird.id)}" ${bird.id===selected?'selected':''}>${esc(birdName(bird))} · ${esc(bird.ring||'Sem anilha')} · ${pairing?esc(sexValue(bird.sex))+' · '+esc(bird.scientific||'Espécie não informada'):esc(bird.id)}</option>`).join('');
 }
-function pairChecks(pair,date=today()){
+function pairChecks(pair,date=today(),{male=findAncestor(pair.male),female=findAncestor(pair.female)}={}){
  const rules=checkedRules(), errors=[];
- for(const bird of [findBird(pair.male),findBird(pair.female)]){
+ for(const bird of [male,female]){
   if(!bird){errors.push('Cadastre os dois reprodutores.');continue;}
   const proof=bird.sispassEvidence;
   if(!bird.ring)errors.push(birdName(bird)+': falta identificação individual.');
@@ -5787,17 +5808,16 @@ function pairChecks(pair,date=today()){
   if(start.toISOString().slice(0,10)>date&&!proof?.exception)errors.push(birdName(bird)+': idade inferior ao parâmetro aplicável.');
  }
  if(!rules.enabled)errors.push('Confirme as regras aplicáveis em Conformidade SisPass.');
- const female=findBird(pair.female);
  if(!db.rings.some(ring=>ring.order&&syncCore.compatibleRing(ring,{species:female?.scientific,female:pair.female})))
   errors.push('Confira o requerimento prévio e a disponibilidade de anilhas da fêmea.');
  return errors;
 }
 function pairingPage(){
- const rows=byName(db.couples,pairLabel);
- return `${header('Pareamento de Casais','Planeje períodos, registre decisões e consulte a reprodução.','Formar casal','managedPair')}
+ const rows=byName(db.couples.filter(externalPair),pairLabel);
+ return `${header('Pareamento de Casais','Planeje cruzamentos entre uma ave do Plantel e uma de outro criadouro.','Formar casal','managedPair')}
  ${table(['Casal e espécie','Período atual','Situação','Ações'],rows.map(pair=>{
   const period=syncCore.pairingPeriod(pair,today());
-  return [`<strong>${esc(pairLabel(pair))}</strong><br>${esc(findBird(pair.female)?.scientific||'Espécie não informada')}`,
+  return [`<strong>${esc(pairLabel(pair))}</strong><br>${esc(findAncestor(pair.female)?.scientific||'Espécie não informada')}`,
   period?`${fmtDate(period.start)} a ${fmtDate(period.end)}<br>${Math.round((Date.parse(period.end)-Date.parse(period.start))/86400000)+1} dias`:'Sem período programado',
   esc(syncCore.pairingStatus(pair,today())),
   `<button class="btn small secondary" data-management="pairDetails" data-id="${esc(pair.id)}">Consultar</button>`];
@@ -5806,8 +5826,12 @@ function pairingPage(){
 function openPairPeriod(pair){
  const previous=pair?.periods?.at(-1);
  const initial=previous?syncCore.offsetDate(previous.end,1):pair?.start||today();
- const fields=pair?'':`<div><label for="mpMale">Macho</label><select id="mpMale" name="male" required>${managedBirdOptions('MACHO')}</select></div>
- <div><label for="mpFemale">Fêmea</label><select id="mpFemale" name="female" required>${managedBirdOptions('FÊMEA')}</select></div>`;
+ const fields=pair?'':`<div><label for="mpPlantel">Ave do Plantel *</label><select id="mpPlantel" name="plantel" required>
+ ${managedBirdOptions('','',true)}</select></div>
+ ${input('externalName','Identificação da ave externa','text','',true,'maxlength="100"')}
+ ${input('externalRing','Anilha completa da ave externa','text','',true,'maxlength="100"')}
+ ${input('externalSpecies','Espécie da ave externa (nome científico)','text','',true,'maxlength="150"')}
+ ${input('externalBreeder','Criadouro de origem','text','',true,'maxlength="100"')}`;
  const form=managementForm(previous?'Renovar pareamento':pair?'Programar pareamento':'Formar casal',
   fields+`<p class="wide" id="pairFormSummary" aria-live="polite">${previous?'Período anterior: '+fmtDate(previous.start)+' a '+fmtDate(previous.end):''}</p>
   ${input('start','Data de início','date',initial,true)}${input('end','Encerramento previsto','date','',true)}
@@ -5824,32 +5848,60 @@ function openPairPeriod(pair){
    const alertDays=[...new Set(values.alerts.split(',').map(Number).filter(Boolean))];
    if(alertDays.some(day=>day>365))return 'Use antecedências de até 365 dias.';
    if(pair&&(getRecord('couples',pair.id)!==pair||pair.end))return 'Reabra o pareamento para conferir a situação atual.';
-   const row=pair||{id:id(),male:values.male,female:values.female,start:values.start};
-   const male=findBird(row.male),female=findBird(row.female);
-   if(!male||!female||male.id===female.id||birdOutOfPlantel(male)||birdOutOfPlantel(female)||
-     sexValue(male.sex)!=='MACHO'||sexValue(female.sex)!=='FÊMEA')return 'Selecione um macho e uma fêmea distintos e ativos no Plantel.';
-   if(!male.scientific||syncCore.speciesCode(male.scientific)!==syncCore.speciesCode(female.scientific))return 'Selecione aves da mesma espécie.';
+   let external;
+   let row=pair;
+   if(!row){
+    const local=findBird(values.plantel), sex=sexValue(local?.sex);
+    if(!local||birdOutOfPlantel(local)||!['MACHO','FÊMEA'].includes(sex))return 'Selecione um macho ou uma fêmea ativa do Plantel.';
+    const draft={name:values.externalName.trim(),ring:values.externalRing.trim(),
+     scientific:values.externalSpecies.trim(),breeder:values.externalBreeder.trim(),sex:sex==='MACHO'?'FÊMEA':'MACHO'};
+    if(!draft.name||!draft.ring||!draft.scientific||!draft.breeder)return 'Preencha os quatro campos da ave externa.';
+    if(syncCore.speciesCode(draft.breeder)===syncCore.speciesCode(db.settings.name))return 'Informe o nome de outro criadouro.';
+    if(!syncCore.speciesCode(local.scientific)||syncCore.speciesCode(local.scientific)!==syncCore.speciesCode(draft.scientific))return 'Informe aves da mesma espécie.';
+    const code=syncCore.ringKey(draft.ring);
+    if(!code)return 'Informe a anilha completa da ave externa.';
+    if(db.birds.some(bird=>syncCore.ringKey(bird.ring)===code))return 'Esta anilha já identifica uma ave do Plantel.';
+    const matches=db.pedigreeBirds.filter(bird=>syncCore.ringKey(bird.ring)===code);
+    const existing=matches[0];
+    if(matches.length>1||existing&&(sexValue(existing.sex)!==draft.sex||
+      ['name','scientific','breeder'].some(key=>existing[key]&&syncCore.speciesCode(existing[key])!==syncCore.speciesCode(draft[key])))){
+     return 'A anilha já está cadastrada na genealogia com dados diferentes. Confira a ficha da ave externa.';
+    }
+    external={id:'ancestral_'+id(),createdAt:new Date().toISOString(),...draft,...existing,externalAncestor:true};
+    for(const key of ['name','scientific','breeder'])if(!external[key])external[key]=draft[key];
+    row={id:id(),male:sex==='MACHO'?local.id:external.id,female:sex==='FÊMEA'?local.id:external.id,start:values.start};
+   }
+   const male=external?.id===row.male?external:findAncestor(row.male);
+   const female=external?.id===row.female?external:findAncestor(row.female);
+   if(!male||!female||sameId(male.id,female.id)||inactiveCoupleBird(row)||
+     sexValue(male.sex)!=='MACHO'||sexValue(female.sex)!=='FÊMEA')return 'Confira os reprodutores. A ave do Plantel deve estar ativa.';
+   if(!syncCore.speciesCode(male.scientific)||syncCore.speciesCode(male.scientific)!==syncCore.speciesCode(female.scientific))return 'Informe aves da mesma espécie.';
    const next={...row,species:male.scientific,suspendedAt:'',
     periods:[...(row.periods||[]),{start:values.start,end:values.end,objective:values.objective.trim(),notes:values.notes.trim(),alertDays,recordedAt:new Date().toISOString()}]};
-   const pending=pairChecks(next,values.start);
+   const pending=pairChecks(next,values.start,{male,female});
    if(pending.length&&!confirm('Pendências de conferência antes da reprodução:\n- '+pending.join('\n- ')+'\n\nSalvar o planejamento interno?'))return '';
    return commitManagement('couples',previous?'RENOVAR PAREAMENTO':'PROGRAMAR PAREAMENTO',next,()=>{
+    if(external){
+     const existing=getRecord('pedigreeBirds',external.id);
+     if(existing)Object.assign(existing,external);
+     else db.pedigreeBirds.push(external);
+    }
     if(pair)Object.assign(pair,next);else db.couples.push(next);
    });
   });
  if(!pair){
   const update=()=>{
-   const male=findBird(form.elements.male.value),female=findBird(form.elements.female.value);
-   form.querySelector('#pairFormSummary').textContent=[male,female].filter(Boolean).map(bird=>
-    [birdName(bird),bird.ring,bird.scientific].filter(Boolean).join(' · ')).join(' | ');
+   const sex=sexValue(findBird(form.elements.plantel.value)?.sex);
+   form.querySelector('#pairFormSummary').textContent=sex==='MACHO'?'Informe os dados da fêmea externa.':
+    sex==='FÊMEA'?'Informe os dados do macho externo.':'';
   };
   form.addEventListener('change',update);
  }
 }
 function openPairDetails(pair){
- const male=findBird(pair.male),female=findBird(pair.female),checks=pairChecks(pair,pair.periods?.at(-1)?.start||today());
+ const male=findAncestor(pair.male),female=findAncestor(pair.female),checks=pairChecks(pair,pair.periods?.at(-1)?.start||today());
  modal('Pareamento de casal',`<h3>${esc(pairLabel(pair))}</h3><p>${esc(syncCore.pairingStatus(pair,today()))} · ${esc(female?.scientific||'')}</p>
- <p>Macho: ${esc(male?.id||'—')} · ${esc(male?.ring||'Sem anilha')}<br>Fêmea: ${esc(female?.id||'—')} · ${esc(female?.ring||'Sem anilha')}</p>
+ <p>Macho: ${esc(birdName(male))} · ${esc(male?.ring||'Sem anilha')}${male?.breeder?' · '+esc(male.breeder):''}<br>Fêmea: ${esc(birdName(female))} · ${esc(female?.ring||'Sem anilha')}${female?.breeder?' · '+esc(female.breeder):''}</p>
  ${checks.length?`<div class="notice"><strong>Pendências para iniciar a reprodução</strong><ul>${checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p>Itens de conferência preenchidos com as informações registradas pelo criador.</p>'}
  ${table(['Início','Previsão de término','Objetivo','Observação'],(pair.periods||[]).map(period=>[fmtDate(period.start),fmtDate(period.end),esc(period.objective),esc(period.notes)]))}
  ${(pair.decisions||[]).map(entry=>`<p>${fmtDate(entry.date)} · ${esc(entry.action)} · ${esc(entry.reason)}</p>`).join('')}

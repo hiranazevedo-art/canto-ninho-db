@@ -79,7 +79,6 @@
   const links = {
     birds: { sourceChick: 'chicks' },
     rings: { lotId:'ringLots', chick:'chicks', female:'birds' },
-    couples: { male: 'birds', female: 'birds' },
     seasons: { couple: 'couples' },
     attempts: { couple: 'couples', season: 'seasons', facility: 'facilities' },
     nests: { attempt: 'attempts' },
@@ -102,8 +101,8 @@
     if (!row || !object(row)) return [];
     const fields = Object.entries(links[collection] || {});
     if (row.couple && !links[collection]?.couple && collection !== 'audit') fields.push(['couple', 'couples']);
-    if (collection === 'birds' || collection === 'pedigreeBirds') {
-      for (const key of ['father', 'mother']) {
+    if (['birds', 'pedigreeBirds', 'couples'].includes(collection)) {
+      for (const key of collection === 'couples' ? ['male', 'female'] : ['father', 'mother']) {
         fields.push([key, String(row[key] || '').startsWith('ancestral_') ? 'pedigreeBirds' : 'birds']);
       }
     }
@@ -497,8 +496,9 @@
     const birds = recordMap(next.birds), lots = recordMap(next.ringLots), pairs = recordMap(next.couples);
     const add = (collection,id,label) => issues.push({collection,id,label,reason:'management-integrity'});
     const normalizedRows = collection => new Map((next[collection]||[]).map(row=>[String(row.id).toLowerCase(),row]));
-    const origins = Object.fromEntries(['birds','couples','seasons','attempts','nests','eggs'].map(collection=>[collection,normalizedRows(collection)]));
+    const origins = Object.fromEntries(['birds','pedigreeBirds','couples','seasons','attempts','nests','eggs'].map(collection=>[collection,normalizedRows(collection)]));
     const resolve = (collection,ref) => origins[collection].get(String(ref||'').toLowerCase());
+    const parent = ref => resolve('pedigreeBirds',ref) || resolve('birds',ref);
     const pairFor = chick => {
       const nest = resolve('nests',resolve('eggs',chick?.egg)?.nest || chick?.nest);
       const attempt = resolve('attempts',nest?.attempt);
@@ -536,7 +536,7 @@
         if (ring.status !== 'Utilizada' || chick?.stockRingId !== ring.id || ringKey(chick?.ring) !== code ||
             !dateOk(ring.usedAt) || ring.usedAt < chick?.date) add('rings',ring.id,'Vínculo ou data de utilização da anilha inválidos.');
         const former = oldRings.get(ring.id);
-        const pair = pairFor(chick), female = resolve('birds',pair?.female);
+        const pair = pairFor(chick), female = parent(pair?.female);
         const priorStatus = former && former.chick !== ring.chick ? former.status : 'Disponível';
         if (!pair || ring.pairId !== pair.id ||
             !compatibleRing({...ring,status:priorStatus},
@@ -550,9 +550,38 @@
     }
     for (const ring of oldRings.values()) if (!rings.has(ring.id)) add('rings',ring.id,'Use a situação da anilha para preservar o registro.');
     const oldPairs = recordMap(previous?.couples);
+    const oldAncestors = new Map((previous?.pedigreeBirds||[]).map(row=>[String(row.id).toLowerCase(),row]));
+    const isExternal = ref => String(ref||'').toLowerCase().startsWith('ancestral_') ||
+      resolve('pedigreeBirds',ref) || oldAncestors.has(String(ref).toLowerCase());
+    const plantelCodes = new Set([...birds.values()].map(row => ringKey(row.ring)));
+    const oldPlantelCodes = new Set((previous?.birds||[]).map(row => ringKey(row.ring)));
+    const oldPlantelIds = new Set((previous?.birds||[]).map(row => String(row.id).toLowerCase()));
+    const maleSex = new Set(['m','macho']), femaleSex = new Set(['f','femea']);
     for (const pair of pairs.values()) {
-      if (!pair.periods?.length || same(oldPairs.get(pair.id),pair)) continue;
-      const male = resolve('birds',pair.male), female = resolve('birds',pair.female);
+      const former = oldPairs.get(pair.id);
+      const male = parent(pair.male), female = parent(pair.female);
+      const external = [pair.male,pair.female].filter(isExternal);
+      if (former && [former.male,former.female].some(isExternal) &&
+          ['male','female'].some(key=>String(former[key]).toLowerCase()!==String(pair[key]).toLowerCase())) {
+        add('couples',pair.id,'Os reprodutores do cruzamento externo devem ser preservados.');
+      }
+      if (external.length) {
+        const ref = external[0], ancestor = resolve('pedigreeBirds',ref);
+        const before = oldAncestors.get(String(ref).toLowerCase());
+        const code = ringKey(ancestor?.ring);
+        const localRef = ref===pair.male?pair.female:pair.male;
+        const local = resolve('birds',localRef);
+        const changed = !same(former,pair) || !same(before,ancestor) ||
+          !local && oldPlantelIds.has(String(localRef).toLowerCase()) ||
+          plantelCodes.has(code) && !oldPlantelCodes.has(code);
+        if (changed && (external.length !== 1 || !ancestor || !code || plantelCodes.has(code) ||
+            ![ancestor.name,ancestor.breeder,ancestor.scientific].every(value=>typeof value==='string'&&value.trim()) ||
+            !local || !maleSex.has(speciesCode(male?.sex)) || !femaleSex.has(speciesCode(female?.sex)) ||
+            !speciesCode(male?.scientific) || speciesCode(male.scientific)!==speciesCode(female?.scientific))) {
+          add('couples',pair.id,'Informe uma ave do Plantel e uma de outro criadouro, com sexos opostos, mesma espécie e identificação completa.');
+        }
+      }
+      if (!pair.periods?.length || same(former,pair)) continue;
       if (!male || !female || male.id===female.id || !speciesCode(male.scientific) ||
           speciesCode(male.scientific)!==speciesCode(female.scientific) ||
           pair.periods.some((period,index) => !dateOk(period.start) || !dateOk(period.end) ||
