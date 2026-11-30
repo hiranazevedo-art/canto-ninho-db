@@ -1,5 +1,5 @@
 import {accountMatches,json,auth,validDB,sameOrigin,toHex} from './_security.js';
-import '../../public/sync-core.js';
+import '../lib/sync-core.js';
 
 const {collections,validChanges,integrityIssues,apply}=globalThis.CantoSync;
 const encoder=new TextEncoder();
