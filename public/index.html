@@ -300,6 +300,31 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
  [data-dark-nav] .mobile-nav button[aria-current=page]{color:var(--nav-selected-text)}
  [data-dark-nav] .mobile-nav button:focus-visible{outline-color:var(--nav-foreground);outline-offset:-3px}
 }
+.menu-group,.menu-items{display:contents}
+.menu-group-title,.mobile-menu-preference{display:none}
+@media screen and (max-width:760px){
+ body.menu-open{overflow:hidden}
+ .sidebar{
+  inset:0;width:100%;height:100%;box-sizing:border-box;
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+  box-shadow:none;
+ }
+ .sidebar .logo{flex:none;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+ .sidebar .nav-title,.sidebar .side-foot{display:none}
+ .sidebar #navigation{
+  flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));
+ }
+ .menu-group{display:block;margin-bottom:18px}
+ .menu-group-title{display:block;margin:0 0 8px;font-size:14px}
+ .menu-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .sidebar .nav-button{height:100%;min-height:48px;margin:0;padding:8px;gap:6px;border:1px solid currentColor;overflow-wrap:anywhere;line-height:1.3}
+ .sidebar .nav-button span{flex:none;width:21px}
+ [data-mobile-menu-layout="list"] .menu-items{grid-template-columns:minmax(0,1fr)}
+ .mobile-menu-preference{display:block}
+}
+@media screen and (max-width:340px){.menu-items{grid-template-columns:minmax(0,1fr)}}
 :root[data-app-palette] .cloud-status[data-status="synced"]{color:var(--accent)}
 :root[data-app-palette] .cloud-status[data-status="conflict"]{background:#9b3d26;color:white}
 </style><style>
@@ -472,8 +497,21 @@ function setMenu(open,restoreFocus=false){
  if(open)document.getElementById('menuClose').focus();
  else if(restoreFocus)(lastMenuTrigger?.isConnected?lastMenuTrigger:trigger).focus();
 }
+const menuGroups=[
+ ['Geral',['home']],
+ ['Aves e reprodução',['birds','tree','reproduction','pairing','rings']],
+ ['Rotina',['tasks','feedings','health','events']],
+ ['Administração',['stock','expenses','revenues','reports']],
+ ['Instalações e atividades',['facilities','trips','tournaments']],
+ ['Documentação e preferências',['documents','knowledge','settings']]
+];
 function nav(){
- document.getElementById('navigation').innerHTML=modules.map(k=>`<button class="nav-button ${page===k?'active':''}" data-page="${k}" ${page===k?'aria-current="page"':''}><span aria-hidden="true">${labels[k][1]}</span>${labels[k][0]}</button>`).join('');
+ const link=k=>`<button class="nav-button ${page===k?'active':''}" data-page="${k}" ${page===k?'aria-current="page"':''}><span aria-hidden="true">${labels[k][1]}</span>${labels[k][0]}</button>`;
+ const grouped=new Set(menuGroups.flatMap(([,keys])=>keys));
+ document.getElementById('navigation').innerHTML=menuGroups.map(([title,keys],index)=>{
+  const items=keys.filter(key=>modules.includes(key));
+  return items.length?`<section class="menu-group" aria-labelledby="menu-group-${index}"><h2 class="menu-group-title" id="menu-group-${index}">${title}</h2><div class="menu-items">${items.map(link).join('')}</div></section>`:'';
+ }).join('')+modules.filter(key=>!grouped.has(key)).map(link).join('');
  for(const button of document.querySelectorAll('#mobileNav [data-page]')){
   if(button.dataset.page===page)button.setAttribute('aria-current','page');
   else button.removeAttribute('aria-current');
@@ -2115,7 +2153,29 @@ document.addEventListener('change',event=>{
  }
  applyAppPalette();
 });
-function render(){applyAppPalette();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel():'');}
+function mobileMenuLayout(){return db.settings.mobileMenuLayout==='list'?'list':'grid';}
+function mobileMenuPanel(){
+ const layout=mobileMenuLayout();
+ return `<section class="panel mobile-menu-preference"><h3>Menu do celular</h3>
+ <label for="mobileMenuLayout">Formato do menu</label>
+ <select class="field" id="mobileMenuLayout">
+ <option value="grid" ${layout==='grid'?'selected':''}>Grade por grupos (padrão)</option>
+ <option value="list" ${layout==='list'?'selected':''}>Lista em tela cheia</option>
+ </select></section>`;
+}
+document.addEventListener('change',event=>{
+ const field=event.target;
+ if(field.id!=='mobileMenuLayout'||!['grid','list'].includes(field.value)||field.value===mobileMenuLayout())return;
+ const previous=db.settings.mobileMenuLayout;
+ db.settings.mobileMenuLayout=field.value;
+ if(!save()){
+  if(previous===undefined)delete db.settings.mobileMenuLayout;
+  else db.settings.mobileMenuLayout=previous;
+  field.value=mobileMenuLayout();
+ }
+ document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();
+});
+function render(){applyAppPalette();document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel()+mobileMenuPanel():'');}
 function makeSelect(kind,value=''){let entries=[];if(kind==='bird'||kind==='male'||kind==='female')entries=db.birds.filter(b=>kind==='bird'||sexValue(b.sex)===(kind==='male'?'MACHO':'FÊMEA')).map(b=>[b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA')]);else{const mapping={food:'food',season:'seasons',couple:'couples',attempt:'attempts',nest:'nests',egg:'eggs',stock:'stock',facility:'facilities'};entries=db[mapping[kind]].filter(r=>kind!=='facility'||!cageUnavailable(r)||r.id===value).map(r=>[r.id,kind==='couple'?birdName(findAncestor(r.male))+' + '+birdName(findAncestor(r.female)):kind==='attempt'?'TENTATIVA '+(r.start||r.id.slice(0,5)):r.name||'SEM IDENTIFICAÇÃO'])}return `<select name="${kind}" ${['bird','male','female'].includes(kind)?'':' '}><option value="">SELECIONE</option>${(kind==='attempt'?entries:byName(entries,entry=>entry[1])).map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
 function formField(f,r){const [k,title,type,extra]=f,val=r[k]??'',required=extra===true?'required':'';if(type==='textarea')return textarea(k,title,val);if(type==='stockProduct')return select(k,title,[], '',true);if(type==='choices')return select(k,title,extra,val,required==='required');if(['bird','male','female','food','season','couple','attempt','nest','egg','stock','facility'].includes(type))return `<div><label for="f_${k}">${title}${required?' *':''}</label>${makeSelect(type,val).replace(/name="[^"]*"/,`id="f_${k}" name="${k}" ${required}`)}</div>`;return input(k,title,type,val,required==='required',type==='number'?'step="any" min="0"':'')}
 let modalTrigger=null;
