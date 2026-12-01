@@ -453,8 +453,9 @@
     if (day > period.end) return 'Aguardando renovação';
     return pair.periods.indexOf(period) > 0 ? 'Renovado' : 'Ativo';
   }
-  function compatibleRing(ring, { species, female, diameter } = {}) {
-    return ring.status === 'Disponível' && Boolean(species) && speciesCode(ring.species) === speciesCode(species) &&
+  function compatibleRing(ring, { species, female, diameter, creator=false } = {}) {
+    return (creator ? ring.kind === 'Própria do criador' : ring.kind !== 'Própria do criador') &&
+      ring.status === 'Disponível' && Boolean(species) && speciesCode(ring.species) === speciesCode(species) &&
       (!ring.female || ring.female === female) &&
       (!diameter || Number(String(ring.diameter).replace(',','.')) === Number(String(diameter).replace(',','.')));
   }
@@ -506,8 +507,8 @@
     };
     const codes = new Set();
     const chickCodes = new Map();
-    for (const chick of chicks.values()) {
-      const code = ringKey(chick.ring);
+    for (const chick of chicks.values()) for (const raw of [chick.ring,chick.creatorRing]) {
+      const code = ringKey(raw);
       if (!code) continue;
       if (!chickCodes.has(code)) chickCodes.set(code,[]);
       chickCodes.get(code).push(chick.id);
@@ -533,18 +534,24 @@
       }
       if (ring.chick) {
         const chick = chicks.get(ring.chick);
-        if (ring.status !== 'Utilizada' || chick?.stockRingId !== ring.id || ringKey(chick?.ring) !== code ||
+        const creator = ring.kind === 'Própria do criador';
+        const linkedId = creator ? chick?.creatorStockRingId : chick?.stockRingId;
+        const linkedCode = creator ? chick?.creatorRing : chick?.ring;
+        if (ring.status !== 'Utilizada' || linkedId !== ring.id || ringKey(linkedCode) !== code ||
             !dateOk(ring.usedAt) || ring.usedAt < chick?.date) add('rings',ring.id,'Vínculo ou data de utilização da anilha inválidos.');
         const former = oldRings.get(ring.id);
         const pair = pairFor(chick), female = parent(pair?.female);
         const priorStatus = former && former.chick !== ring.chick ? former.status : 'Disponível';
         if (!pair || ring.pairId !== pair.id ||
             !compatibleRing({...ring,status:priorStatus},
-              {species:female?.scientific,female:female?.id,diameter:chick?.ringDiameter}))
+              {species:female?.scientific,female:female?.id,diameter:creator?undefined:chick?.ringDiameter,creator}))
           add('rings',ring.id,'A anilha não estava disponível ou é incompatível com o casal do filhote.');
       } else if (ring.status === 'Utilizada') add('rings',ring.id,'Informe o filhote antes de registrar a utilização.');
     }
     for (const chick of chicks.values()) {
+      if ((chick.creatorStockRingId || chick.creatorRing) &&
+          (rings.get(chick.creatorStockRingId)?.chick !== chick.id || rings.get(chick.creatorStockRingId)?.kind !== 'Própria do criador'))
+        add('chicks',chick.id,'Vínculo da anilha do criador incompleto.');
       if (chick.stockRingId && rings.get(chick.stockRingId)?.chick !== chick.id) add('chicks',chick.id,'Vínculo de anilha do filhote incompleto.');
       if (oldChicks.get(chick.id)?.stockRingId && !chick.stockRingId && chick.ring) add('chicks',chick.id,'Registre a correção do vínculo da anilha.');
     }

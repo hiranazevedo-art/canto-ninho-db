@@ -338,7 +338,7 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .badge-model input{accent-color:var(--accent);flex:none}
 .badge-preview{width:min(100%,420px);height:auto;margin:12px auto;border:1px solid var(--control-border)}
 .badge-preview:not([hidden]){display:block}
-</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=21"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -998,8 +998,9 @@ function reproButton(action,coupleId,nestId='',primary=false){
  return `<button type="button" class="btn ${primary?'':'secondary'} small" data-repro-action="${action}" data-repro-pair="${esc(coupleId)}" data-repro-nest="${esc(nestId)}">${quickReproActions[action]}</button>`;
 }
 function reproChickDetails(chick){
- return `<li><div><strong>${esc(chick.name)}</strong><div class="muted">Nascimento: ${fmtDate(chick.date)} · ${chick.ring?'Anilha: '+esc(chick.ring):'Sem anilha'}${chick.separatedAt?' · Separação: '+fmtDate(chick.separatedAt):''}</div></div>
+ return `<li><div><strong>${esc(chick.name)}</strong><div class="muted">Nascimento: ${fmtDate(chick.date)} · ${chick.ring?'Anilha: '+esc(chick.ring):'Sem anilha'}${chick.creatorRing?' · Anilha do criador: '+esc(chick.creatorRing)+' em '+fmtDate(chick.creatorRingedAt):db.settings.dualRings?' · Anilha do criador pendente':''}${chick.separatedAt?' · Separação: '+fmtDate(chick.separatedAt):''}</div></div>
  <div class="actions">${!chick.plantelBirdId?`<button type="button" class="btn secondary small" data-repro-chick="${esc(chick.id)}" data-repro-field="ring">${chick.ring?'Consultar anilha':'Registrar anilha'}</button>`:''}
+ ${db.settings.dualRings||chick.creatorStockRingId||db.rings.some(ring=>ring.kind===`Própria do criador`)?`<button type="button" class="btn secondary small" data-management="creatorRing" data-id="${esc(chick.id)}">${chick.creatorStockRingId?'Consultar anilha do criador':'Registrar anilha do criador'}</button>`:''}
  <button type="button" class="btn secondary small" data-repro-chick="${esc(chick.id)}" data-repro-field="separatedAt">${chick.separatedAt?'Editar separação':'Registrar separação'}</button>${chickPlantelAction(chick)}</div></li>`;
 }
 function reproNestDetails(nest){
@@ -1321,7 +1322,7 @@ function openQuickChick(chickId,field){
  modal(ring?'Anilha do filhote':'Separação do filhote',`<form id="quickChickForm">
   <p><strong>${esc(chick.name)}</strong></p>
   ${input('fieldValue',ring?'Código de anilha':'Data da separação',ring?'text':'date',chick[field]||(ring?'':today()))}
-  ${ring?`<div><label for="quickStockRing">Selecionar anilha do estoque</label>
+  ${ring?`<div><label for="quickStockRing">${db.settings.dualRings?'Selecionar anilha SisPass do estoque':'Selecionar anilha do estoque'}</label>
    <select class="field" id="quickStockRing" name="stockRingId">${chickRingOptions(chick)}</select></div>
    ${input('usedAt','Data da utilização','date',today())}`:''}
   <p class="helper">${ring?'Deixe em branco para remover o código desta ficha.':'Deixe em branco para retirar a separação, preservando o histórico.'}</p>
@@ -2034,7 +2035,8 @@ function reports(){
  const monthly=financeTotals(month,expenses),annual=financeTotals(yearly,expenses);
  const grouped=Object.entries(expenses.filter(e=>e.expenseStatus!==expenseOpen&&(e.expensePaidDate||e.date)?.startsWith(yearly))
   .reduce((totals,e)=>{const category=e.category||'OUTRAS';totals[category]=(totals[category]||0)+moneyCents(e.value);return totals},{}));
- return `${header('Relatórios e exportações','Valores e contagens calculados a partir dos registros disponíveis.')}<div class="quick-actions"><button class="btn secondary" data-management="report" data-id="reproduction">Relatório reprodutivo</button><button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
+ return `${header('Relatórios e exportações','Valores e contagens calculados a partir dos registros disponíveis.')}<div class="quick-actions"><button class="btn secondary" data-management="report" data-id="reproduction">Relatório reprodutivo</button><button class="btn secondary" data-management="ringPreferences">Preferências de anilhamento</button>
+ <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="print">Imprimir / salvar PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">PDF disponível via impressão do navegador. CSV contém dados do módulo escolhido.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
 function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label>Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" data-action="reset">Apagar dados locais</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Autenticação e permissões multiusuário ainda não estão disponíveis.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
@@ -2325,7 +2327,7 @@ document.addEventListener('click',event=>{
 });
 function deleteRecord(type,recordId){const obj=db[type].find(x=>x.id===recordId);if(!obj)return;
 if(type==='couples')return openCoupleChange(obj);
-if(type==='chicks'&&obj.stockRingId)return toast('Corrija o vínculo da anilha antes de excluir o filhote.');
+if(type==='chicks'&&(obj.stockRingId||obj.creatorStockRingId))return toast('Corrija o vínculo da anilha antes de excluir o filhote.');
 if(reproTabs[type]){
  const next={...db,[type]:db[type].filter(record=>record.id!==recordId)};
  const issue=syncCore.reproductionIssues(db,next)[0];
@@ -5208,6 +5210,7 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
   data:()=>`<p>Anilha <strong>${esc(bird.ring||'Não informada')}</strong> · ${esc(sexValue(bird.sex))}</p>
   ${birdDetails(bird)}<p>Gaiola atual ${unit?esc(unit.name):'Não informada'}</p>
   <p>Situação ${esc(bird.status||'Não informada')}</p>
+  ${getRecord('chicks',bird.sourceChick)?.creatorRing?`<p>Anilha do criador: ${esc(getRecord('chicks',bird.sourceChick).creatorRing)}</p>`:''}
   ${bird.sourceChick&&bird.ring?`<p>${bird.sispassDeclaredAt?'Declaração informada em '+fmtDate(bird.sispassDeclaredAt):'Aguardando declaração informada'} <button class="btn small secondary" data-sispass-bird="${esc(bird.id)}">Editar informação SisPass</button></p>`:''}
   ${birdActions(bird)}`,
   pedigree:()=>profilePedigree(bird)+`<div class="actions"><button class="btn small secondary" data-tree="${esc(birdId)}">Ver árvore completa</button>
@@ -5982,6 +5985,17 @@ function openBirdProof(bird){
    });
   });
 }
+const ringTypes=['SisPass','Própria do criador'];
+const ringTypeLabel=ring=>ring.kind||'Sem classificação';
+function openRingPreferences(){
+ managementForm('Preferências de anilhamento',
+  `<label class="wide"><input type="checkbox" name="requireFemale" ${db.settings.requireSispassRingFemale?'checked':''}> Exigir vínculo à fêmea no cadastro de anilhas SisPass</label>
+  <label class="wide"><input type="checkbox" name="dual" ${db.settings.dualRings?'checked':''}> Acompanhar duas anilhas por filhote</label>`,
+  values=>commitManagement('settings','CONFIGURAR ANILHAMENTO',db.settings,()=>{
+   db.settings.requireSispassRingFemale=!!values.requireFemale;
+   db.settings.dualRings=!!values.dual;
+  }));
+}
 function ringsPage(){
  const rows=byName(db.rings,ring=>ring.code);
  const filters=uiState.ringFilters||{};
@@ -5994,8 +6008,8 @@ function ringsPage(){
  <div class="panel"><p>Total: ${rows.length} · Disponíveis: ${rows.filter(r=>r.status==='Disponível').length} · Reservadas: ${rows.filter(r=>r.status==='Reservada').length} · Utilizadas: ${rows.filter(r=>r.status==='Utilizada').length}</p>
  <form id="ringFilterForm" class="form-grid">${columns.map(([key,label])=>input(key,label,'text',filters[key]||'')).join('')}
  <div class="wide"><button class="btn small" type="submit">Filtrar</button> <button class="btn small secondary" type="button" data-management="clearRings">Limpar filtros</button></div></form></div>
- ${table(['Número','Espécie / ano','Lote','Situação','Filhote / utilização','Ações'],visible.map(ring=>[
-  esc(ring.code),esc([ring.species,ring.year].filter(Boolean).join(' · ')),esc(ring.lot||'—'),esc(ring.status),
+ ${table(['Número','Tipo','Espécie / ano','Lote','Situação','Filhote / utilização','Ações'],visible.map(ring=>[
+  esc(ring.code),esc(ringTypeLabel(ring)),esc([ring.species,ring.year].filter(Boolean).join(' · ')),esc(ring.lot||'—'),esc(ring.status),
   esc([getRecord('chicks',ring.chick)?.name,ring.usedAt&&fmtDate(ring.usedAt)].filter(Boolean).join(' · ')||'—'),
   `<button class="btn small secondary" data-management="ring" data-id="${esc(ring.id)}">Ficha da anilha</button>`
  ]))}`;
@@ -6006,21 +6020,23 @@ const ringMetaFields=[
  ['breeder','Criador responsável'],['reference','Referência do documento de origem'],['declaredQuantity','Quantidade recebida segundo o documento','number']
 ];
 function ringMetadata(initial={}){
- return ringMetaFields.map(([key,label,kind])=>input(key,label,kind||'text',initial[key]||'',
+ return select('kind','Tipo de anilha',ringTypes,initial.kind||'',true)+ringMetaFields.map(([key,label,kind])=>input(key,label,kind||'text',initial[key]||'',
    ['species','lot','reference'].includes(key))).join('')+
-  `<div><label for="ringFemale">Fêmea vinculada</label><select id="ringFemale" name="female">${managedBirdOptions('FÊMEA',initial.female)}</select></div>
+  `<div><label for="ringFemale">Fêmea vinculada</label><select id="ringFemale" name="female">${managedBirdOptions('FÊMEA',initial.female).replace('>Selecione</option>','>Sem vínculo com fêmea</option>')}</select></div>
   ${textarea('notes','Observações',initial.notes||'')}`;
 }
 function ringBatchData(values,attachment,items){
  const selected=items.filter(item=>item.code.trim());
  if(!selected.length)throw Error('Informe pelo menos um número completo.');
  if(selected.length>500)throw Error('Divida o lote em até 500 anilhas por registro.');
- const {species,year,diameter,material,lot,order,received,breeder,reference,female,notes,declaredQuantity}=values;
+ const {species,year,diameter,material,lot,order,received,breeder,reference,female,notes,declaredQuantity,kind}=values;
+ if(!ringTypes.includes(kind))throw Error('Selecione o tipo da anilha.');
+ if(kind==='SisPass'&&db.settings.requireSispassRingFemale&&!female)throw Error('Vincule uma fêmea à anilha SisPass conforme as preferências do criadouro.');
  if(!lot.trim()||!reference.trim()||received&&!syncCore.dateOk(received))throw Error('Informe identificação do lote e documento de origem.');
  if(declaredQuantity&&(!Number.isInteger(Number(declaredQuantity))||Number(declaredQuantity)<selected.length))throw Error('A quantidade documentada deve ser inteira e comportar as anilhas selecionadas.');
  const femaleBird=findBird(female);
  const lotId=id(), stamp=new Date().toISOString();
- const metadata={species:species.trim(),year:year.trim(),diameter:diameter.trim(),material:material.trim(),
+ const metadata={kind,species:species.trim(),year:year.trim(),diameter:diameter.trim(),material:material.trim(),
   lot:lot.trim(),order:order.trim(),received,breeder:breeder.trim(),reference:reference.trim(),female,notes:notes.trim()};
  const records=selected.map(item=>{
   const record={...metadata,...item,id:id(),lotId,code:item.code.trim(),status:'Disponível',createdAt:stamp};
@@ -6136,7 +6152,8 @@ function openRingRecord(ring){
  const fields=ringMetaFields.map(([key,label])=>`<dt>${label}</dt><dd>${esc(ring[key]||'—')}</dd>`).join('');
  const statusOptions=ringStates.filter(x=>x!=='Utilizada');
  managementForm('Anilha · '+ring.code,
-  `<dl class="wide">${fields}</dl><p class="wide">Fêmea: ${esc(findBird(ring.female)?.name||'—')} · Registros importados: ${esc(lot?.quantity??1)} ${lot?.declaredQuantity?' · Quantidade documentada: '+esc(lot.declaredQuantity):''}</p>
+  `<dl class="wide"><dt>Tipo</dt><dd>${esc(ringTypeLabel(ring))}</dd>${fields}</dl>
+  ${!ring.kind?select('kind','Classificar anilha existente',chick?['SisPass']:ringTypes):''}<p class="wide">Fêmea: ${esc(findBird(ring.female)?.name||'—')} · Registros importados: ${esc(lot?.quantity??1)} ${lot?.declaredQuantity?' · Quantidade documentada: '+esc(lot.declaredQuantity):''}</p>
   <p class="wide">Situação: ${esc(ring.status)} · Importação: ${esc(lot?.importedAt?.slice(0,10)||'—')}
   ${chick?' · '+esc(chick.name)+' · '+fmtDate(ring.usedAt):''}</p>
   <p class="wide">${esc(ring.notes||'')}</p>
@@ -6145,9 +6162,15 @@ function openRingRecord(ring){
   ${chick?`<button type="button" class="btn secondary" data-management="unlinkRing" data-id="${esc(ring.id)}">Corrigir vinculação</button>`:select('status','Nova situação',statusOptions,ring.status)}
   ${!chick?textarea('reason','Motivo da alteração','',true):''}`,
   values=>{
-   if(chick){closeModal();return '';}
+   if(values.kind&&!ringTypes.includes(values.kind))return 'Selecione um tipo válido.';
+   if(chick){
+    if(!values.kind){closeModal();return '';}
+    if(values.kind!=='SisPass')return 'A anilha principal vinculada pode ser classificada como SisPass.';
+    return commitManagement('rings','CLASSIFICAR ANILHA',ring,()=>{ring.kind=values.kind;});
+   }
    if(!statusOptions.includes(values.status)||!values.reason.trim())return 'Informe a situação e o motivo.';
    return commitManagement('rings','ALTERAR SITUAÇÃO DA ANILHA',ring,()=>{
+    if(values.kind)ring.kind=values.kind;
     ring.status=values.status;ring.history=[...(ring.history||[]),{action:values.status,reason:values.reason.trim(),at:new Date().toISOString()}];
    });
   });
@@ -6163,6 +6186,10 @@ function unlinkManagedRing(ring){
    return commitManagement('rings','CORRIGIR VÍNCULO DE ANILHA',ring,()=>{
     ring.history=[...(ring.history||[]),{action:'Correção do vínculo',reason:values.reason.trim(),chick:chick.id,at:new Date().toISOString()}];
     Object.assign(ring,{status:'Reservada',chick:'',usedAt:'',pairId:''});
+    if(chick.creatorStockRingId===ring.id){
+     Object.assign(chick,{creatorRing:'',creatorStockRingId:'',creatorRingedAt:''});
+     return;
+    }
     Object.assign(chick,{ring:'',stockRingId:'',ringedAt:''});
     const bird=db.birds.find(row=>sameId(row.sourceChick,chick.id));
     if(bird)bird.ring='';
@@ -6173,25 +6200,42 @@ function chickStockContext(chick){
  const ctx=lineage('chicks',chick);
  return {pair:ctx.couple, species:ctx.female?.scientific||ctx.male?.scientific, female:ctx.female?.id,diameter:chick.ringDiameter};
 }
-function chickRingOptions(chick){
+function chickRingOptions(chick,creator=false){
  const context=chickStockContext(chick);
- const available=byName(db.rings.filter(row=>syncCore.compatibleRing(row,context)),row=>row.code);
+ const available=byName(db.rings.filter(row=>syncCore.compatibleRing(row,{...context,diameter:creator?undefined:context.diameter,creator})),row=>row.code);
  return '<option value="">Selecione, se aplicável</option>'+available.map(ring=>
   `<option value="${esc(ring.id)}">${esc([ring.code,ring.species,ring.year,ring.lot,ring.status].filter(Boolean).join(' · '))}</option>`).join('');
 }
-function applyChickRingUse(row,ring,usedAt){
+function applyChickRingUse(row,ring,usedAt,creator=false){
  const context=chickStockContext(row);
- if(!ring||!context.pair||!syncCore.compatibleRing(ring,context))return 'A anilha deixou de estar disponível ou não é compatível com o filhote.';
+ if(creator)delete context.diameter;
+ if(!ring||!context.pair||!syncCore.compatibleRing(ring,{...context,creator}))return 'A anilha deixou de estar disponível ou não é compatível com o filhote.';
  if(!syncCore.dateOk(usedAt)||!syncCore.dateOk(row.date)||usedAt<row.date||usedAt>today())return 'Informe uma data de anilhamento entre o nascimento e hoje.';
- Object.assign(row,{ring:ring.code,stockRingId:ring.id,ringedAt:usedAt,ringDiameter:ring.diameter||row.ringDiameter});
+ if(creator)Object.assign(row,{creatorRing:ring.code,creatorStockRingId:ring.id,creatorRingedAt:usedAt});
+ else Object.assign(row,{ring:ring.code,stockRingId:ring.id,ringedAt:usedAt,ringDiameter:ring.diameter||row.ringDiameter});
  Object.assign(ring,{status:'Utilizada',chick:row.id,usedAt,pairId:context.pair.id,
   history:[...(ring.history||[]),{action:'Utilizada',chick:row.id,at:new Date().toISOString()}]});
  return '';
 }
+function openCreatorRing(chick){
+ if(chick.creatorStockRingId){
+  const ring=getRecord('rings',chick.creatorStockRingId);
+  return ring?openRingRecord(ring):toast('Anilha do criador não localizada.');
+ }
+ managementForm('Registrar anilha própria do criador',
+  `<div><label for="creatorRingPicker">Anilha própria do criador</label>
+  <select id="creatorRingPicker" name="stockRingId" required>${chickRingOptions(chick,true)}</select></div>`+
+  input('usedAt','Data da utilização','date',today(),true),
+  values=>commitManagement('chicks','REGISTRAR ANILHA DO CRIADOR',chick,()=>{
+   if(chick.creatorStockRingId)throw Error('O filhote já tem anilha própria vinculada.');
+   const error=applyChickRingUse(chick,getRecord('rings',values.stockRingId),values.usedAt,true);
+   if(error)throw Error(error);
+  }));
+}
 function setupChickRingField(form,existing){
  form.querySelector('.form-grid').insertAdjacentHTML('beforeend',`<div class="wide" id="chickStockRingPanel">${existing?.stockRingId?
   `<p>Anilha de estoque: <strong>${esc(existing.ring)}</strong></p><button type="button" class="btn secondary" data-management="unlinkRing" data-id="${esc(existing.stockRingId)}">Corrigir vinculação</button>`:
-  '<label for="chickStockRing">Selecionar anilha do estoque</label><select id="chickStockRing" name="stockRingId"></select>'}</div>
+  `<label for="chickStockRing">${db.settings.dualRings?'Selecionar anilha SisPass do estoque':'Selecionar anilha do estoque'}</label><select id="chickStockRing" name="stockRingId"></select>`}</div>
   ${existing?.stockRingId?'':input('ringedAt','Data do anilhamento','date',existing?.ringedAt||'')}
   ${input('sex','Sexo informado','text',existing?.sex||'')}
   ${input('sispassDeclaredAt','Nascimento declarado no SisPass em','date',existing?.sispassDeclaredAt||findBird(existing?.plantelBirdId)?.sispassDeclaredAt||'')}`);
@@ -6572,6 +6616,8 @@ document.addEventListener('click',event=>{
   if(!ring)return;
   return action==='ring'?openRingRecord(ring):unlinkManagedRing(ring);
  }
+ if(action==='ringPreferences')return openRingPreferences();
+ if(action==='creatorRing'){const chick=getRecord('chicks',recordId);if(chick)return openCreatorRing(chick);}
  if(action==='lotPdf')return downloadManagementPDF(getRecord('ringLots',recordId)?.attachment);
  if(action==='clearRings'){delete uiState.ringFilters;return render();}
  if(action==='product')return openStockProduct(recordId);
