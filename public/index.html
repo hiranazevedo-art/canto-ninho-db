@@ -288,6 +288,18 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 :root[data-app-palette] .sidebar .logo{border-color:var(--line)}
 :root[data-app-palette] .nav-button:hover{background:var(--surface-tint);color:var(--accent)}
 :root[data-app-palette] .nav-button.active{background:var(--palette-selection);color:var(--accent)}
+[data-dark-nav] .sidebar{background:var(--nav-background);color:var(--nav-foreground)}
+[data-dark-nav] .sidebar .logo{border-color:rgb(255 255 255 / 25%)}
+[data-dark-nav] .sidebar .nav-button:hover{background:var(--accent-hover);color:var(--nav-foreground)}
+[data-dark-nav] .sidebar .nav-button.active{background:var(--palette-selection);color:var(--nav-selected-text)}
+[data-dark-nav] .sidebar #menuClose{color:var(--nav-foreground)}
+[data-dark-nav] .sidebar :focus-visible{outline-color:var(--nav-foreground)}
+@media(max-width:760px){
+ [data-dark-nav] .mobile-nav{background:var(--nav-background);border-color:var(--nav-background)}
+ [data-dark-nav] .mobile-nav button{color:var(--nav-foreground)}
+ [data-dark-nav] .mobile-nav button[aria-current=page]{color:var(--nav-selected-text)}
+ [data-dark-nav] .mobile-nav button:focus-visible{outline-color:var(--nav-foreground);outline-offset:-3px}
+}
 :root[data-app-palette] .cloud-status[data-status="synced"]{color:var(--accent)}
 :root[data-app-palette] .cloud-status[data-status="conflict"]{background:#9b3d26;color:white}
 </style><style>
@@ -2050,7 +2062,10 @@ const appPalettes={
  terracotta:{name:'Terracota',colors:['#fbf1ea','#f1dfd3','#803d2d'],hover:'#914e3d',selection:'#efd0c0',line:'#dec0af'},
  wine:{name:'Vinho',colors:['#faf0f3','#f0dee5','#67253f'],hover:'#7c3651',selection:'#eac8d6',line:'#dcb9c8'},
  mustard:{name:'Mostarda',colors:['#fbf5e5','#f2e8cb','#624912'],hover:'#795c1f',selection:'#eddfa9',line:'#d9c990'},
- slate:{name:'Cinza ardósia',colors:['#f0f3f5','#e0e7ec','#354650'],hover:'#445761',selection:'#d0dde4',line:'#bccbd4'}
+ slate:{name:'Cinza ardósia',colors:['#f0f3f5','#e0e7ec','#354650'],hover:'#445761',selection:'#d0dde4',line:'#bccbd4'},
+ esquadro:{name:'Esquadro',colors:['#F5F0E6','#15253D','#B58A45'],darkNav:true,tint:'#ECE4D6',hover:'#263A56',line:'#D8CBB9',selectedText:'#15253D'},
+ recife:{name:'Recife',colors:['#E4F3EB','#111E35','#E8917F'],darkNav:true,tint:'#D1E8DC',hover:'#273854',line:'#BAD9CB',selectedText:'#111E35'},
+ farejo:{name:'Farejo',colors:['#F6EDDC','#303A24','#B65438'],darkNav:true,tint:'#EFE0C8',hover:'#465437',line:'#DBCCB4',selectedText:'#FFFFFF'}
 };
 function appPaletteKey(){
  const key=db.settings.appPalette;
@@ -2060,17 +2075,22 @@ function applyAppPalette(){
  const root=document.documentElement;
  const key=appPaletteKey();
  const palette=appPalettes[key];
- const [background,sidebar,accent]=palette.colors;
+ const [background,middle,last]=palette.colors;
+ const sidebar=palette.tint||middle;
+ const accent=palette.darkNav?middle:last;
  const colors={'--cream':background,'--banner-beige':sidebar,'--accent':accent,'--accent-hover':palette.hover,
   '--banner-brown':accent,'--banner-cinnamon':accent,'--banner-cinnamon-hover':palette.hover,
-  '--cinnamon':accent,'--line':palette.line,'--palette-selection':palette.selection};
+  '--cinnamon':accent,'--line':palette.line,'--palette-selection':palette.darkNav?last:palette.selection,
+  '--nav-background':palette.darkNav?middle:null,'--nav-foreground':palette.darkNav?background:null,
+  '--nav-selected-text':palette.selectedText||null};
  for(const [property,value] of Object.entries(colors)){
-  if(key==='current')root.style.removeProperty(property);
+  if(key==='current'||value==null)root.style.removeProperty(property);
   else root.style.setProperty(property,value);
  }
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',accent);
  if(key==='current')delete root.dataset.appPalette;
  else root.dataset.appPalette=key;
+ root.toggleAttribute('data-dark-nav',Boolean(palette.darkNav));
 }
 function appPalettePanel(){
  return `<section class="panel" aria-labelledby="appPaletteTitle"><h3 id="appPaletteTitle">Cores do aplicativo</h3>
