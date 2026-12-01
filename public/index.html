@@ -1173,7 +1173,7 @@ function reproductionCards(){
 }
 function reproduction(){
  const history=Object.hasOwn(reproTabs,filteredMode);
- return `${header('Reprodução','Acompanhe posturas e nascimentos pelo casal.','Novo casal','new:couples')}
+ return `${header('Reprodução','Cadastre casais do Plantel e acompanhe posturas e nascimentos. Para cruzamentos com aves de outro criadouro, comece em Pareamento de Casais.','Novo casal','new:couples')}
   <div class="toolbar"><button class="btn ${history?'secondary':''}" data-sub="reproCards" aria-pressed="${!history}">Cartões dos casais</button>
   <button class="btn ${history?'':'secondary'}" data-sub="couples" aria-pressed="${history}">Histórico e detalhes</button></div>
   ${history?`<div class="toolbar">${Object.entries(reproTabs).map(([key,label])=>`<button class="btn ${key===filteredMode?'':'secondary'} small" data-sub="${key}" aria-pressed="${key===filteredMode}">${label}</button>`).join('')}</div>
@@ -3965,7 +3965,8 @@ async function applyBackupImport(toCloud){
  try{await importBackup(toCloud)}
  finally{cloudState.importing=false}
 }
-async function importBackup(toCloud){if(!backupCandidate)return;const incoming=backupCandidate.data, old=db, initialSequence=cloudState.sequence;
+async function importBackup(toCloud){if(!backupCandidate)return;const {data:incoming,filename}=backupCandidate, old=db, initialSequence=cloudState.sequence;
+ let cloudConfirmed=false;
  const previousMeta=cloudState.meta;
  const intro='O backup selecionado substituirá os dados deste dispositivo. Essa ação não faz mesclagem. Deseja continuar?';
  if(!confirm(intro))return;
@@ -4007,6 +4008,7 @@ async function importBackup(toCloud){if(!backupCandidate)return;const incoming=b
      const sequence=cloudState.sequence;
      const snapshot=structuredClone(incoming);
      const remoteResult=await cloudAPI('/api/data','PUT',{revision:cloudExpected,mode:cloudExpected===0?'initialize':'restore',data:snapshot});
+     cloudConfirmed=true;
      await setSyncBase(remoteResult.revision,snapshot,remoteResult.incremental);
      if(sequence===cloudState.sequence)cloudReady(remoteResult.revision);
      else{
@@ -4014,13 +4016,18 @@ async function importBackup(toCloud){if(!backupCandidate)return;const incoming=b
       markCloudMeta(remoteResult.revision,true);cloudSchedule();
      }
     }
-    catch(e){cloudState.revision=null;cloudState.ready=false;cloudState.pending=false;markCloudMeta(cloudExpected,true,true);cloudState.conflict= e.status===409;cloudStatus('Backup apenas local · nuvem não alterada',e.status===409?'conflict':'');alert('O arquivo foi importado apenas neste dispositivo. A nuvem NÃO foi alterada: '+e.message+'\nFaça uma nova cópia local antes de tentar novamente.');}
+    catch(e){cloudState.revision=null;cloudState.ready=false;cloudState.pending=false;markCloudMeta(cloudExpected,true,true);cloudState.conflict= e.status===409;cloudStatus(cloudConfirmed?'Envio confirmado · sincronização pendente':'Backup local · envio sem confirmação',e.status===409?'conflict':'');
+     console.warn('Não foi possível concluir a sincronização da restauração',e);}
   }else{
     cloudState.revision=null;cloudState.ready=false;cloudState.pending=true;cloudState.conflict=false;
     cloudStatus('Backup restaurado · salvo neste aparelho');
   }
   rememberWorkingData();
-  closeBackupImport();speciesDraft=null;document.getElementById('welcomeRoot').innerHTML='';nav();render();toast('BACKUP IMPORTADO NESTE DISPOSITIVO.');
+  closeBackupImport();speciesDraft=null;document.getElementById('welcomeRoot').innerHTML='';nav();render();const total=backupSummary(incoming).total;
+  const cloudMessage=cloudConfirmed?'Envio à nuvem confirmado.':toCloud?'Envio à nuvem sem confirmação.':'Restauração somente neste dispositivo.';
+  modal('Backup restaurado',`<p><strong>Arquivo:</strong> ${esc(filename)}</p>
+   <p><strong>Registros restaurados neste dispositivo:</strong> ${total}</p>
+   <p>${cloudMessage}</p><div class="modal-foot"><button type="button" class="btn" data-action="close">Concluir</button></div>`);
  }catch(e){alert('Erro ao concluir a importação. Confira os registros locais antes de tentar novamente: '+e.message)}
 }
 backupImportInput.addEventListener('change',async()=>{const file=backupImportInput.files?.[0];if(!file)return;try{if(file.size>BACKUP_IMPORT_LIMIT)throw Error('Arquivo acima de 10 MB.');const data=validateBackupObject(JSON.parse(await file.text()));showBackupImportPreview(data,file.name)}catch(e){alert('Backup não importado: '+e.message)}});
@@ -5890,7 +5897,7 @@ function pairChecks(pair,date=today(),{male=findAncestor(pair.male),female=findA
 }
 function pairingPage(){
  const rows=byName(db.couples.filter(externalPair),pairLabel);
- return `${header('Pareamento de Casais','Planeje cruzamentos entre uma ave do Plantel e uma de outro criadouro.','Formar casal','managedPair')}
+ return `${header('Pareamento de Casais','Planeje cruzamentos entre uma ave do Plantel e uma de outro criadouro. Para duas aves do Plantel, use Reprodução.','Formar casal','managedPair')}
  ${table(['Casal e espécie','Período atual','Situação','Ações'],rows.map(pair=>{
   const period=syncCore.pairingPeriod(pair,today());
   return [`<strong>${esc(pairLabel(pair))}</strong><br>${esc(findAncestor(pair.female)?.scientific||'Espécie não informada')}`,
@@ -6282,8 +6289,17 @@ function chickStockContext(chick){
 }
 function chickRingOptions(chick,creator=false){
  const context=chickStockContext(chick);
- const available=byName(db.rings.filter(row=>syncCore.compatibleRing(row,{...context,diameter:creator?undefined:context.diameter,creator})),row=>row.code);
- return '<option value="">Selecione, se aplicável</option>'+available.map(ring=>
+ const criteria={...context,diameter:creator?undefined:context.diameter,creator};
+ const inStock=db.rings.filter(ring=>ring.status==='Disponível'&&(creator?ring.kind==='Própria do criador':ring.kind!=='Própria do criador'));
+ const sameSpecies=inStock.filter(ring=>syncCore.compatibleRing(ring,{...criteria,female:ring.female,diameter:undefined}));
+ const sameFemale=sameSpecies.filter(ring=>syncCore.compatibleRing(ring,{...criteria,diameter:undefined}));
+ const available=context.pair?byName(sameFemale.filter(ring=>syncCore.compatibleRing(ring,criteria)),ring=>ring.code):[];
+ const hint=available.length?'':!context.pair||!context.species?'Selecione uma ninhada de um casal com espécie cadastrada':
+  !inStock.length?'Sem anilhas disponíveis desse tipo':
+  !sameSpecies.length?'Sem anilhas disponíveis para esta espécie':
+  !sameFemale.length?'Anilhas da espécie vinculadas a outra fêmea':
+  'Diâmetro incompatível ou não informado no estoque';
+ return '<option value="">'+esc(hint||'Selecione, se aplicável')+'</option>'+available.map(ring=>
   `<option value="${esc(ring.id)}">${esc([ring.code,ring.species,ring.year,ring.lot,ring.status].filter(Boolean).join(' · '))}</option>`).join('');
 }
 function applyChickRingUse(row,ring,usedAt,creator=false){
