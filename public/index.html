@@ -5823,7 +5823,7 @@ function openPairPeriod(pair){
  ${managedBirdOptions('','',true)}</select></div>
  ${input('externalName','Identificação da ave externa','text','',true,'maxlength="100"')}
  ${input('externalRing','Anilha completa da ave externa','text','',true,'maxlength="100"')}
- ${input('externalSpecies','Espécie da ave externa (nome científico)','text','',true,'maxlength="150"')}
+ ${input('externalSpecies','Espécie da ave externa (nome científico)','text','',false,'readonly')}
  ${input('externalBreeder','Criadouro de origem','text','',true,'maxlength="100"')}`;
  const form=managementForm(previous?'Renovar pareamento':pair?'Programar pareamento':'Formar casal',
   fields+`<p class="wide" id="pairFormSummary" aria-live="polite">${previous?'Período anterior: '+fmtDate(previous.start)+' a '+fmtDate(previous.end):''}</p>
@@ -5846,11 +5846,12 @@ function openPairPeriod(pair){
    if(!row){
     const local=findBird(values.plantel), sex=sexValue(local?.sex);
     if(!local||birdOutOfPlantel(local)||!['MACHO','FÊMEA'].includes(sex))return 'Selecione um macho ou uma fêmea ativa do Plantel.';
+    const scientific=local.scientific?.trim()||'';
+    if(!syncCore.speciesCode(scientific))return 'Informe o nome científico no cadastro da ave do Plantel.';
     const draft={name:values.externalName.trim(),ring:values.externalRing.trim(),
-     scientific:values.externalSpecies.trim(),breeder:values.externalBreeder.trim(),sex:sex==='MACHO'?'FÊMEA':'MACHO'};
-    if(!draft.name||!draft.ring||!draft.scientific||!draft.breeder)return 'Preencha os quatro campos da ave externa.';
+     scientific,breeder:values.externalBreeder.trim(),sex:sex==='MACHO'?'FÊMEA':'MACHO'};
+    if(!draft.name||!draft.ring||!draft.breeder)return 'Preencha a identificação, a anilha e o criadouro da ave externa.';
     if(syncCore.speciesCode(draft.breeder)===syncCore.speciesCode(db.settings.name))return 'Informe o nome de outro criadouro.';
-    if(!syncCore.speciesCode(local.scientific)||syncCore.speciesCode(local.scientific)!==syncCore.speciesCode(draft.scientific))return 'Informe aves da mesma espécie.';
     const code=syncCore.ringKey(draft.ring);
     if(!code)return 'Informe a anilha completa da ave externa.';
     if(db.birds.some(bird=>syncCore.ringKey(bird.ring)===code))return 'Esta anilha já identifica uma ave do Plantel.';
@@ -5884,11 +5885,14 @@ function openPairPeriod(pair){
   });
  if(!pair){
   const update=()=>{
-   const sex=sexValue(findBird(form.elements.plantel.value)?.sex);
+   const bird=findBird(form.elements.plantel.value);
+   form.elements.externalSpecies.value=bird?.scientific?.trim()||'';
+   const sex=sexValue(bird?.sex);
    form.querySelector('#pairFormSummary').textContent=sex==='MACHO'?'Informe os dados da fêmea externa.':
     sex==='FÊMEA'?'Informe os dados do macho externo.':'';
   };
-  form.addEventListener('change',update);
+  form.elements.plantel.addEventListener('change',update);
+  update();
  }
 }
 function openPairDetails(pair){
