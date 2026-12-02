@@ -6139,8 +6139,19 @@ const ringMetaFields=[
  ['breeder','Criador responsável'],['reference','Referência do documento de origem'],['declaredQuantity','Quantidade recebida segundo o documento','number']
 ];
 function ringMetadata(initial={}){
- return select('kind','Tipo de anilha',ringTypes,initial.kind||'',true)+ringMetaFields.map(([key,label,kind])=>input(key,label,kind||'text',initial[key]||'',
-   ['species','lot','reference'].includes(key))).join('')+
+ const species=byName(configuredSpecies().filter(item=>item.scientific),item=>item.common||item.scientific);
+ const speciesField=species.length?
+  `<div><label for="f_species">Espécie *</label><select id="f_species" name="species" required>
+   ${species.length>1?'<option value="">Selecione a espécie</option>':''}
+   ${species.map(item=>`<option value="${esc(item.scientific)}" ${item.scientific===initial.species?'selected':''}>${esc([item.common,item.scientific].filter(Boolean).join(' · '))}</option>`).join('')}
+  </select></div>`:
+  input('species','Espécie · nome científico','text',initial.species||'',true)+
+  '<p class="helper">Nenhuma espécie configurada no criadouro. Informe o nome científico ou cadastre a espécie em Configurações.</p>';
+ return select('kind','Tipo de anilha',ringTypes,initial.kind||'',true)+ringMetaFields.map(([key,label,kind])=>{
+  if(key==='species')return speciesField;
+  const value=initial[key]||(key==='breeder'?db.settings.owner:'')||'';
+  return input(key,label,kind||'text',value,['lot','reference'].includes(key));
+ }).join('')+
   `<div><label for="ringFemale">Fêmea vinculada</label><select id="ringFemale" name="female">${managedBirdOptions('FÊMEA',initial.female).replace('>Selecione</option>','>Sem vínculo com fêmea</option>')}</select></div>
   ${textarea('notes','Observações',initial.notes||'')}`;
 }
@@ -6252,7 +6263,14 @@ function openRingRegistration(pdfMode){
    const result=await readRingPDF(picker.files[0],state);
    pdfAttachment=result.attachment;raw.value=result.raw;
    const {meta,codes}=ringPdfCandidates(result.raw);
-   for(const [key,value] of Object.entries(meta))if(value&&!form.elements[key].value)form.elements[key].value=value;
+   for(const [key,value] of Object.entries(meta)){
+    const field=form.elements[key];
+    if(!value||!field||field.value)continue;
+    if(key==='species'&&field.tagName==='SELECT'){
+     const option=[...field.options].find(item=>item.value&&normalizeSpecies(item.value)===normalizeSpecies(value));
+     if(option)field.value=option.value;
+    }else field.value=value;
+   }
    if(!form.elements.reference.value)form.elements.reference.value=pdfAttachment.name;
    suggestions.innerHTML=codes.slice(0,500).map((row,index)=>`<fieldset><legend>Linha ${index+1}</legend>
    <label><input type="checkbox" data-pdf-ring> Importar esta linha após conferir</label>
