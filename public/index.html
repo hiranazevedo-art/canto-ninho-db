@@ -1405,11 +1405,31 @@ function openPairRing(coupleId){
   <div><label for="nestRingChick">Filhote *</label><select id="nestRingChick" name="chick" required>
    <option value="">SELECIONE</option>${entries.map(({chick,nest})=>`<option value="${esc(chick.id)}" ${entries.length===1?'selected':''}>${esc(chick.name||'Filhote')} · ${fmtDate(chick.date)} · ${esc(nest?(nest.name||'Ninhada'):'Sem ninhada vinculada')}</option>`).join('')}
   </select></div>
+  <div><label for="nestStockRing">Selecionar anilha do estoque</label>
+   <select id="nestStockRing" name="stockRingId"></select></div>
   ${input('ring','Código da anilha','text','',true)}
+  ${input('usedAt','Data da utilização','date',today(),false,'hidden disabled')}
   </div><p class="form-feedback" role="alert" hidden></p>
   <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button>
   <button type="submit" class="btn">Salvar anilha</button></div></form>`);
  const form=document.getElementById('nestRingForm');
+ const {chick:chickField,stockRingId:picker,ring:code,usedAt}=form.elements;
+ const dateField=usedAt.closest('div');
+ const updateStockSelection=()=>{
+  code.readOnly=!!picker.value;
+  code.value=picker.value?getRecord('rings',picker.value)?.code||'':'';
+  dateField.hidden=usedAt.hidden=usedAt.disabled=!picker.value;
+  usedAt.required=!!picker.value;
+ };
+ const refreshStock=()=>{
+  const entry=candidates().find(({chick})=>chick.id===chickField.value);
+  picker.disabled=!entry;
+  picker.innerHTML=entry?chickRingOptions(entry.chick):'<option value="">Selecione o filhote primeiro</option>';
+  updateStockSelection();
+ };
+ chickField.onchange=refreshStock;
+ picker.onchange=updateStockSelection;
+ refreshStock();
  form.onsubmit=event=>{
   event.preventDefault();
   const entry=candidates().find(({chick})=>chick.id===form.elements.chick.value);
@@ -1417,12 +1437,24 @@ function openPairRing(coupleId){
   const {chick,nest}=entry;
   const ring=form.elements.ring.value.trim();
   if(!ring)return formFeedback(form,'Informe o código da anilha.');
+  const showChick=()=>{
+   if(nest){
+    reproOpenDetails.add('chicks:'+nest.id);
+    if(nest.closedAt)reproOpenDetails.add('closed:'+coupleId);
+   }else reproOpenDetails.add('legacy:'+coupleId);
+  };
+  if(picker.value){
+   const error=commitManagement('chicks','ANILHAR COM ESTOQUE',chick,()=>{
+    const issue=applyChickRingUse(chick,getRecord('rings',picker.value),usedAt.value);
+    if(issue)throw Error(issue);
+    showChick();
+   });
+   if(error)formFeedback(form,error);
+   return;
+  }
   const error=saveQuickChick(chick.id,'ring',ring);
   if(error)return formFeedback(form,error);
-  if(nest){
-   reproOpenDetails.add('chicks:'+nest.id);
-   if(nest.closedAt)reproOpenDetails.add('closed:'+coupleId);
-  }else reproOpenDetails.add('legacy:'+coupleId);
+  showChick();
   closeModal();render();toast('Anilha registrada.');
  };
 }
