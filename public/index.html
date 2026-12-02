@@ -1293,7 +1293,7 @@ function openQuickRepro(action,coupleId,nestId){
  const couple=getRecord('couples',coupleId), closing=action==='close';
  if(!couple||!Object.hasOwn(quickReproActions,action))return;
  const nests=pairNests(coupleId).filter(nest=>!nest.closedAt);
- const selected=nestId||(!nests.length&&!closing?'new':'');
+ const selected=nestId||(action==='chicks'&&nests.length===1?nests[0].id:!nests.length&&!closing?'new':'');
  const choices=[...(closing?[]:[['new','Abrir nova ninhada']]),...byName(nests,nest=>nest.name||'Ninhada').map(nest=>[nest.id,(nest.name||'Ninhada')+' · '+nestSummary(nest)])];
  const help=closing?'O encerramento mantém o histórico e os desfechos registrados de cada ovo.'
   :action==='chicks'?'Se os ovos ainda não foram registrados, o nascimento será salvo com os pais e sem preencher a quantidade de ovos nem a origem individual.'
@@ -2219,8 +2219,8 @@ function modal(title,html){
  root.querySelector('.close').focus({preventScroll:true});
 }
 function openForm(type,record=null){editing={type,id:record?.id||null};let fields='';if(type==='birds'){const r=record||{};
- const scientific=record?r.scientific:(speciesById(db.settings.speciesFeatured)?.scientific||'');
- fields=`${input('name','Nome (opcional)','text',r.name)}${input('scientific','Nome científico','text',scientific,true)}${input('ring','Anilha completa','text',r.ring)}${select('sex','Sexo',['MACHO','FÊMEA','NÃO IDENTIFICADO'],sexValue(r.sex),true)}${parentRoles.map(role=>parentField(role,r)).join('')}${select('status','Situação cadastral',db.settings.statuses,r.status||db.settings.statuses[0],true)}${select('condition','Condição de manejo',db.settings.conditions,r.condition||db.settings.conditions[0],true)}`}
+ const scientificField=record?input('scientific','Nome científico','text',r.scientific,true):configuredSpeciesField('scientific');
+ fields=`${input('name','Nome (opcional)','text',r.name)}${scientificField}${input('ring','Anilha completa','text',r.ring)}${select('sex','Sexo',['MACHO','FÊMEA','NÃO IDENTIFICADO'],sexValue(r.sex),true)}${parentRoles.map(role=>parentField(role,r)).join('')}${select('status','Situação cadastral',db.settings.statuses,r.status||db.settings.statuses[0],true)}${select('condition','Condição de manejo',db.settings.conditions,r.condition||db.settings.conditions[0],true)}`}
 else fields=configs[type].fields.map(f=>formField(f,record||{})).join('');const hint=type==='birds'?'<div class="notice info">Cadastro simplificado com exatamente oito campos. A anilha preserva zeros à esquerda e caracteres especiais. Nenhum registro confirma regularidade oficial.</div>':'';modal((record?'Editar: ':'Novo registro: ')+(type==='birds'?'AVE':configs[type].title),`<form id="recordForm" data-type="${type}"><div class="form-grid">${fields}</div>${hint}<p class="form-feedback" role="alert" hidden></p><div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button><button type="submit" class="btn">Salvar registro</button></div></form>`);
  if(type==='stock'||type==='movements'){
   const form=document.getElementById('recordForm');
@@ -4297,7 +4297,7 @@ function openChickPromotion(chickId,fromReminder=false){
  modal(fromReminder?'Registrar anilha e cadastrar no Plantel':'Cadastrar filhote no Plantel',`<form id="chickPlantelForm">
   <p>${esc(chick.name)} · Nascimento: ${fmtDate(chick.date)}<br>Pai: ${esc(birdName(ctx.male))} · Mãe: ${esc(birdName(ctx.female))}</p>
   <div class="form-grid">${input('name','Nome da ave','text',chick.name||'')}
-  ${select('sex','Sexo',['NÃO IDENTIFICADO','MACHO','FÊMEA'],'NÃO IDENTIFICADO',true)}
+  ${select('sex','Sexo',['NÃO IDENTIFICADO','MACHO','FÊMEA'],sexValue(chick.sex),true)}
   ${input('ring','Código da anilha','text',chick.ring||'',true)}</div>
   <p class="form-feedback" role="alert" hidden></p><div class="modal-foot">
   <button type="button" class="btn secondary" data-action="close">Cancelar</button><button class="btn">${fromReminder?'Salvar anilha e filhote':'Cadastrar no Plantel'}</button></div></form>`);
@@ -5901,8 +5901,8 @@ function commitManagement(collection,action,record,apply){
  closeModal();render();toast('Registro salvo.');
  return '';
 }
-function managedBirdOptions(sex,selected='',pairing=false){
- const birds=byBirdName(db.birds.filter(bird=>!birdOutOfPlantel(bird)&&(pairing?['MACHO','FÊMEA'].includes(sexValue(bird.sex)):!sex||sexValue(bird.sex)===sex)));
+function managedBirdOptions(sex,selected='',pairing=false,filter=()=>true){
+ const birds=byBirdName(db.birds.filter(bird=>filter(bird)&&!birdOutOfPlantel(bird)&&(pairing?['MACHO','FÊMEA'].includes(sexValue(bird.sex)):!sex||sexValue(bird.sex)===sex)));
  return '<option value="">Selecione</option>'+birds.map(bird=>`<option value="${esc(bird.id)}" ${bird.id===selected?'selected':''}>${esc(birdName(bird))} · ${esc(bird.ring||'Sem anilha')} · ${pairing?esc(sexValue(bird.sex))+' · '+esc(bird.scientific||'Espécie não informada'):esc(bird.id)}</option>`).join('');
 }
 function pairChecks(pair,date=today(),{male=findAncestor(pair.male),female=findAncestor(pair.female)}={}){
@@ -6138,21 +6138,23 @@ const ringMetaFields=[
  ['lot','Identificação do lote'],['order','Pedido ou autorização'],['received','Data de recebimento','date'],
  ['breeder','Criador responsável'],['reference','Referência do documento de origem'],['declaredQuantity','Quantidade recebida segundo o documento','number']
 ];
-function ringMetadata(initial={}){
+function configuredSpeciesField(name,selected=''){
  const species=byName(configuredSpecies().filter(item=>item.scientific),item=>item.common||item.scientific);
- const speciesField=species.length?
-  `<div><label for="f_species">Espécie *</label><select id="f_species" name="species" required>
+ return species.length?
+  `<div><label for="f_${name}">Espécie *</label><select id="f_${name}" name="${name}" required>
    ${species.length>1?'<option value="">Selecione a espécie</option>':''}
-   ${species.map(item=>`<option value="${esc(item.scientific)}" ${item.scientific===initial.species?'selected':''}>${esc([item.common,item.scientific].filter(Boolean).join(' · '))}</option>`).join('')}
+   ${species.map(item=>`<option value="${esc(item.scientific)}" ${item.scientific===selected?'selected':''}>${esc([item.common,item.scientific].filter(Boolean).join(' · '))}</option>`).join('')}
   </select></div>`:
-  input('species','Espécie · nome científico','text',initial.species||'',true)+
+  input(name,'Espécie · nome científico','text',selected,true)+
   '<p class="helper">Nenhuma espécie configurada no criadouro. Informe o nome científico ou cadastre a espécie em Configurações.</p>';
+}
+function ringMetadata(initial={}){
  return select('kind','Tipo de anilha',ringTypes,initial.kind||'',true)+ringMetaFields.map(([key,label,kind])=>{
-  if(key==='species')return speciesField;
+  if(key==='species')return configuredSpeciesField('species',initial.species);
   const value=initial[key]||(key==='breeder'?db.settings.owner:'')||'';
   return input(key,label,kind||'text',value,['lot','reference'].includes(key));
  }).join('')+
-  `<div><label for="ringFemale">Fêmea vinculada</label><select id="ringFemale" name="female">${managedBirdOptions('FÊMEA',initial.female).replace('>Selecione</option>','>Sem vínculo com fêmea</option>')}</select></div>
+  `<div><label for="ringFemale">Fêmea vinculada</label><select id="ringFemale" name="female"></select></div>
   ${textarea('notes','Observações',initial.notes||'')}`;
 }
 function ringBatchData(values,attachment,items){
@@ -6253,6 +6255,19 @@ function openRingRegistration(pdfMode){
     db.ringLots.push(batch.lot);db.rings.push(...batch.records);
    });
   },'Confirmar registros conferidos');
+ const {species,kind,female}=form.elements;
+ const refreshFemales=()=>{
+  const code=syncCore.speciesCode(species.value);
+  const required=kind.value==='SisPass'&&Boolean(db.settings.requireSispassRingFemale);
+  const selected=female.value;
+  const prompt=!code?'Selecione ou informe a espécie':required?'Selecione a fêmea':'Sem vínculo com fêmea';
+  female.innerHTML=managedBirdOptions('FÊMEA',selected,false,bird=>Boolean(code)&&syncCore.speciesCode(bird.scientific)===code)
+   .replace('>Selecione</option>','>'+prompt+'</option>');
+  female.required=required;
+ };
+ species.addEventListener('input',refreshFemales);
+ kind.addEventListener('change',refreshFemales);
+ refreshFemales();
  if(!pdfMode)return;
  const picker=form.querySelector('#ringLotPDF'), state=form.querySelector('#ringPdfState'), read=form.querySelector('#ringReadPDF');
  const suggestions=form.querySelector('#ringPdfRows'), raw=form.querySelector('#ringPdfText');
@@ -6271,6 +6286,7 @@ function openRingRegistration(pdfMode){
      if(option)field.value=option.value;
     }else field.value=value;
    }
+   refreshFemales();
    if(!form.elements.reference.value)form.elements.reference.value=pdfAttachment.name;
    suggestions.innerHTML=codes.slice(0,500).map((row,index)=>`<fieldset><legend>Linha ${index+1}</legend>
    <label><input type="checkbox" data-pdf-ring> Importar esta linha após conferir</label>
