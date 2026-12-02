@@ -300,6 +300,17 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
  [data-dark-nav] .mobile-nav button[aria-current=page]{color:var(--nav-selected-text)}
  [data-dark-nav] .mobile-nav button:focus-visible{outline-color:var(--nav-foreground);outline-offset:-3px}
 }
+ .report-print-heading{display:none}
+@media print{
+ @page{margin:14mm}
+ .report-print-heading{display:block;border-bottom:1px solid #b58a45;margin-bottom:12px;color:#15253d}
+ .report-print-heading h1{margin:4px 0}
+ .report-print-heading p{margin:4px 0}
+ .report-print-heading+.section-head,#tournamentReport .actions,#tournamentReport label{display:none}
+ .table-wrap{overflow:visible!important}
+ thead{display:table-header-group}
+ tr{break-inside:avoid}
+}
 .menu-group,.menu-items{display:contents}
 .menu-group-title,.mobile-menu-preference{display:none}
 @media screen and (max-width:760px){
@@ -2110,6 +2121,11 @@ const moduleNames={rings:'Anilhas',ringLots:'Lotes de anilhas',
  facilities:'Instalações',transfers:'Transferências',documents:'Documentos',knowledge:'Biblioteca',
  pedigreeBirds:'Ancestrais externos',tournaments:'Torneios'
 };
+function reportPrintHeading(month,year){
+ return `<header class="report-print-heading"><strong>Canto &amp; Ninho</strong>
+ <h1>Relatórios e exportações</h1><p>${documentProfile().map(esc).join(' · ')}</p>
+ <p>Mês: ${esc(month)} · Ano: ${esc(year)} · Emitido em ${fmtDate(today())}</p></header>`;
+}
 function reports(){
  const expenses=expenseRows();
  const counts=collections.map(c=>[c,(c==='expenses'?expenses:db[c]).length]);
@@ -2117,7 +2133,7 @@ function reports(){
  const monthly=financeTotals(month,expenses),annual=financeTotals(yearly,expenses);
  const grouped=Object.entries(expenses.filter(e=>e.expenseStatus!==expenseOpen&&(e.expensePaidDate||e.date)?.startsWith(yearly))
   .reduce((totals,e)=>{const category=e.category||'OUTRAS';totals[category]=(totals[category]||0)+moneyCents(e.value);return totals},{}));
- return `${header('Relatórios e exportações','Valores e contagens calculados a partir dos registros disponíveis.')}<div class="quick-actions"><button class="btn secondary" data-management="report" data-id="reproduction">Relatório reprodutivo</button><button class="btn secondary" data-management="ringPreferences">Preferências de anilhamento</button>
+ return `${reportPrintHeading(month,yearly)}${header('Relatórios e exportações','Valores e contagens calculados a partir dos registros disponíveis.')}<div class="quick-actions"><button class="btn secondary" data-management="report" data-id="reproduction">Relatório reprodutivo</button><button class="btn secondary" data-management="ringPreferences">Preferências de anilhamento</button>
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="print">Imprimir / salvar PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">PDF disponível via impressão do navegador. CSV contém dados do módulo escolhido.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
@@ -4454,16 +4470,97 @@ function createCageQR(url){
  qr.make();
  return qr;
 }
+function documentProfile(){
+ const {name,owner,municipality,state}=db.settings;
+ return [name&&name!=='MEU CRIADOURO'?name:'',owner?'Responsável: '+owner:'',
+  [municipality,state].filter(Boolean).join('/')].filter(Boolean);
+}
+function pdfDocumentHeader(pdf,title,details=[]){
+ const width=pdf.internal.pageSize.getWidth();
+ const logo=document.querySelector('.menu-logo');
+ let brandX=14;
+ if(logo?.complete&&logo.naturalWidth){
+  try{pdf.addImage(logo,'PNG',14,10,10,10);brandX=27;}catch(error){console.warn('Logomarca indisponível para o PDF',error);}
+ }
+ pdf.setTextColor('#15253d');pdf.setFont('helvetica','bold');pdf.setFontSize(12);
+ pdf.text('Canto & Ninho',brandX,16);
+ pdf.setFont('helvetica','normal');pdf.setFontSize(9);
+ let y=14;
+ for(const value of documentProfile()){
+  const lines=pdf.splitTextToSize(value,width/2-18);
+  pdf.text(lines,width-14,y,{align:'right',lineHeightFactor:1.25});
+  y+=lines.length*4;
+ }
+ y=Math.max(y+2,23);
+ pdf.setDrawColor('#b58a45');pdf.line(14,y,width-14,y);
+ pdf.setFont('helvetica','bold');pdf.setFontSize(18);
+ const heading=pdf.splitTextToSize(title,width-28);
+ pdf.text(heading,14,y+8);y+=heading.length*8+6;
+ pdf.setFont('helvetica','normal');pdf.setFontSize(10);
+ for(const detail of details.filter(Boolean)){
+  const lines=pdf.splitTextToSize(detail,width-28);
+  pdf.text(lines,14,y);y+=lines.length*5;
+ }
+ return y+3;
+}
+function pdfDocumentFooter(pdf){
+ const {getWidth,getHeight}=pdf.internal.pageSize;
+ const width=getWidth(),height=getHeight(),total=pdf.getNumberOfPages();
+ for(let page=1;page<=total;page++){
+  pdf.setPage(page);pdf.setDrawColor('#b58a45');pdf.line(14,height-12,width-14,height-12);
+  pdf.setFont('helvetica','normal');pdf.setTextColor('#15253d');pdf.setFontSize(8);
+  pdf.text('Emitido em '+fmtDate(today()),14,height-7);
+  pdf.text('Página '+page+' de '+total,width-14,height-7,{align:'right'});
+ }
+}
+function reportDocumentPDF(jsPDF,title,columns,rows,details=[],summary=''){
+ const pdf=new jsPDF({orientation:columns.length>6?'landscape':'portrait',format:'a4'});
+ const width=pdf.internal.pageSize.getWidth()-28, limit=pdf.internal.pageSize.getHeight()-16;
+ const cellWidth=width/columns.length, step=4;
+ let y;
+ const header=()=>{
+  y=pdfDocumentHeader(pdf,title,details);
+  if(summary&&pdf.getNumberOfPages()===1){
+   pdf.setFillColor('#f5f0e6');pdf.setFontSize(10);
+   const lines=pdf.splitTextToSize(summary,width-8);
+   pdf.rect(14,y,width,lines.length*5+5,'F');
+   pdf.text(lines,18,y+5);
+   y+=lines.length*5+9;
+  }
+  pdf.setFont('helvetica','bold');pdf.setFontSize(8);
+  const headings=columns.map(text=>pdf.splitTextToSize(text,cellWidth-4));
+  const height=Math.max(...headings.map(lines=>lines.length))*step+4;
+  pdf.setFillColor('#15253d');pdf.rect(14,y,width,height,'F');pdf.setTextColor('#ffffff');
+  headings.forEach((lines,i)=>lines.forEach((line,j)=>pdf.text(line,16+i*cellWidth,y+4+j*step)));
+  y+=height;pdf.setTextColor('#15253d');pdf.setFont('helvetica','normal');
+ };
+ header();
+ for(const row of rows){
+  const cells=columns.map((_,i)=>pdf.splitTextToSize(String(row[i]??''),cellWidth-4));
+  const length=Math.max(1,...cells.map(lines=>lines.length));
+  for(let offset=0;offset<length;){
+   let capacity=Math.floor((limit-y-3)/step);
+   if(capacity<1){pdf.addPage();header();capacity=Math.floor((limit-y-3)/step);}
+   if(capacity<1)throw Error('Cabeçalho sem espaço para as linhas do relatório.');
+   const count=Math.min(length-offset,capacity);
+   const height=count*step+3;
+   pdf.setFillColor('#f5f0e6');pdf.rect(14,y,width,height,'F');
+   for(const [i,lines] of cells.entries())lines.slice(offset,offset+count).forEach((line,j)=>pdf.text(line,16+i*cellWidth,y+4+j*step));
+   y+=height+1;offset+=count;
+  }
+ }
+ pdfDocumentFooter(pdf);
+ return pdf;
+}
 function cageSheetPDF(sheet,qr){
  const {jsPDF}=globalThis.jspdf;
  const pdf=new jsPDF({unit:'mm',format:'a4'});
- pdf.setFontSize(17);
- pdf.text('Canto & Ninho | Ficha de gaiola',16,20);
+ const start=pdfDocumentHeader(pdf,'Ficha de gaiola');
  pdf.setFontSize(14);
  const title=pdf.splitTextToSize(sheet.name||'Gaiola',109).slice(0,4);
- pdf.text(title,16,32);
+ pdf.text(title,16,start);
  pdf.setFontSize(10);
- let offset=38+title.length*5;
+ let offset=start+6+title.length*5;
  pdf.text('Situação: '+sheet.status,16,offset);
  offset+=8;
  pdf.text('Aves na gaiola',16,offset);
@@ -4472,7 +4569,7 @@ function cageSheetPDF(sheet,qr){
   ['Nenhuma ocupação registrada.'];
  for(const line of lines){
   const text=pdf.splitTextToSize(line,112);
-  if(offset+text.length*5>277){pdf.addPage();offset=20}
+  if(offset+text.length*5>277){pdf.addPage();offset=pdfDocumentHeader(pdf,'Ficha de gaiola');}
   pdf.text(text,16,offset);
   offset+=text.length*5+3;
  }
@@ -4481,11 +4578,12 @@ function cageSheetPDF(sheet,qr){
  pdf.setFillColor(0,0,0);
  for(let row=0;row<count;row++){
   for(let col=0;col<count;col++){
-   if(qr.isDark(row,col))pdf.rect(142+(col+4)*size,26+(row+4)*size,size,size,'F');
+   if(qr.isDark(row,col))pdf.rect(142+(col+4)*size,start+(row+4)*size,size,size,'F');
   }
  }
  pdf.setFontSize(9);
- pdf.text(['Código da instalação','Ocupação em '+fmtDate(today())],167,82,{align:'center'});
+ pdf.text(['Código da instalação','Ocupação em '+fmtDate(today())],167,start+56,{align:'center'});
+ pdfDocumentFooter(pdf);
  return pdf.output('blob');
 }
 function openCageSheet(unitId){
@@ -4998,8 +5096,8 @@ function pedigreePDF(bird,jsPDF){
  const rows=pedigreeRows(bird);
  const width=pdf.internal.pageSize.getWidth();
  const column=(width-20)/rows.length;
- const box=column-6, top=50, height=143;
- const center=(depth,i)=>top+height*(i+.5)/rows[depth].length;
+ const box=column-6;
+ const center=(depth,i)=>top+(188-top)*(i+.5)/rows[depth].length;
  const x=depth=>10+depth*column;
  const clip=(value,max)=>{
   const text=String(value||'');
@@ -5008,11 +5106,8 @@ function pedigreePDF(bird,jsPDF){
   while(end>0&&pdf.getTextWidth(text.slice(0,end)+'…')>max)end--;
   return text.slice(0,end)+'…';
  };
- pdf.setTextColor('#493426');
- pdf.setFont('helvetica','bold');pdf.setFontSize(22);pdf.text('Pedigree da ave',10,17);
- pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.text('Canto & Ninho',width-10,16,{align:'right'});
- const fields=breederFields(bird);
- fields.forEach(([label,value],i)=>pdf.text(clip(label+': '+value,width-20),10,24+i*4));
+ const headerEnd=pdfDocumentHeader(pdf,'Pedigree da ave',[birdName(bird)+' · '+(bird.ring||'Sem anilha')]);
+ const top=Math.max(52,headerEnd+8);
  pdf.setDrawColor('#a18b73');pdf.setLineWidth(.25);
  rows.slice(0,-1).forEach((generation,depth)=>generation.forEach(({bird},i)=>{
   if(!bird)return;
@@ -5025,7 +5120,7 @@ function pedigreePDF(bird,jsPDF){
  }));
  rows.forEach((generation,depth)=>{
   pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor('#493426');
-  pdf.text(pedigreeHeadings[depth],x(depth),45);
+  pdf.text(pedigreeHeadings[depth],x(depth),top-4);
   generation.forEach(({bird:ancestor,side},i)=>{
    if(!ancestor&&depth>1&&!rows[depth-1][Math.floor(i/2)].bird)return;
    const y=center(depth,i);
@@ -5049,7 +5144,8 @@ function pedigreePDF(bird,jsPDF){
   });
  });
  pdf.setTextColor('#725f51');pdf.setFontSize(8);
- pdf.text('Ramo paterno acima · ramo materno abaixo · vínculos cadastrados no Canto & Ninho',10,202);
+ pdf.text('Ramo paterno acima · ramo materno abaixo · vínculos cadastrados no Canto & Ninho',14,192);
+ pdfDocumentFooter(pdf);
  return pdf;
 }
 function birdProfilePDF(bird,pedigree){
@@ -5059,19 +5155,19 @@ function birdProfilePDF(bird,pedigree){
  if(pedigree)return download(pedigreePDF(bird,jsPDF).output('blob'),'pedigree-'+filename);
  const pdf=new jsPDF();
  const unit=birdCage(bird.id);
- pdf.setFontSize(17);pdf.text('Canto & Ninho | Ficha da ave',14,20);
+ let y=pdfDocumentHeader(pdf,'Ficha da ave',[birdName(bird)+' · '+(bird.ring||'Sem anilha')]);
  pdf.setFontSize(11);
- const lines=[birdName(bird),'Anilha: '+(bird.ring||'Não informada'),
+ const lines=[
   'Espécie: '+[bird.scientific,birdSpeciesLabel(bird)].filter(Boolean).join(' · '),
   'Nascimento: '+fmtDate(bird.birthDate),'Sexo: '+sexValue(bird.sex)];
- lines.push(...breederFields(bird).map(([label,value])=>label+': '+value));
+ if(bird.externalAncestor&&bird.breeder)lines.push('Criador de origem: '+bird.breeder);
  if(unit)lines.push('Gaiola atual: '+unit.name);
- let y=31;
  for(const value of lines){
   const line=pdf.splitTextToSize(value,182);
-  if(y+6*line.length>280){pdf.addPage();y=20}
+  if(y+6*line.length>280){pdf.addPage();y=pdfDocumentHeader(pdf,'Ficha da ave');pdf.setFontSize(11);}
   pdf.text(line,14,y);y+=6*line.length;
  }
+ pdfDocumentFooter(pdf);
  download(pdf.output('blob'),'ave-'+filename);
 }
 async function loadBadgePhoto(src){
@@ -5147,6 +5243,7 @@ async function birdBadgeArtwork(bird,model,profile,cage){
    field('ANILHA',bird.ring,40,33.5,54.5,12,ring);
    field('NASCIMENTO',fmtDate(bird.birthDate),38.5,47.5,31);
    field('SEXO',sexValue(bird.sex),73,47.5,23,9);
+   text(profile.name||'Canto & Ninho',38.5,68,57.5,7,{color:muted});
    if(profile.ctf)field('CTF',profile.ctf,38.5,59,57.5);
   }else{
    rect(0,43,100,1.2,'#d5ad66');
@@ -5162,7 +5259,7 @@ async function birdBadgeArtwork(bird,model,profile,cage){
   }
  }else if(model==='compact'){
   rect(0,0,3.5,40,green);
-  text(profile.name,7,8,57,7,{color:muted});
+  text(profile.name||profile.owner||'Canto & Ninho',7,8,57,7,{color:muted});
   text(name,7,19,57,20,title);
   line(7,22,57);
   text(bird.ring,7,32,34,13,{...ring,color:green});
@@ -5172,7 +5269,7 @@ async function birdBadgeArtwork(bird,model,profile,cage){
   const url=cageSheetURL(cage.id);
   const qr=createCageQR(url), count=qr.getModuleCount(), cell=34/(count+8);
   rect(0,0,100,11,green);
-  text(profile.name,5,7,90,9,white);
+  text(profile.name||profile.owner||'Canto & Ninho',5,7,90,9,white);
   text(name,5,24,54,23,title);
   text(common,5,31,52,8,{color:muted});
   line(5,36,52);
@@ -5673,7 +5770,7 @@ function tournamentReportPanel(){
  <button class="btn secondary" type="submit" value="csv">Exportar CSV</button><button class="btn secondary" type="submit" value="pdf">Baixar PDF</button></div>
  <div id="tournamentReportResults" class="wide" aria-live="polite"></div></form></section>`;
 }
-function tournamentExport(rows,format,name){
+function tournamentExport(rows,format,name,details=[]){
  if(format==='csv'){
   const quote=value=>{
    const text=String(value??'');
@@ -5683,16 +5780,8 @@ function tournamentExport(rows,format,name){
   return;
  }
  if(!globalThis.jspdf)return toast('PDF indisponível nesta instalação.');
- const {jsPDF}=globalThis.jspdf, pdf=new jsPDF();
- pdf.setFontSize(15);pdf.text('Canto & Ninho | Torneios',14,20);pdf.setFontSize(10);
- let y=31;
- for(const row of rows){
-  for(const line of pdf.splitTextToSize(row.join(' | '),182)){
-   if(y>280){pdf.addPage();y=20;}
-   pdf.text(line,14,y);y+=5;
-  }
-  y+=2;
- }
+ const {jsPDF}=globalThis.jspdf;
+ const pdf=reportDocumentPDF(jsPDF,'Relatório de torneios',rows[0],rows.slice(1),details);
  download(pdf.output('blob'),name+'.pdf');
 }
 function tournamentResultRows(tournaments,birdId=''){
@@ -5712,7 +5801,10 @@ document.addEventListener('submit',event=>{
  if(!rows.length){target.textContent='Nenhuma participação encontrada para os filtros selecionados.';return;}
  const format=event.submitter?.value||'view';
  if(format==='view')target.innerHTML=table(tournamentResultColumns,rows.map(row=>row.map(esc)));
- else tournamentExport([tournamentResultColumns,...rows],format,'desempenho-torneios');
+ else tournamentExport([tournamentResultColumns,...rows],format,'desempenho-torneios',[
+  'Período: '+(from?fmtDate(from):'sem data inicial')+' a '+(to?fmtDate(to):'sem data final'),
+  'Ave: '+(birdId?(birdName(findBird(birdId))||birdId):'todas as aves')
+ ]);
 });
 document.addEventListener('change',event=>{
  if(event.target.id==='tournamentStatus'){tournamentStatus=event.target.value;render();document.getElementById('tournamentStatus')?.focus();}
@@ -6670,18 +6762,10 @@ function openManagementReport(kind,filters={}){
  document.getElementById('managementPdf').onclick=async()=>{
   try{
    await loadLib('./vendor/jspdf.umd.min.js',()=>window.jspdf);
-   const pdf=new window.jspdf.jsPDF();
-   pdf.text(report.title,15,18);pdf.setFontSize(10);
-   pdf.text(fmtDate(from)+' a '+fmtDate(to),15,26);
-   let y=34;
-   if(report.summary){
-    const summary=pdf.splitTextToSize(report.summary,180);pdf.text(summary,15,y);y+=5*summary.length+4;
-   }
-   for(const row of report.rows){
-    const lines=pdf.splitTextToSize(row.map((v,i)=>report.columns[i]+': '+v).join(' | '),180);
-    for(const line of lines){if(y>280){pdf.addPage();y=20;}pdf.text(line,15,y);y+=5;}
-    y+=3;
-   }
+   const pair=kind==='reproduction'&&filters.pair?getRecord('couples',filters.pair):null;
+   const details=['Período: '+fmtDate(from)+' a '+fmtDate(to),kind==='reproduction'?'Casal: '+(pair?pairLabel(pair):'todos os casais'):''];
+   const summary=kind==='reproduction'?[report.rows.length+' casais',...[[4,'posturas'],[5,'ovos'],[6,'filhotes']].map(([col,label])=>report.rows.reduce((n,row)=>n+row[col],0)+' '+label)].join(' · '):report.summary;
+   const pdf=reportDocumentPDF(window.jspdf.jsPDF,report.title,report.columns,report.rows,details,summary);
    pdf.save(kind+'-'+from+'-'+to+'.pdf');
   }catch(error){toast('Não foi possível gerar PDF: '+error.message);}
  };
