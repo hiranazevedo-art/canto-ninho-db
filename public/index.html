@@ -564,6 +564,9 @@ const act=(type,item)=>type==='facilities'&&upper(item.type)==='GAIOLA'&&!item.c
  ?`<div class="actions"><button class="btn small" data-sale-kind="cage" data-sale-item="${esc(item.id)}">Registrar venda</button>
  <button class="btn secondary small" data-edit="stock" data-id="${esc(item.id)}">Editar</button>
  <button class="btn danger small" data-delete="stock" data-id="${esc(item.id)}">Excluir</button></div>`
+ :type==='feedings'?`<div class="actions"><button class="btn small" data-management="feedingAcceptance" data-id="${esc(item.id)}">Registrar aceitação</button>
+ <button class="btn secondary small" data-edit="feedings" data-id="${esc(item.id)}">Editar</button>
+ <button class="btn danger small" data-delete="feedings" data-id="${esc(item.id)}">Excluir</button></div>`
  :type==='movements'&&item.saleId?`<button class="btn secondary small" data-open-sale="${esc(item.saleId)}">Ver venda</button>`
  :type==='expenses' &&item.birdAcquisitionId&&findBird(item.birdAcquisitionId)
  ?`<button class="btn secondary small" data-edit="birds" data-id="${esc(item.birdAcquisitionId)}">Editar no Plantel</button>`
@@ -1785,6 +1788,29 @@ document.addEventListener('change',event=>{
  document.getElementById('preferenceBirdFilter').focus();
 });
 
+const acceptanceResults=['Comeu bem','Comeu pouco','Não comeu','Não observado'];
+function openFeedingAcceptance(record){
+ const birds=byBirdName(birdIds(record.bird).map(findBird).filter(Boolean));
+ const foods=byName(foodIds(record.food).map(id=>getRecord('food',id)).filter(Boolean));
+ if(!birds.length||!foods.length)return toast('Vincule as aves e os alimentos ao fornecimento primeiro.');
+ const picker=(name,label,items,display)=>`<div><label for="acceptance-${name}">${label} *</label>
+ <select id="acceptance-${name}" name="${name}" required>${items.length>1?'<option value="">Selecione</option>':''}
+ ${items.map(item=>`<option value="${esc(item.id)}">${esc(display(item))}</option>`).join('')}</select></div>`;
+ managementForm('Registrar aceitação',picker('bird','Ave',birds,birdName)+picker('food','Alimento oferecido',foods,item=>item.name)+
+  input('date','Data da observação','date',today(),true)+select('result','Aceitação',acceptanceResults,'',true)+textarea('notes','Observação',''),
+  values=>{
+   const current=getRecord('feedings',record.id);
+   const bird=findBird(values.bird),food=getRecord('food',values.food);
+   if(!current||!bird||!food||!birdIds(current.bird).includes(bird.id)||!foodIds(current.food).includes(food.id))
+    return 'Confira a ave e o alimento deste fornecimento.';
+   if(!acceptanceResults.includes(values.result)||!validFinanceDate(values.date)||values.date<current.date||values.date>today())
+    return 'Confira a aceitação e informe uma data entre o fornecimento e hoje.';
+   const observation={id:id(),bird:bird.id,food:food.id,foodName:food.name,date:values.date,result:values.result,notes:values.notes.trim()};
+   return commitManagement('feedings','REGISTRAR ACEITAÇÃO',current,()=>{
+    current.acceptance=[...(current.acceptance||[]),observation];
+   });
+  });
+}
 function feedingPage(){
  const tabs=[['feedings','Registros de fornecimento'],['food','Catálogo de alimentos'],['feedingPreferences','Observação de preferência']];
  const chosen=tabs.some(([key])=>key===filteredMode)?filteredMode:'feedings';
@@ -2133,7 +2159,7 @@ function reports(){
  const monthly=financeTotals(month,expenses),annual=financeTotals(yearly,expenses);
  const grouped=Object.entries(expenses.filter(e=>e.expenseStatus!==expenseOpen&&(e.expensePaidDate||e.date)?.startsWith(yearly))
   .reduce((totals,e)=>{const category=e.category||'OUTRAS';totals[category]=(totals[category]||0)+moneyCents(e.value);return totals},{}));
- return `${reportPrintHeading(month,yearly)}${header('Relatórios e exportações','Valores e contagens calculados a partir dos registros disponíveis.')}<div class="quick-actions"><button class="btn secondary" data-management="report" data-id="reproduction">Relatório reprodutivo</button><button class="btn secondary" data-management="ringPreferences">Preferências de anilhamento</button>
+ return `${reportPrintHeading(month,yearly)}${header('Relatórios e exportações','Valores e contagens calculados a partir dos registros disponíveis.')}<div class="quick-actions"><button class="btn secondary" data-management="plantelReport">Relatório do Plantel</button><button class="btn secondary" data-management="report" data-id="reproduction">Relatório reprodutivo</button><button class="btn secondary" data-management="ringPreferences">Preferências de anilhamento</button>
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="print">Imprimir / salvar PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">PDF disponível via impressão do navegador. CSV contém dados do módulo escolhido.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
@@ -4422,6 +4448,21 @@ function openBirdExit(birdId){
  };
  if(exit)document.getElementById('reverseBirdExit').onclick=()=>commit('','','',true);
 }
+function birdFoodAcceptance(birdId){
+ return db.feedings.flatMap(record=>(record.acceptance||[]).filter(row=>sameId(row.bird,birdId)));
+}
+function birdFoodAcceptanceSummary(birdId){
+ const counts=new Map();
+ for(const row of birdFoodAcceptance(birdId)){
+  if(row.result==='Não observado')continue;
+  const entry=counts.get(row.food)||{name:getRecord('food',row.food)?.name||row.foodName,preferred:0,count:0};
+  entry.count++;
+  if(row.result==='Comeu bem')entry.preferred++;
+  counts.set(row.food,entry);
+ }
+ return counts.size?`<h4>Aceitação de alimentos</h4><ul>${byName([...counts.values()]).map(row=>
+  `<li>${esc(row.name)} · comeu bem em ${row.preferred} de ${row.count} observações</li>`).join('')}</ul>`:'';
+}
 function birdTimelineEntries(bird){
  const birdId=bird.id;
  const relatedRows=(collection,title)=>db[collection].filter(r=>birdIds(r.bird).some(id=>sameId(id,birdId)))
@@ -4430,6 +4471,9 @@ function birdTimelineEntries(bird){
  const entries=[
   ...(validFinanceDate(bird.birthDate)?[{date:bird.birthDate,title:'Nascimento',detail:''}]:[]),
   ...(validFinanceDate(bird.acquisitionDate)?[{date:bird.acquisitionDate,title:'Aquisição',detail:''}]:[]),
+  ...(bird.sispassDeclaredAt?[{date:bird.sispassDeclaredAt,title:'Declaração SisPass registrada',detail:bird.sispassReference||''}]:[]),
+  ...birdFoodAcceptance(birdId).map(row=>({date:row.date,title:'Aceitação de alimento',
+   detail:[row.foodName,row.result,row.notes].filter(Boolean).join(' · ')})),
   ...relatedRows('feedings','Alimentação'),...relatedRows('tasks','Manejo'),...db.health.filter(r=>birdIds(r.bird).some(id=>sameId(id,birdId)))
    .map(r=>({date:r.date,title:'Saúde',detail:[r.description||r.notes,
     validFinanceDate(r.endDate)?'Término previsto: '+fmtDate(r.endDate):'',
@@ -5191,7 +5235,7 @@ const badgeModels={
  compact:{label:'Compacto',size:[70,40],description:'Identificação para gaiolas com menos espaço.'},
  qr:{label:'Com QR Code',size:[100,60],description:'Abre a ficha da gaiola vinculada no aplicativo.'}
 };
-async function birdBadgeArtwork(bird,model,profile,cage){
+async function birdBadgeArtwork(bird,model,profile,cage,{whole=true,position=.5}={}){
  const species=matchedBirdSpecies(bird);
  const common=species?.common||birdSpeciesLabel(bird)||'ESPÉCIE NÃO INFORMADA';
  const paper='#fffcf3', dark='#172c29', green='#25463b', muted='#52675b', pale='#e4e9d5';
@@ -5226,9 +5270,12 @@ async function birdBadgeArtwork(bird,model,profile,cage){
    const crop=document.createElement('canvas');
    crop.width=Math.round(w*12);
    crop.height=Math.round(h*12);
-   const scale=Math.max(crop.width/image.naturalWidth,crop.height/image.naturalHeight);
+   const ratioX=crop.width/image.naturalWidth,ratioY=crop.height/image.naturalHeight;
+   const scale=classic&&whole?Math.min(ratioX,ratioY):Math.max(ratioX,ratioY);
+   crop.getContext('2d').fillStyle=green;
+   crop.getContext('2d').fillRect(0,0,crop.width,crop.height);
    const iw=image.naturalWidth*scale,ih=image.naturalHeight*scale;
-   const [alignX,alignY]=classic?[.36,.5]:[.5,.4];
+   const [alignX,alignY]=classic?[position,.5]:[.5,.4];
    crop.getContext('2d').drawImage(image,(crop.width-iw)*alignX,(crop.height-ih)*alignY,iw,ih);
    ops.push(['image',crop,0,0,w,h]);
   }
@@ -5306,8 +5353,19 @@ function badgePreview(canvas,{width,height,ops}){
   }
  }
 }
-function badgePDF({width,height,ops}){
- const pdf=new globalThis.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:[width,height],precision:5});
+function badgePDF({width,height,ops},a4=false){
+ const pdf=new globalThis.jspdf.jsPDF({orientation:a4?'portrait':'landscape',unit:'mm',format:a4?'a4':[width,height],precision:5});
+ if(a4){
+  const x=(pdf.internal.pageSize.getWidth()-width)/2, y=35;
+  ops=ops.map(([kind,a,b,c,d,...rest])=>kind==='image'||kind==='text'?[kind,a,b+x,c+y,d,...rest]:[kind,a+x,b+y,c,d,...rest]);
+  pdf.setDrawColor('#555555');pdf.setLineWidth(.15);
+  for(const [dx,dy] of [[0,0],[width,0],[0,height],[width,height]]){
+   const cx=x+dx,cy=y+dy,sx=dx?1:-1,sy=dy?1:-1;
+   pdf.line(cx+sx,cy,cx+sx*5,cy);pdf.line(cx,cy+sy,cx,cy+sy*5);
+  }
+  pdf.setFontSize(9);
+  pdf.text('Imprima em tamanho real (100%). '+width/10+' × '+height/10+' cm',x,y+height+10);
+ }
  for(const [kind,a,b,c,d,e,f,g,h] of ops){
   if(kind==='rect'){
    pdf.setFillColor(e);
@@ -5346,6 +5404,14 @@ function openBirdBadges(birdId){
  </label>`).join('')}
  </fieldset>
  <p class="helper" id="badgeQRHint" hidden>Vincule uma gaiola à ave no Plantel para escolher o modelo com QR Code.</p>
+ <fieldset id="badgeFraming"><legend>Enquadramento da foto</legend>
+ <label><input type="checkbox" id="badgeWhole" checked> Mostrar foto inteira</label>
+ <label for="badgePosition">Posição horizontal ao recortar</label>
+ <input type="range" id="badgePosition" min="0" max="100" value="50" disabled>
+ </fieldset>
+ <label for="badgePaper">Formato do PDF</label>
+ <select class="field" id="badgePaper"><option value="a4">Folha A4 com marcas de corte</option><option value="exact">Tamanho do crachá</option></select>
+ <p class="helper">Na impressão, use Tamanho real (100%).</p>
  <p id="badgeStatus" role="status"></p>
  <canvas class="badge-preview" role="img" hidden></canvas>
  <div class="modal-foot">
@@ -5360,6 +5426,8 @@ function openBirdBadges(birdId){
  const status=dialog.querySelector('#badgeStatus');
  const favorite=dialog.querySelector('#badgeFavorite');
  const downloadButton=dialog.querySelector('#badgeDownload');
+ const whole=dialog.querySelector('#badgeWhole'), position=dialog.querySelector('#badgePosition');
+ const paper=dialog.querySelector('#badgePaper');
  let request=0, art=null, selectedBird=null, selectedModel=null;
  async function refresh(){
   const current=++request;
@@ -5369,6 +5437,8 @@ function openBirdBadges(birdId){
   dialog.querySelector('#badgeQRHint').hidden=!qrOption.disabled;
   if(qrOption.disabled&&qrOption.checked)models.querySelector('[value=classic]').checked=true;
   selectedModel=models.querySelector(':checked').value;
+  dialog.querySelector('#badgeFraming').hidden=selectedModel!=='classic';
+  position.disabled=whole.checked;
   favorite.disabled=db.settings.badgeModel===selectedModel;
   favorite.textContent=favorite.disabled?'Modelo favorito':'Definir como favorito';
   art=null;
@@ -5376,7 +5446,7 @@ function openBirdBadges(birdId){
   preview.hidden=true;
   status.textContent='Gerando prévia…';
   try{
-   const output=await birdBadgeArtwork(selectedBird,selectedModel,db.settings,cage);
+   const output=await birdBadgeArtwork(selectedBird,selectedModel,db.settings,cage,{whole:whole.checked,position:Number(position.value)/100});
    if(current!==request||!dialog.isConnected)return;
    badgePreview(preview,output);
    art=output;
@@ -5389,7 +5459,7 @@ function openBirdBadges(birdId){
    console.warn('Falha ao gerar o crachá',error);
   }
  }
- select.onchange=models.onchange=refresh;
+ select.onchange=models.onchange=whole.onchange=position.oninput=refresh;
  favorite.onclick=()=>{
   const previous=db.settings.badgeModel;
   db.settings.badgeModel=selectedModel;
@@ -5406,7 +5476,7 @@ function openBirdBadges(birdId){
   if(!art)return;
   try{
    const suffix=selectedModel==='classic'?'':'-'+selectedModel;
-   download(badgePDF(art).output('blob'),'cracha-'+slugOfCage(birdName(selectedBird))+suffix+'.pdf');
+   download(badgePDF(art,paper.value==='a4').output('blob'),'cracha-'+slugOfCage(birdName(selectedBird))+suffix+(paper.value==='a4'?'-a4':'')+'.pdf');
   }catch(error){
    status.textContent='Não foi possível gerar o PDF. Tente novamente.';
    console.warn('Falha ao exportar o crachá',error);
@@ -5427,12 +5497,11 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
   ${birdDetails(bird)}<p>Gaiola atual ${unit?esc(unit.name):'Não informada'}</p>
   <p>Situação ${esc(bird.status||'Não informada')}</p>
   ${getRecord('chicks',bird.sourceChick)?.creatorRing?`<p>Anilha do criador: ${esc(getRecord('chicks',bird.sourceChick).creatorRing)}</p>`:''}
-  ${bird.sourceChick&&bird.ring?`<p>${bird.sispassDeclaredAt?'Declaração informada em '+fmtDate(bird.sispassDeclaredAt):'Aguardando declaração informada'} <button class="btn small secondary" data-sispass-bird="${esc(bird.id)}">Editar informação SisPass</button></p>`:''}
   ${birdActions(bird)}`,
   pedigree:()=>profilePedigree(bird)+`<div class="actions"><button class="btn small secondary" data-tree="${esc(birdId)}">Ver árvore completa</button>
    <button class="btn small secondary" data-pedigree-pdf="${esc(birdId)}">Baixar pedigree PDF</button></div>`,
   care:()=>`<div class="actions"><button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="tasks">Novo manejo</button>
-   <button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="health">Novo registro de saúde</button></div>${birdTimelineMarkup(birdTimelineEntries(bird))}`
+   <button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="health">Novo registro de saúde</button></div>${birdFoodAcceptanceSummary(bird.id)}${birdTimelineMarkup(birdTimelineEntries(bird))}`
  };
  modal('Ficha da ave',`<div class="bird-profile-heading">${birdPhotoImg(bird,'profile-species-photo')}<div>
   <h4>${esc(birdName(bird))}</h4><p>${esc([birdSpeciesLabel(bird),bird.scientific].filter(Boolean).join(' · '))}</p></div></div>
@@ -5456,7 +5525,7 @@ function openDocumentarySummary(){
  const pending=sispassBirds(), provisional=sispassProvisional();
  modal('Pendências SisPass',`<p class="muted">Controle interno baseado nas informações registradas pelo criador.</p>
   ${pending.length||provisional.length?`<ul class="mini-list">${pending.map(b=>`<li><span>${esc(birdName(b))} · ${esc(b.ring)}</span>
-    <button class="btn small secondary" data-sispass-bird="${esc(b.id)}">Informar declaração</button></li>`).join('')}
+    </li>`).join('')}
     ${provisional.map(c=>`<li><span>${esc(c.name)} · ${esc(c.ring)}</span>${chickPlantelAction(c)}</li>`).join('')}</ul>`:
     '<p>Nenhum filhote anilhado aguardando declaração.</p>'}
   <form id="sispassLicenseForm">${input('expires','Vencimento da licença informado pelo criador','date',db.settings.sispassLicenseExpires||'')}
@@ -5474,34 +5543,6 @@ function openDocumentarySummary(){
   closeModal();render();toast('Vencimento atualizado.');
  };
 }
-function openSispassDeclaration(birdId){
- const bird=findBird(birdId);
- if(!bird)return;
- modal('Informar declaração no SisPass',`<form id="sispassDeclarationForm">
-  <p>${esc(birdName(bird))} · ${esc(bird.ring)}</p>
-  ${input('declared','Data da declaração informada pelo criador','date',bird.sispassDeclaredAt||'')}
-  ${input('reference','Referência (opcional)','text',bird.sispassReference||'')}
-  <p class="helper">Deixe a data em branco para colocar o registro de volta nas pendências.</p>
-  <p class="form-feedback" role="alert" hidden></p><div class="modal-foot">
-  <button type="button" class="btn secondary" data-action="close">Cancelar</button><button class="btn">Salvar informação</button></div></form>`);
- const form=document.getElementById('sispassDeclarationForm');
- form.onsubmit=event=>{
-  event.preventDefault();
-  const {declared,reference}=form.elements;
-  if(declared.value&&(!validFinanceDate(declared.value)||declared.value>today()||bird.birthDate&&declared.value<bird.birthDate)){
-   return formFeedback(form,'Confira a data da declaração.');
-  }
-  const before=JSON.stringify(db);
-  Object.assign(bird,{sispassDeclaredAt:declared.value,sispassReference:declared.value?reference.value.trim():'',
-   updatedAt:new Date().toISOString()});
-  const origin=getRecord('chicks',bird.sourceChick);
-  if(origin)origin.sispassDeclaredAt=declared.value;
-  const error=finishReproChange('birds','ATUALIZAR DECLARAÇÃO INFORMADA',bird,before);
-  if(error)return formFeedback(form,error);
-  closeModal();render();toast('Informação de declaração atualizada.');
- };
-}
-
 let cageCamera=null;
 function stopCageCamera(){
  if(!cageCamera)return;
@@ -5607,7 +5648,6 @@ document.addEventListener('click',event=>{
   }
  }
  if(data.docSummary!==undefined)openDocumentarySummary();
- if(data.sispassBird)openSispassDeclaration(data.sispassBird);
 });
 
 const tournamentStatuses=['AGENDADO','REALIZADO','CANCELADO'];
@@ -6491,8 +6531,7 @@ function setupChickRingField(form,existing){
   `<p>Anilha de estoque: <strong>${esc(existing.ring)}</strong></p><button type="button" class="btn secondary" data-management="unlinkRing" data-id="${esc(existing.stockRingId)}">Corrigir vinculação</button>`:
   `<label for="chickStockRing">${db.settings.dualRings?'Selecionar anilha SisPass do estoque':'Selecionar anilha do estoque'}</label><select id="chickStockRing" name="stockRingId"></select>`}</div>
   ${existing?.stockRingId?'':input('ringedAt','Data do anilhamento','date',existing?.ringedAt||'')}
-  ${input('sex','Sexo informado','text',existing?.sex||'')}
-  ${input('sispassDeclaredAt','Nascimento declarado no SisPass em','date',existing?.sispassDeclaredAt||findBird(existing?.plantelBirdId)?.sispassDeclaredAt||'')}`);
+  ${input('sex','Sexo informado','text',existing?.sex||'')}`);
  if(existing?.stockRingId){form.elements.ring.readOnly=true;return;}
  const picker=form.elements.stockRingId, field=form.elements.ring;
  const refresh=()=>{
@@ -6738,6 +6777,39 @@ function managementReport(type,from,to,pairId=''){
   }).filter(row=>pairId||row[1]!=='—'||row[3]!=='—'||row[4]||row[5]||row[6])
  };
 }
+function openPlantelReport(){
+ const species=[...new Set(db.birds.map(bird=>bird.scientific).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ const states=['Aves ativas','Fora do Plantel','Todas as aves'];
+ const columns=['Ave','Espécie','Anilha','Sexo','Nascimento','Gaiola atual','Situação'];
+ modal('Relatório do Plantel',`<form id="plantelReportForm" class="form-grid">
+ ${select('scope','Abrangência',states,states[0],true)}
+ ${select('species','Espécie',species)}
+ ${select('sex','Sexo',['MACHO','FÊMEA','NÃO IDENTIFICADO'])}
+ <div class="wide actions"><button type="submit" class="btn">Baixar PDF</button></div></form>
+ <div id="plantelReportResults" aria-live="polite"></div>`);
+ const form=document.getElementById('plantelReportForm');
+ const refresh=()=>{
+  const {scope,sex,species}=Object.fromEntries(new FormData(form));
+  const birds=byBirdName(db.birds.filter(bird=>(scope===states[2]||birdOutOfPlantel(bird)===(scope===states[1]))&&
+   (!sex||sexValue(bird.sex)===sex)&&(!species||bird.scientific===species)));
+  const rows=birds.map(bird=>[birdName(bird),bird.scientific||'—',bird.ring||'—',sexValue(bird.sex),
+   bird.birthDate?fmtDate(bird.birthDate):'—',birdCage(bird.id)?.name||'—',
+   [(birdOutOfPlantel(bird)?'Fora do Plantel':'Ativa'),bird.status].filter(Boolean).join(' · ')]);
+  const summary=rows.length+' aves no resultado';
+  form.querySelector('[type=submit]').disabled=!rows.length;
+  document.getElementById('plantelReportResults').innerHTML='<p>'+summary+'</p>'+table(columns,rows.map(row=>row.map(esc)));
+  return {rows,summary,details:[scope,'Espécie: '+(species||'todas'),'Sexo: '+(sex||'todos')]};
+ };
+ form.onchange=refresh;
+ form.onsubmit=event=>{
+  event.preventDefault();
+  const {rows,summary,details}=refresh();
+  if(!rows.length)return;
+  if(!globalThis.jspdf)return toast('PDF indisponível nesta instalação.');
+  reportDocumentPDF(globalThis.jspdf.jsPDF,'Relatório do Plantel',columns,rows,details,summary).save('relatorio-plantel.pdf');
+ };
+ refresh();
+}
 function openManagementReport(kind,filters={}){
  const year=today().slice(0,4), from=filters.from||year+'-01-01', to=filters.to||year+'-12-31';
  const report=managementReport(kind,from,to,filters.pair);
@@ -6862,6 +6934,7 @@ document.addEventListener('click',event=>{
   if(!ring)return;
   return action==='ring'?openRingRecord(ring):unlinkManagedRing(ring);
  }
+ if(action==='feedingAcceptance'){const record=getRecord('feedings',recordId);if(record)return openFeedingAcceptance(record);}
  if(action==='ringPreferences')return openRingPreferences();
  if(action==='creatorRing'){const chick=getRecord('chicks',recordId);if(chick)return openCreatorRing(chick);}
  if(action==='lotPdf')return downloadManagementPDF(getRecord('ringLots',recordId)?.attachment);
@@ -6869,6 +6942,7 @@ document.addEventListener('click',event=>{
  if(action==='product')return openStockProduct(recordId);
  if(action==='purchase')return openStockMovement('ENTRADA',recordId);
  if(action==='consumption'||action==='adjustStock'||action==='feedingStock')return openGroupedConsumption(recordId,action==='adjustStock',action==='feedingStock');
+ if(action==='plantelReport')return openPlantelReport();
  if(action==='report')return openManagementReport(recordId);
  if(action==='ovoscopy'){const nest=getRecord('nests',recordId);if(nest)return openOvoscopy(nest);}
  if(action==='calendar'){uiState.calendarMode=recordId;render();document.querySelector('[data-management="calendar"][aria-pressed="true"]')?.focus();}
