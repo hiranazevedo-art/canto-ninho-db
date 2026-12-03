@@ -1668,103 +1668,91 @@ function foodSelection(formData,key){
 
 const preferenceRecipients=[['feeder','Comedouro'],['vitaminHolder','Porta-vitaminas']];
 const preferenceFields=[['consumption','Consumo aparente'],['leftovers','Sobras'],['husks','Cascas'],['spilled','Alimento derramado']];
-const preferenceResults=['Usou mais o comedouro','Usou mais o porta-vitaminas','Usou ambos','Inconclusivo'];
 let preferenceBirdFilter='';
 
 function preferenceHistory(){
  const rows=db.feedingPreferences.filter(row=>!preferenceBirdFilter||sameId(row.bird,preferenceBirdFilter))
-  .sort((a,b)=>b.start.localeCompare(a.start));
+  .sort((a,b)=>(b.date||b.start||'').localeCompare(a.date||a.start||'')||
+   (b.createdAt||'').localeCompare(a.createdAt||''));
  return `<section class="panel"><div class="toolbar">
   <div><label for="preferenceBirdFilter">Histórico por ave</label>
   ${birdSelect('preferenceBirdFilter','',preferenceBirdFilter).replace('name="preferenceBirdFilter"','id="preferenceBirdFilter"').replace('NÃO INFORMADO','Todas as aves')}</div>
-  <button class="btn" data-preference-edit="new">Nova observação</button></div>
-  ${rows.length?table(['Ave','Período','Comedouro','Porta-vitaminas','Resultado','Ações'],rows.map(row=>[
-   esc(birdName(findBird(row.bird))),fmtDate(row.start)+' a '+fmtDate(row.end),
+  <button class="btn" data-preference-edit="new">Adicionar observação</button></div>
+  ${rows.length?table(['Ave','Data / período','Comedouro','Porta-vitaminas','Aceitação','Ações'],rows.map(row=>[
+   esc(birdName(findBird(row.bird))),row.date?fmtDate(row.date):fmtDate(row.start)+' a '+fmtDate(row.end),
    ...preferenceRecipients.map(([key])=>esc(foodNames(row[key]))),
-   esc(row.result||'Em observação'),
-   `<button class="btn secondary small" data-preference-edit="${esc(row.id)}">Ver / editar</button>`
+   esc(row.result||'—'),
+   `<button class="btn secondary small" data-preference-edit="${esc(row.id)}">${row.date?'Ver / editar':'Ver observação semanal'}</button>`
   ])):'<p class="empty">Nenhuma observação para este filtro.</p>'}</section>`;
 }
 
-function preferenceDates(start,end){
- if(!validFinanceDate(start)||!validFinanceDate(end)||end<start||Date.parse(end)-Date.parse(start)>6*86400000)return [];
- const dates=[];
- for(let offset=0;offset<7;offset++){
-  const day=addCalendarDays(start,offset);
-  if(day>end||!validFinanceDate(day))break;
-  dates.push(day);
- }
- return dates;
+function openWeeklyPreference(record){
+ const days=Object.entries(record.daily||{}).sort(([a],[b])=>b.localeCompare(a));
+ modal('Observação semanal',`<p><strong>${esc(birdName(findBird(record.bird)))}</strong> · ${fmtDate(record.start)} a ${fmtDate(record.end)}</p>
+  ${preferenceRecipients.map(([key,label])=>`<p><strong>${label}:</strong> ${esc(foodNames(record[key]))}</p>`).join('')}
+  ${record.result?`<p>${esc(record.result)}</p>`:''}
+  ${record.notes?`<p>${esc(record.notes)}</p>`:''}
+  ${days.map(([day,entries])=>`<details><summary>${fmtDate(day)}</summary>
+   ${preferenceRecipients.map(([key,label])=>entries?.[key]?`<p><strong>${label}</strong><br>
+    ${preferenceFields.filter(([field])=>entries[key][field]).map(([field,title])=>esc(title)+': '+esc(entries[key][field])).join('<br>')}</p>`:'').join('')}</details>`).join('')}
+  <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Fechar</button></div>`);
 }
 
 function openFeedingPreference(record=null){
- const start=record?.start||today();
- const draft=new Map(Object.entries(record?.daily||{}));
-
- modal(record?'Observação semanal':'Nova observação semanal',`<form id="feedingPreferenceForm"><div class="form-grid">
-  <div><label for="preferenceBird">Ave *</label>${birdSelect('bird','',record?.bird||preferenceBirdFilter,false).replace('name="bird"','name="bird" id="preferenceBird"')}</div>
-  ${input('start','Data inicial','date',start,true)}
-  ${input('end','Data final','date',record?.end||addCalendarDays(start,6),true)}
-  ${preferenceRecipients.map(([key,label])=>foodChecks(key,'Alimentos no '+label.toLowerCase(),record?.[key])).join('')}
-  </div><h3>Anotações por dia</h3><div data-preference-days></div><div class="form-grid">
-  ${select('result','Resultado da semana',preferenceResults,record?.result||'')}
-  ${textarea('notes','Observações finais',record?.notes||'')}
+ if(record&&!record.date)return openWeeklyPreference(record);
+ const recipient=record?.vitaminHolder?'vitaminHolder':'feeder';
+ const foodOptions=selected=>'<option value="">Selecione o alimento</option>'+byName(db.food).map(food=>
+  `<option value="${esc(food.id)}" ${food.id===selected?'selected':''}>${esc(food.name)}</option>`).join('');
+ const categories=configs.food.fields.find(([key])=>key==='category')[3];
+ modal(record?'Editar observação':'Adicionar observação',`<form id="feedingPreferenceForm"><div class="form-grid">
+  <div><label for="preferenceBird">Ave *</label>${birdSelect('bird','',record?.bird||preferenceBirdFilter,false).replace('name="bird"','name="bird" id="preferenceBird" required')}</div>
+  ${input('date','Data da observação','date',record?.date||today(),true)}
+  <div><label for="preferenceRecipient">Recipiente *</label><select id="preferenceRecipient" name="recipient">
+   ${preferenceRecipients.map(([key,label])=>`<option value="${key}" ${key===recipient?'selected':''}>${label}</option>`).join('')}</select></div>
+  <div><label for="preferenceFood">Alimento *</label><select id="preferenceFood" name="food" required>${foodOptions(record?.[recipient])}</select></div>
+  <details class="wide" id="preferenceNewFood"><summary>+ Cadastrar alimento</summary>
+   ${input('newFoodName','Nome do alimento')}${select('newFoodCategory','Categoria',categories,'OUTROS ALIMENTOS')}
+   <button type="button" class="btn small" id="preferenceSaveFood">Salvar alimento</button>
+   <p id="preferenceFoodStatus" role="status"></p></details>
+  ${select('result','Aceitação',acceptanceResults,record?.result||'',true)}
+  ${textarea('notes','Observação',record?.notes||'')}
   </div><p class="form-feedback" role="alert" hidden></p>
   <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button>
-  <button class="btn">Salvar observação</button></div></form>`);
- const form=document.getElementById('feedingPreferenceForm'), fields=form.elements;
- const dayFields=form.querySelector('[data-preference-days]');
- function captureNotes(){
-  for(const day of dayFields.querySelectorAll('[data-day]')){
-   const entries=Object.fromEntries(preferenceRecipients.map(([key])=>[key,Object.fromEntries(
-    preferenceFields.map(([field])=>[field,fields.namedItem([day.dataset.day,key,field].join('_')).value.trim()])
-     .filter(([,value])=>value)
-   )]).filter(([,notes])=>Object.keys(notes).length));
-   draft.set(day.dataset.day,entries);
-  }
- }
- function showDays(){
-  captureNotes();
-  const dates=preferenceDates(fields.start.value,fields.end.value);
-  dayFields.innerHTML=dates.length?dates.map((day,index)=>`<details class="panel" data-day="${day}" ${index===0?'open':''}>
-   <summary>${fmtDate(day)}</summary><div class="form-grid">${preferenceRecipients.map(([key,label])=>
-    `<fieldset><legend>${label}</legend>${preferenceFields.map(([field,title])=>
-     input([day,key,field].join('_'),title,'text',draft.get(day)?.[key]?.[field]||'',false,'maxlength="500"')).join('')}</fieldset>`
-   ).join('')}</div></details>`).join(''):'<p class="muted">Informe um período de até sete dias.</p>';
- }
- fields.start.onchange=()=>{
-  if(!record&&validFinanceDate(fields.start.value))fields.end.value=addCalendarDays(fields.start.value,6);
-  showDays();
- };
- fields.end.onchange=showDays;
- showDays();
+  <button class="btn" type="submit">Salvar observação</button></div></form>`);
+ const form=document.getElementById('feedingPreferenceForm'),fields=form.elements;
  const original=JSON.stringify(record);
+ form.querySelector('#preferenceSaveFood').onclick=()=>{
+  const name=upper(fields.newFoodName.value.trim()), category=fields.newFoodCategory.value;
+  const status=form.querySelector('#preferenceFoodStatus');
+  if(!name||!categories.includes(category)){status.textContent='Informe o nome e a categoria do alimento.';return;}
+  const existing=db.food.find(item=>normalizeSpecies(item.name)===normalizeSpecies(name));
+  const food=existing||{id:id(),name,category,notes:'',createdAt:new Date().toISOString()};
+  if(!existing){
+   const previous=JSON.stringify(db);
+   db.food.push(food);
+   if(!persist('food','CADASTRAR',food)){db=JSON.parse(previous);status.textContent='Não foi possível salvar o alimento.';return;}
+  }
+  fields.food.innerHTML=foodOptions(food.id);
+  fields.newFoodName.value='';
+  status.textContent=existing?'Alimento já cadastrado e selecionado.':'Alimento cadastrado e selecionado.';
+  fields.food.focus();
+ };
  form.onsubmit=event=>{
   event.preventDefault();
-  captureNotes();
-  const dates=preferenceDates(fields.start.value,fields.end.value);
-  if(!dates.length)return formFeedback(form,'Informe um período válido de até sete dias.');
-  const bird=fields.bird.value;
-  const formData=new FormData(form);
-  const offers=Object.fromEntries(preferenceRecipients.map(([key])=>[key,foodSelection(formData,key)]));
-  if(!findBird(bird)||Object.values(offers).some(value=>!value||foodIds(value).some(food=>!getRecord('food',food))))
-   return formFeedback(form,'Selecione a ave e pelo menos um alimento do catálogo para cada recipiente.');
-  const start=dates[0],end=dates.at(-1), current=record&&getRecord('feedingPreferences',record.id);
-  if(record&&JSON.stringify(current)!==original)return formFeedback(form,'A observação mudou. Feche o formulário e abra o registro novamente.');
-  if(db.feedingPreferences.some(row=>row.id!==record?.id&&sameId(row.bird,bird)&&row.start<=end&&row.end>=start))
-   return formFeedback(form,'Esta ave já tem uma observação nesse período.');
-  if([...draft].some(([day,notes])=>!dates.includes(day)&&Object.keys(notes).length)&&
-    !confirm('A alteração do período removerá as anotações dos dias que ficaram de fora. Salvar mesmo assim?'))return;
-  const stamp=new Date().toISOString(), updated={
-   id:record?.id||id(),bird,start,end,...offers,result:fields.result.value,notes:fields.notes.value.trim(),
-   daily:Object.fromEntries(dates.filter(day=>Object.keys(draft.get(day)||{}).length).map(day=>[day,draft.get(day)])),
-   createdAt:record?.createdAt||stamp,updatedAt:stamp
-  };
+  const {bird,date,recipient,food,result,notes}=Object.fromEntries(new FormData(form));
+  if(!findBird(bird)||!getRecord('food',food)||!preferenceRecipients.some(([key])=>key===recipient))
+   return formFeedback(form,'Confira a ave, o recipiente e o alimento.');
+  if(!validFinanceDate(date)||date>today()||!acceptanceResults.includes(result))
+   return formFeedback(form,'Confira a data e a aceitação.');
+  const current=record&&getRecord('feedingPreferences',record.id);
+  if(record&&JSON.stringify(current)!==original)return formFeedback(form,'A observação mudou. Feche e abra o registro novamente.');
+  const stamp=new Date().toISOString(),updated={id:record?.id||id(),bird,date,
+   feeder:recipient==='feeder'?food:'',vitaminHolder:recipient==='vitaminHolder'?food:'',
+   result,notes:notes.trim(),createdAt:record?.createdAt||stamp,updatedAt:stamp};
   const previous=JSON.stringify(db);
   if(current)Object.assign(current,updated);else db.feedingPreferences.push(updated);
   if(!persist('feedingPreferences',record?'EDITAR':'CADASTRAR',updated)){
-   db=JSON.parse(previous);
-   return formFeedback(form,'Não foi possível salvar a observação. Confira o armazenamento.');
+   db=JSON.parse(previous);return formFeedback(form,'Não foi possível salvar a observação.');
   }
   if(preferenceBirdFilter)preferenceBirdFilter=bird;
   closeModal();render();toast('Observação salva.');
@@ -4474,6 +4462,10 @@ function birdTimelineEntries(bird){
   ...(bird.sispassDeclaredAt?[{date:bird.sispassDeclaredAt,title:'Declaração SisPass registrada',detail:bird.sispassReference||''}]:[]),
   ...birdFoodAcceptance(birdId).map(row=>({date:row.date,title:'Aceitação de alimento',
    detail:[row.foodName,row.result,row.notes].filter(Boolean).join(' · ')})),
+  ...db.feedingPreferences.filter(row=>row.date&&sameId(row.bird,birdId)).map(row=>({
+   date:row.date,title:'Preferência alimentar',
+   detail:[row.vitaminHolder?'Porta-vitaminas':'Comedouro',foodNames(row.vitaminHolder||row.feeder),row.result,row.notes].filter(Boolean).join(' · ')
+  })),
   ...relatedRows('feedings','Alimentação'),...relatedRows('tasks','Manejo'),...db.health.filter(r=>birdIds(r.bird).some(id=>sameId(id,birdId)))
    .map(r=>({date:r.date,title:'Saúde',detail:[r.description||r.notes,
     validFinanceDate(r.endDate)?'Término previsto: '+fmtDate(r.endDate):'',
