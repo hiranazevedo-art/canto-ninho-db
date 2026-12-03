@@ -1709,18 +1709,30 @@ function openFeedingPreference(record=null){
   ${input('date','Data da observação','date',record?.date||today(),true)}
   <div><label for="preferenceRecipient">Recipiente *</label><select id="preferenceRecipient" name="recipient">
    ${preferenceRecipients.map(([key,label])=>`<option value="${key}" ${key===recipient?'selected':''}>${label}</option>`).join('')}</select></div>
-  <div><label for="preferenceFood">Alimento *</label><select id="preferenceFood" name="food" required>${foodOptions(record?.[recipient])}</select></div>
+  ${record?`<div><label for="preferenceFood">Alimento *</label><select id="preferenceFood" name="food" required>${foodOptions(record[recipient])}</select></div>`:
+  `<div class="wide" id="preferenceFoods">${foodChecks('foods','Alimentos',[])}</div>
+  <div class="wide form-grid" id="preferenceResults"></div>`}
   <details class="wide" id="preferenceNewFood"><summary>+ Cadastrar alimento</summary>
    ${input('newFoodName','Nome do alimento')}${select('newFoodCategory','Categoria',categories,'OUTROS ALIMENTOS')}
    <button type="button" class="btn small" id="preferenceSaveFood">Salvar alimento</button>
    <p id="preferenceFoodStatus" role="status"></p></details>
-  ${select('result','Aceitação',acceptanceResults,record?.result||'',true)}
+  ${record?select('result','Aceitação',acceptanceResults,record.result||'',true):''}
   ${textarea('notes','Observação',record?.notes||'')}
   </div><p class="form-feedback" role="alert" hidden></p>
   <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button>
   <button class="btn" type="submit">Salvar observação</button></div></form>`);
  const form=document.getElementById('feedingPreferenceForm'),fields=form.elements;
  const original=JSON.stringify(record);
+ const foodList=form.querySelector('#preferenceFoods'), results=form.querySelector('#preferenceResults');
+ const selectedFoods=()=>new FormData(form).getAll('foods');
+ const refreshResults=()=>{
+  const previous=new FormData(form);
+  results.innerHTML=selectedFoods().map(key=>{
+   const name='result_'+key;
+   return select(esc(name),'Aceitação · '+esc(getRecord('food',key)?.name||''),acceptanceResults,previous.get(name)||'',true);
+  }).join('');
+ };
+ if(foodList)foodList.addEventListener('change',refreshResults);
  form.querySelector('#preferenceSaveFood').onclick=()=>{
   const name=upper(fields.newFoodName.value.trim()), category=fields.newFoodCategory.value;
   const status=form.querySelector('#preferenceFoodStatus');
@@ -1732,26 +1744,34 @@ function openFeedingPreference(record=null){
    db.food.push(food);
    if(!persist('food','CADASTRAR',food)){db=JSON.parse(previous);status.textContent='Não foi possível salvar o alimento.';return;}
   }
-  fields.food.innerHTML=foodOptions(food.id);
+  if(record){
+   fields.food.innerHTML=foodOptions(food.id);
+   fields.food.focus();
+  }else{
+   foodList.innerHTML=foodChecks('foods','Alimentos',[...selectedFoods(),food.id]);
+   refreshResults();
+   foodList.querySelector('input:checked')?.focus();
+  }
   fields.newFoodName.value='';
   status.textContent=existing?'Alimento já cadastrado e selecionado.':'Alimento cadastrado e selecionado.';
-  fields.food.focus();
  };
  form.onsubmit=event=>{
   event.preventDefault();
-  const {bird,date,recipient,food,result,notes}=Object.fromEntries(new FormData(form));
-  if(!findBird(bird)||!getRecord('food',food)||!preferenceRecipients.some(([key])=>key===recipient))
-   return formFeedback(form,'Confira a ave, o recipiente e o alimento.');
-  if(!validFinanceDate(date)||date>today()||!acceptanceResults.includes(result))
-   return formFeedback(form,'Confira a data e a aceitação.');
+  const data=new FormData(form);
+  const {bird,date,recipient,food,result,notes}=Object.fromEntries(data);
+  const selections=record?[[food,result]]:[...new Set(data.getAll('foods'))].map(key=>[key,data.get('result_'+key)]);
+  if(!findBird(bird)||!preferenceRecipients.some(([key])=>key===recipient)||!selections.length||
+   selections.some(([key])=>!getRecord('food',key)))return formFeedback(form,'Confira a ave e o recipiente e selecione pelo menos um alimento.');
+  if(!validFinanceDate(date)||date>today()||selections.some(([,value])=>!acceptanceResults.includes(value)))
+   return formFeedback(form,'Confira a data e informe a aceitação de cada alimento.');
   const current=record&&getRecord('feedingPreferences',record.id);
   if(record&&JSON.stringify(current)!==original)return formFeedback(form,'A observação mudou. Feche e abra o registro novamente.');
-  const stamp=new Date().toISOString(),updated={id:record?.id||id(),bird,date,
-   feeder:recipient==='feeder'?food:'',vitaminHolder:recipient==='vitaminHolder'?food:'',
-   result,notes:notes.trim(),createdAt:record?.createdAt||stamp,updatedAt:stamp};
+  const stamp=new Date().toISOString(),updated=selections.map(([key,value])=>({id:record?.id||id(),bird,date,
+   feeder:recipient==='feeder'?key:'',vitaminHolder:recipient==='vitaminHolder'?key:'',
+   result:value,notes:notes.trim(),createdAt:record?.createdAt||stamp,updatedAt:stamp}));
   const previous=JSON.stringify(db);
-  if(current)Object.assign(current,updated);else db.feedingPreferences.push(updated);
-  if(!persist('feedingPreferences',record?'EDITAR':'CADASTRAR',updated)){
+  if(current)Object.assign(current,updated[0]);else db.feedingPreferences.push(...updated);
+  if(!persist('feedingPreferences',record?'EDITAR':'CADASTRAR',updated[0])){
    db=JSON.parse(previous);return formFeedback(form,'Não foi possível salvar a observação.');
   }
   if(preferenceBirdFilter)preferenceBirdFilter=bird;
