@@ -318,6 +318,17 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 [data-app-palette="grafite"] .bird-card{background:#f2f2ef}
 [data-app-palette="grafite"] .section-head .btn:not(.danger):not(.secondary){background:#ffff00;color:#242628}
 [data-app-palette="grafite"] .section-head .btn:not(.danger):not(.secondary):hover{background:#e8e800}
+.song-marker{display:grid;gap:10px;max-width:32rem;margin:16px auto 0}
+.song-marker .btn{min-height:48px}
+.song-clock,.song-counts,.song-summary{background:var(--surface-tint);border:1px solid var(--line);border-radius:12px;padding:12px}
+.song-clock{text-align:center}
+.song-clock p,.song-counts p{margin:0}
+.song-clock strong{font-size:clamp(2.75rem,12vw,5rem);font-variant-numeric:tabular-nums}
+.song-counts,.song-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.song-counts{text-align:center}
+.song-counts strong,.song-summary dd{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.song-summary dd{margin:0}
+.song-marker .helper{margin:0;text-align:center}
 .menu-group,.menu-items{display:contents}
 .menu-group-title,.mobile-menu-preference{display:none}
 @media screen and (max-width:760px){
@@ -2524,6 +2535,7 @@ function focusAfterClose(trigger){
  });
 }
 function closeModal(){
+ if(document.querySelector('#songMarker[data-unsaved]')&&!confirm('Sair sem salvar a sessão de canto?'))return;
  stopCageCamera();
  document.getElementById('modalRoot').innerHTML='';
  editing=null;
@@ -5007,7 +5019,7 @@ document.addEventListener('change',event=>{
 });
 const plantelFilters=[['all','Todos'],['male','Machos'],['female','Fêmeas'],['chick','Filhotes']];
 let plantelFilter='all';
-const birdProfileTabs=[['data','Dados'],['pedigree','Genealogia'],['care','Manejo']];
+const birdProfileTabs=[['data','Dados'],['pedigree','Genealogia'],['care','Manejo'],['song','Canto']];
 function birdSpeciesLabel(bird){
  const scientific=normalizeSpecies(bird.scientific);
  return [...SPECIES_CATALOG,...(db.settings.speciesCustom||[])].find(s=>
@@ -5510,6 +5522,100 @@ function birdTimelineMarkup(entries){
  return entries.length?`<ul class="mini-list">${entries.map(r=>`<li><span><strong>${fmtDate(r.date)} · ${esc(r.title)}</strong><br>
   ${esc(r.detail)}</span></li>`).join('')}</ul>`:'<p class="empty">Nenhum evento datado no histórico.</p>';
 }
+function songTime(ms){
+ const seconds=Math.floor(ms/1000);
+ return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+}
+function songDuration(ms){
+ return new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(ms/1000)+' s';
+}
+function songStats(bouts){
+ return bouts.reduce((stats,duration)=>({total:stats.total+duration,longest:Math.max(stats.longest,duration)}),{total:0,longest:0});
+}
+function songHistory(bird){
+ const sessions=bird.songSessions||[];
+ return `<div class="actions"><button class="btn" type="button" data-song-bird="${esc(bird.id)}">Abrir marcador de canto</button></div>
+  <h4>Histórico de canto</h4>${sessions.length?`<ul class="mini-list">${[...sessions].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)).map(session=>{
+   const {total,longest}=songStats(session.bouts);
+   return `<li><span><strong>${fmtDate(session.date)} · ${session.bouts.length} cantos</strong><br>
+    Observação: ${songTime(session.observedMs)} · Tempo cantando: ${songDuration(total)}
+    · Média: ${songDuration(session.bouts.length?total/session.bouts.length:0)} · Mais longo: ${songDuration(longest)}
+    ${session.notes?`<br>${esc(session.notes)}`:''}</span></li>`;
+  }).join('')}</ul>`:'<p>Nenhuma sessão registrada.</p>'}`;
+}
+function openSongMarker(bird){
+ modal('Marcador de canto',`<div class="bird-profile-heading">${birdPhotoImg(bird,'profile-species-photo')}<div>
+  <h4>${esc(birdName(bird))}</h4><p>${esc([birdSpeciesLabel(bird)||bird.scientific,bird.ring].filter(Boolean).join(' · '))}</p></div></div>
+  <div id="songMarker" class="song-marker">
+   <div class="song-clock"><p>Tempo de observação</p><strong data-song-clock>00:00</strong></div>
+   <div class="song-counts"><p><strong data-song-count>0</strong><br>Cantos registrados</p>
+   <p><strong data-song-total>0 s</strong><br>Tempo cantando</p></div>
+   <button type="button" class="btn" data-song-toggle>Iniciar sessão</button>
+   <p class="helper" data-song-hint>Inicie a observação quando estiver pronto.</p>
+   <button type="button" class="btn secondary" data-song-undo disabled>Desfazer último canto</button>
+   <button type="button" class="btn secondary" data-song-finish disabled>Encerrar sessão</button>
+  </div>`);
+ const panel=document.getElementById('songMarker');
+ const toggle=panel.querySelector('[data-song-toggle]'),undo=panel.querySelector('[data-song-undo]');
+ const finish=panel.querySelector('[data-song-finish]');
+ const clock=panel.querySelector('[data-song-clock]'),count=panel.querySelector('[data-song-count]');
+ const total=panel.querySelector('[data-song-total]'),hint=panel.querySelector('[data-song-hint]');
+ let started=null, singing=null, startedAt,date,timer;
+ const bouts=[];
+ const refresh=(now=performance.now())=>{
+  if(!panel.isConnected){clearInterval(timer);return;}
+  clock.textContent=songTime(started===null?0:now-started);
+  count.textContent=bouts.length;
+  total.textContent=songDuration(songStats(bouts).total+(singing===null?0:now-singing));
+ };
+ toggle.onclick=()=>{
+  const now=performance.now();
+  if(started===null){
+   started=now;startedAt=new Date().toISOString();date=today();
+   panel.dataset.unsaved='true';
+   finish.disabled=false;
+   timer=setInterval(refresh,200);
+  }else if(singing===null)singing=now;
+  else{bouts.push(Math.max(0,Math.round(now-singing)));singing=null;}
+  toggle.textContent=singing===null?'Início do canto':'Fim do canto';
+  hint.textContent=singing===null?'Toque quando a ave começar a cantar.':'Toque quando a ave parar de cantar.';
+  undo.disabled=singing!==null||!bouts.length;
+  refresh(now);
+ };
+ undo.onclick=()=>{bouts.pop();undo.disabled=!bouts.length;refresh();};
+ finish.onclick=()=>{
+  const now=performance.now();
+  if(singing!==null&&!confirm('Há um canto em andamento. Encerrar o canto e a sessão agora?'))return;
+  if(singing!==null)bouts.push(Math.max(0,Math.round(now-singing)));
+  clearInterval(timer);
+  const observedMs=Math.round(now-started), {total,longest}=songStats(bouts);
+  panel.innerHTML=`<h4>Sessão concluída</h4><dl class="song-summary">
+   <div><dt>Tempo de observação</dt><dd>${songTime(observedMs)}</dd></div>
+   <div><dt>Cantos</dt><dd>${bouts.length}</dd></div>
+   <div><dt>Tempo cantando</dt><dd>${songDuration(total)}</dd></div>
+   <div><dt>Duração média</dt><dd>${songDuration(bouts.length?total/bouts.length:0)}</dd></div>
+   <div><dt>Canto mais longo</dt><dd>${songDuration(longest)}</dd></div></dl>
+   <form id="songSaveForm">${textarea('notes','Observações','')}
+    <p class="form-feedback" role="alert" hidden></p><div class="modal-foot">
+    <button class="btn" type="submit">Salvar no histórico</button></div></form>`;
+  const form=panel.querySelector('form');
+  form.elements.notes.focus();
+  form.onsubmit=event=>{
+   event.preventDefault();
+   const current=findBird(bird.id);
+   if(!current)return formFeedback(form,'A ave não está mais disponível.');
+   const previous=JSON.stringify(db);
+   const session={id:id(),startedAt,date,observedMs,bouts:[...bouts],notes:form.elements.notes.value.trim()};
+   current.songSessions=[...(current.songSessions||[]),session];
+   if(!persist('birds','REGISTRAR SESSÃO DE CANTO',current)){
+    db=JSON.parse(previous);
+    return formFeedback(form,'Não foi possível salvar a sessão.');
+   }
+   delete panel.dataset.unsaved;
+   render();openBirdProfile(current.id,'song');toast('Sessão salva no histórico.');
+  };
+ };
+}
 function openBirdProfile(birdId,tab='data',focusTab=false){
  const bird=findBird(birdId);
  if(!bird)return;
@@ -5522,6 +5628,7 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
   ${birdActions(bird)}`,
   pedigree:()=>profilePedigree(bird)+`<div class="actions"><button class="btn small secondary" data-tree="${esc(birdId)}">Ver árvore completa</button>
    <button class="btn small secondary" data-pedigree-pdf="${esc(birdId)}">Baixar pedigree PDF</button></div>`,
+  song:()=>songHistory(bird),
   care:()=>`<div class="actions"><button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="tasks">Novo manejo</button>
    <button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="health">Novo registro de saúde</button></div>${birdFoodAcceptanceSummary(bird.id)}${birdTimelineMarkup(birdTimelineEntries(bird))}`
  };
@@ -5654,6 +5761,7 @@ document.addEventListener('click',event=>{
   plantelFilter=data.plantelFilter;render();
   document.querySelector(`[data-plantel-filter="${plantelFilter}"]`)?.focus();
  }
+ if(data.songBird){const bird=findBird(data.songBird);if(bird)return openSongMarker(bird);}
  if(data.profileBird)openBirdProfile(data.profileBird,data.profileSection||'data',Boolean(data.profileSection));
  if(button.hasAttribute('data-open-badges')||data.birdBadge)openBirdBadges(data.birdBadge);
  if(data.birdPdf||data.pedigreePdf){
