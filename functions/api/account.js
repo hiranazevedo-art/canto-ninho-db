@@ -5,7 +5,7 @@ const passwordVersion='pbkdf2-sha256-100000:';
 const currentIterations=100000;
 const legacyIterations=180000;
 const inviteLifetime=7*24*60*60;
-const pilotLimit=3;
+const pilotLimit=10;
 const validLogin=login=>/^[a-z0-9][a-z0-9_-]{2,31}$/.test(login)&&login!=='owner';
 const normalizeLogin=value=>typeof value==='string'?value.trim().toLowerCase():'';
 const tokenHash=async token=>toHex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))));
@@ -64,7 +64,7 @@ async function handleAccount({request,env}){
    ON CONFLICT(login) DO UPDATE SET token_hash=excluded.token_hash,expires_at=excluded.expires_at
    WHERE pilot_invites.redeemed_at IS NULL AND pilot_invites.expires_at<=unixepoch()`)
    .bind(login,await tokenHash(token),expiresAt,pilotLimit).run();
-  if(!result.meta?.changes)return json({error:'Identificador já convidado ou limite de três vagas atingido.'},409);
+  if(!result.meta?.changes)return json({error:'Identificador já convidado ou limite de dez vagas atingido.'},409);
   return json({login,token,expiresAt},201);
  }
  const login=normalizeLogin(d.login);
