@@ -14,9 +14,9 @@ async function newCredentials(password){
  const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
  return [salt,passwordVersion+await derive(password,salt,currentIterations)];
 }
-async function startSession(env,account,status=200){
+async function startSession(env,account,salt,status=200){
  const response=json({ok:true,account},status);
- response.headers.append('Set-Cookie',sessionCookie(await sign(env.SESSION_SECRET,account)));
+ response.headers.append('Set-Cookie',sessionCookie(await sign(env.SESSION_SECRET,account,salt)));
  return response;
 }
 
@@ -68,6 +68,35 @@ async function handleAccount({request,env}){
   return json({login,token,expiresAt},201);
  }
  const login=normalizeLogin(d.login);
+ if(action==='issueRecovery'){
+  if(!active||!accountMatches(request,active))return json({error:'Entre novamente para gerar um código.'},401);
+  const code=toHex(crypto.getRandomValues(new Uint8Array(24)));
+  await db.prepare(`INSERT INTO account_recovery(account_id,code_hash) VALUES(?,?)
+   ON CONFLICT(account_id) DO UPDATE SET code_hash=excluded.code_hash`).bind(active,await tokenHash(code)).run();
+  return json({code});
+ }
+ if(action==='recover'){
+  if(active)return json({error:'Saia da conta ativa para redefinir a senha.'},409);
+  const invalid=()=>json({error:'Identificador ou código de recuperação inválido.'},400);
+  const code=typeof d.code==='string'?d.code.trim().toLowerCase():'';
+  if((login&&!validLogin(login))||!/^[a-f0-9]{48}$/.test(code))return invalid();
+  if(typeof d.password!=='string'||d.password.length<12||d.password.length>128)
+   return json({error:'Senha deve conter de 12 a 128 caracteres.'},400);
+  const account=login?'pilot:'+login:'owner';
+  const digest=await tokenHash(code);
+  const eligible=await db.prepare('SELECT 1 FROM account_recovery WHERE account_id=? AND code_hash=?').bind(account,digest).first();
+  if(!eligible)return invalid();
+  const credentials=await newCredentials(d.password);
+  // Batch consumes the code and updates credentials in one transaction.
+  const [updated]=await db.batch([
+   db.prepare(`UPDATE accounts SET password_salt=?,password_hash=? WHERE id=?
+    AND EXISTS(SELECT 1 FROM account_recovery WHERE account_id=? AND code_hash=?)`)
+    .bind(...credentials,account,account,digest),
+   db.prepare('DELETE FROM account_recovery WHERE account_id=? AND code_hash=?').bind(account,digest)
+  ]);
+  if(!updated.meta?.changes)return invalid();
+  return startSession(env,account,credentials[0]);
+ }
  if(action==='register'||action==='redeem'){
   if(active)return json({error:'Saia da conta ativa antes de cadastrar outro acesso.'},409);
   if(typeof d.password!=='string'||d.password.length<12||d.password.length>128)
@@ -79,7 +108,7 @@ async function handleAccount({request,env}){
    const result=await db.prepare('INSERT OR IGNORE INTO accounts(id,password_salt,password_hash) VALUES(?,?,?)')
     .bind('owner',...credentials).run();
    if(!result.meta?.changes)return json({error:'Conta proprietária já criada'},409);
-   return startSession(env,'owner',201);
+   return startSession(env,'owner',credentials[0],201);
   }
   if(typeof d.token!=='string'||!/^[a-f0-9]{64}$/.test(d.token))
    return json({error:'Convite inválido, expirado ou já utilizado.'},400);
@@ -93,7 +122,7 @@ async function handleAccount({request,env}){
    SELECT 'pilot:'||login,?,? FROM pilot_invites WHERE token_hash=? AND redeemed_at IS NULL AND expires_at>unixepoch()
    ON CONFLICT(id) DO NOTHING RETURNING id`).bind(...credentials,digest).first();
   if(!created)return json({error:'Convite inválido, expirado ou já utilizado.'},409);
-  return startSession(env,created.id,201);
+  return startSession(env,created.id,credentials[0],201);
  }
  if(action==='login'){
   const account=login?'pilot:'+login:'owner';
@@ -109,7 +138,7 @@ async function handleAccount({request,env}){
   const hash=await derive(d.password,user.password_salt,versioned?currentIterations:legacyIterations);
   let diff=0;
   for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^hash.charCodeAt(i);
-  return diff?invalid():startSession(env,account);
+  return diff?invalid():startSession(env,account,user.password_salt);
  }
  return json({error:'Ação desconhecida'},400);
 }
