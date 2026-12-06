@@ -21,14 +21,25 @@ async function startSession(env,account,salt,status=200){
 }
 
 export async function onRequest(context){
- try{return await handleAccount(context)}
+ const trace={step:'sessão atual'};
+ try{return await handleAccount(context,trace)}
  catch(error){
-  console.error('Falha na operação de conta',error?.name);
+  const message=String(error?.message||'')+' '+String(error?.cause?.message||'');
+  const reason=[
+   [/no such table/i,'tabela ausente'],
+   [/no such column/i,'coluna ausente'],
+   [/foreign key/i,'chave estrangeira'],
+   [/constraint/i,'restrição do banco'],
+   [/read.?only/i,'banco somente leitura'],
+   [/timeout|timed out/i,'tempo limite'],
+   [/D1_ERROR/i,'erro do D1']
+  ].find(([pattern])=>pattern.test(message))?.[1]||'causa não classificada';
+  console.error('Falha na operação de conta',trace.step,reason);
   return json({error:'Não foi possível concluir a operação da conta. Consulte os logs da implantação.'},500);
  }
 }
 
-async function handleAccount({request,env}){
+async function handleAccount({request,env},trace){
  if(!env.DB||!env.SESSION_SECRET)return json({error:'Configuração do servidor incompleta'},503);
  const db=env.DB;
  const active=await auth(request,env);
@@ -38,6 +49,7 @@ async function handleAccount({request,env}){
  let d;
  try{d=await request.json()}catch{return json({error:'JSON inválido'},400)}
  if(!d||typeof d!=='object')return json({error:'JSON inválido'},400);
+ trace.step='processar operação';
  const action=d.action;
  if(action==='logout'){
   if(active&&!accountMatches(request,active))return json({error:'A conta ativa mudou. Reabra o aplicativo.'},409);
@@ -83,10 +95,15 @@ async function handleAccount({request,env}){
   if(typeof d.password!=='string'||d.password.length<12||d.password.length>128)
    return json({error:'Senha deve conter de 12 a 128 caracteres.'},400);
   const account=login?'pilot:'+login:'owner';
+  trace.step='validar código de recuperação';
   const digest=await tokenHash(code);
   const eligible=await db.prepare('SELECT 1 FROM account_recovery WHERE account_id=? AND code_hash=?').bind(account,digest).first();
   if(!eligible)return invalid();
+  trace.step='preparar nova credencial';
   const credentials=await newCredentials(d.password);
+  trace.step='preparar nova sessão';
+  const response=await startSession(env,account,credentials[0]);
+  trace.step='gravar senha e consumir código';
   // Batch consumes the code and updates credentials in one transaction.
   const [updated]=await db.batch([
    db.prepare(`UPDATE accounts SET password_salt=?,password_hash=? WHERE id=?
@@ -95,7 +112,7 @@ async function handleAccount({request,env}){
    db.prepare('DELETE FROM account_recovery WHERE account_id=? AND code_hash=?').bind(account,digest)
   ]);
   if(!updated.meta?.changes)return invalid();
-  return startSession(env,account,credentials[0]);
+  return response;
  }
  if(action==='register'||action==='redeem'){
   if(active)return json({error:'Saia da conta ativa antes de cadastrar outro acesso.'},409);
