@@ -5563,7 +5563,7 @@ function songStats(bouts){
 }
 function songHistory(bird){
  const sessions=bird.songSessions||[];
- return `<div class="actions"><button class="btn" type="button" data-song-bird="${esc(bird.id)}">Abrir marcador de canto</button></div>
+ return `<div class="actions"><button class="btn" type="button" data-song-bird="${esc(bird.id)}">Abrir marcador de canto</button><button class="btn secondary" type="button" data-audio-bird="${esc(bird.id)}">Gravações e análise</button></div>
   <h4>Histórico de canto</h4>${sessions.length?`<ul class="mini-list">${[...sessions].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)).map(session=>{
    const {total,longest}=songStats(session.bouts);
    return `<li><span><strong>${fmtDate(session.date)} · ${session.bouts.length} cantos</strong><br>
@@ -5572,6 +5572,8 @@ function songHistory(bird){
     ${session.notes?`<br>${esc(session.notes)}`:''}</span></li>`;
   }).join('')}</ul>`:'<p>Nenhuma sessão registrada.</p>'}`;
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-audio-bird]'),bird=b&&db.birds.find(x=>x.id===b.dataset.audioBird);
+ if(bird)globalThis.cantoAudio?.open(bird,{modal,esc,birdName,birdSpeciesLabel,account:activeAccount});});
 function openSongMarker(bird){
  modal('Marcador de canto',`<div class="bird-profile-heading">${birdPhotoImg(bird,'profile-species-photo')}<div>
   <h4>${esc(birdName(bird))}</h4><p>${esc([birdSpeciesLabel(bird)||bird.scientific,bird.ring].filter(Boolean).join(' · '))}</p></div></div>
@@ -7124,4 +7126,4 @@ if(activeAccount){
  document.body.append(message);
 });
 
-</script><input type="file" id="restoreFile" accept="application/json,.json" hidden></body></html>
+</script><input type="file" id="restoreFile" accept="application/json,.json" hidden><script src="./canto-audio.js"></script></body></html>
