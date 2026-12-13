@@ -62,8 +62,17 @@ const open=()=>{const name='canto_audio_'+(activeAccount||'owner');if(dbp?.name!
  const p=new Promise((ok,no)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});dbp={name,p};}return dbp.p;};
 const tx=async(mode,fn)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('items',mode),r=fn(t.objectStore('items'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error||Error('Falha ao salvar'));});};
 const all=()=>tx('readonly',s=>s.getAll()),put=v=>tx('readwrite',s=>s.put(v));
+async function realType(blob){
+ const t=String.fromCharCode(...new Uint8Array(await blob.slice(0,12).arrayBuffer()));
+ return t.startsWith('OggS')?'conteúdo OGG/Opus, comum em áudio do WhatsApp':t.slice(4,8)==='ftyp'?'conteúdo M4A/MP4':t.startsWith('#!AMR')?'conteúdo AMR':t.startsWith('RIFF')?'conteúdo WAV':t.startsWith('ID3')||t.charCodeAt(0)===255?'parece MP3, talvez incompleto ou danificado':'formato não reconhecido';
+}
 async function decode(blob){
- const c=new OfflineAudioContext(1,1,SR),b=await c.decodeAudioData(await blob.arrayBuffer());
+ const c=new OfflineAudioContext(1,1,SR),bytes=new Uint8Array(await blob.arrayBuffer());
+ // Segunda tentativa: pula etiquetas/lixo antes do primeiro quadro MP3 (capa e metadados ID3).
+ let skip=0;if(String.fromCharCode(...bytes.slice(0,3))==='ID3')skip=10+bytes.slice(6,10).reduce((n,v)=>n*128+v,0);
+ while(skip<bytes.length-1&&!(bytes[skip]===255&&(bytes[skip+1]&224)===224))skip++;
+ let b;try{b=await c.decodeAudioData(bytes.slice().buffer);}catch(e){
+  try{b=await c.decodeAudioData(bytes.slice(skip).buffer);}catch{const err=Error('o navegador não decodificou este arquivo ('+await realType(blob)+')');err.decode=true;throw err;}}
  if(b.duration>120)throw Error('Use um áudio de até 2 minutos.');
  const x=new Float32Array(b.length);for(let ch=0;ch<b.numberOfChannels;ch++)b.getChannelData(ch).forEach((v,i)=>x[i]+=v/b.numberOfChannels);
  return {x,channels:b.numberOfChannels};
@@ -88,9 +97,10 @@ async function openPanel(bird,app){
  let recorder;const urls=[];
  const player=blob=>{const u=URL.createObjectURL(blob);urls.push(u);return `<audio controls src="${u}" style="width:100%"></audio><a href="${u}" download="canto.${(blob.type.split(/[/;]/)[1]||'audio')}">Baixar</a>`;};
  async function add(blob){
-  try{say('Processando…');const {x,channels}=await decode(blob);
-   await put({id:crypto.randomUUID(),kind:'rec',birdId:bird.id,at:new Date().toISOString(),desc:q('[data-desc]')?.value||'',duration:x.length/SR,type:blob.type,size:blob.size,channels,blob,evaluations:[]});
-   say('Gravação salva.');await list();
+  try{say('Processando…');let x=null,channels=null,warn='';
+   try{({x,channels}=await decode(blob));}catch(e){if(!e.decode)throw e;warn=' O arquivo original foi guardado, mas não pode ser analisado: '+e.message+'. Converta para WAV e importe de novo.';}
+   await put({id:crypto.randomUUID(),kind:'rec',birdId:bird.id,at:new Date().toISOString(),desc:q('[data-desc]')?.value||'',duration:x?x.length/SR:null,type:blob.type,size:blob.size,channels,blob,evaluations:[]});
+   say('Gravação salva.'+warn);await list();
   }catch(e){say('Não foi possível salvar: '+(e.message||'formato de áudio não suportado'));}
  }
  async function list(){
@@ -99,7 +109,7 @@ async function openPanel(bird,app){
   const refs=items.filter(i=>i.kind==='ref'&&i.species===key);
   const when=d=>new Date(d).toLocaleString('pt-BR');
   q('[data-list]').innerHTML=`<h4>Referências da espécie</h4>${key?'':'<p>Informe a espécie da ave para usar referências.</p>'}${refs.map(r=>`<div><strong>${r.main?'★ Principal':'Complementar'}: ${esc(r.desc||'sem nome')}</strong> · perfil ${esc(r.profile)} · ${esc(r.by)} · ${when(r.at)}${r.active?'':' (desativada)'}${player(r.blob)}<label><input type="checkbox" data-use="${r.id}" ${r.active?'checked':'disabled'}> Usar na análise</label> <button type="button" class="btn secondary" data-toggle="${r.id}">${r.active?'Desativar':'Ativar'}</button></div>`).join('')}
-  <h4>Minhas gravações e avaliações</h4>${recs.map(r=>`<div><strong>${when(r.at)}</strong> · ${r.duration.toFixed(1)} s ${esc(r.desc)}${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions"><button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button><button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
+  <h4>Minhas gravações e avaliações</h4>${recs.map(r=>`<div><strong>${when(r.at)}</strong> · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
   <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: automático <strong>${v.auto.result}</strong> (${Math.round(v.auto.completeness*100)}% dos elementos) · manual <strong>${v.manual}</strong> por ${esc(v.by)} · ref. ${esc(v.refName)} ${esc(v.notes)}</li>`).join('')}</ul></div>`).join('')||'<p>Nenhuma gravação.</p>'}`;
  }
  async function run(rec){
