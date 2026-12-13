@@ -14,8 +14,12 @@ function spectrum(x,start){
 }
 function analyze(x){
  const spec=[],raw=[];
- for(let s=0;s+N<=x.length;s+=HOP){const f=spectrum(x,s);f.fill(0,0,28);/* corta < 600 Hz */spec.push(f);
+ for(let s=0;s+N<=x.length;s+=HOP){const f=spectrum(x,s);f.fill(0,0,56);/* corta < 1200 Hz */spec.push(f);
   raw.push(Math.sqrt(f.reduce((t,v)=>t+v*v,0))/N);}
+ // Redução de ruído: estima o fundo de cada frequência e o subtrai.
+ const floor=Array.from({length:N/2},(_,k)=>{const v=spec.map(f=>f[k]).sort((a,b)=>a-b);return v[Math.floor(v.length*.2)]||0;});
+ const before=[...raw].sort((a,b)=>a-b);
+ spec.forEach((f,i)=>{f.forEach((v,k)=>f[k]=Math.max(0,v-2*floor[k]));raw[i]=Math.sqrt(f.reduce((t,v)=>t+v*v,0))/N;});
  const sorted=[...raw].sort((a,b)=>a-b),noise=sorted[Math.floor(sorted.length*.1)]||0,top=sorted[Math.floor(sorted.length*.98)]||0;
  const thr=Math.max(noise*3,top*.12),runs=[];
  raw.forEach((v,i)=>{if(v<=thr)return;const r=runs.at(-1);if(r&&i-r[1]<=3)r[1]=i;else runs.push([i,i]);});
@@ -23,13 +27,15 @@ function analyze(x){
  const elements=runs.filter(([a,b])=>b-a>=2).map(([a,b])=>{
   const shape=[],total=new Float64Array(N/2);
   for(let t=0;t<8;t++){const f=spec[Math.round(a+(b-a)*t/7)];f.forEach((v,i)=>total[i]+=v);
-   const bands=Array.from({length:32},(_,k)=>Math.log1p(mean(f.slice(28+k*12,40+k*12))));
+   const bands=Array.from({length:32},(_,k)=>mean(f.slice(56+k*12,68+k*12)));
+   // Escala relativa ao pico: não depende do volume e ignora o que está 30 dB abaixo.
+   const big=Math.max(...bands,1e-9);bands.forEach((v,k)=>bands[k]=Math.max(0,1+Math.log10(v/big+1e-9)/1.5));
    const m=mean(bands);shape.push(...bands.map(v=>v-m));}
   const norm=Math.hypot(...shape)||1;
   return {start:sec(a),duration:sec(b-a+1),freq:Math.round(total.indexOf(Math.max(...total))*SR/N),shape:shape.map(v=>v/norm)};
  });
  const peak=x.reduce((m,v)=>Math.max(m,Math.abs(v)),0),clip=x.filter(v=>Math.abs(v)>.99).length/(x.length||1);
- const snr=20*Math.log10((top+1e-9)/(noise+1e-9)),problems=[];
+ const snr=20*Math.log10((before[Math.floor(before.length*.98)]+1e-9)/(before[Math.floor(before.length*.1)]+1e-9)),problems=[];
  if(x.length/SR<1)problems.push('duração menor que 1 s');
  if(peak<.03)problems.push('volume muito baixo');
  if(clip>.005)problems.push('distorção (saturação)');
@@ -127,7 +133,7 @@ async function openPanel(bird,app){
   <p class="helper">Resultado automático, ainda não validado com cantos reais. Referência: ${esc(main.desc)}.</p>
   <details><summary>Ver detalhes</summary><ul><li>Completude: ${pct(auto.completeness)}</li><li>Sequência: ${pct(auto.sequence)}</li><li>Correspondência acústica: ${pct(auto.acoustic)}</li><li>Clareza: ${auto.clarity.toFixed(0)} dB</li><li>Sons adicionais: ${auto.extra}</li></ul><div data-viz></div></details>`;
   for(const [t,d] of [['Gravação',a],['Referência principal',b]]){q('[data-viz]').append(t);draw(q('[data-viz]'),d.x,d);}
-  rec.evaluations.push({at:new Date().toISOString(),method:'acustico-v2 (não validado)',refId:main.id,refName:main.desc,extraIds:extras.map(r=>r.id),auto});
+  rec.evaluations.push({at:new Date().toISOString(),method:'acustico-v3 (não validado)',refId:main.id,refName:main.desc,extraIds:extras.map(r=>r.id),auto});
   try{await put(rec);await list();say('Avaliação salva no histórico.');}catch(e){rec.evaluations.pop();say('A avaliação não foi salva: '+e.message);}
  }
  root.addEventListener('click',async e=>{
