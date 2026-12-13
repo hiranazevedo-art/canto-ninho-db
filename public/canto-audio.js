@@ -1,6 +1,7 @@
 /* Canto & Ninho: gravação e análise acústica. Os dados ficam só neste aparelho (IndexedDB próprio). */
 (()=>{
 const SR=22050,N=1024,HOP=256,METHOD='acustico-v1 (não validado)';
+const VERDICT={COMPLETO:'✅ Cantando de acordo com a referência',PARCIAL:'❌ Não está de acordo com a referência',INCONCLUSIVO:'⚠️ Não foi possível avaliar esta gravação'};
 const mean=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
 function spectrum(x,start){
  const re=new Float64Array(N),im=new Float64Array(N);
@@ -50,7 +51,8 @@ function compare(rec,ref,extras=[]){
  const extra=rec.elements.filter((_,j)=>!used.has(j));
  const known=extra.filter(e=>extras.some(x=>x.elements.some(r=>similarity(r,e)>=.75))).length;
  const bad=rec.problems.length||ref.problems.length;
- const result=bad||!items.length?'INCONCLUSIVO':items.every(x=>x.found)?'COMPLETO':items.some(x=>!x.found&&x.similarity<.5)?'PARCIAL':'INCONCLUSIVO';
+ const inOrder=found.size&&Math.max(...len)===found.size;
+ const result=bad||!items.length?'INCONCLUSIVO':items.every(x=>x.found)&&inOrder?'COMPLETO':'PARCIAL';
  return {result,confidence:result==='INCONCLUSIVO'?'insuficiente':'baixa (método não validado)',items,extra:extra.length,known,
   completeness:items.length?found.size/items.length:0,sequence:found.size?Math.max(...len)/found.size:0,
   acoustic:mean([...found.values()].map(p=>p.s)),clarity:rec.snr,regularity:rec.cv};
@@ -110,7 +112,7 @@ async function openPanel(bird,app){
   const when=d=>new Date(d).toLocaleString('pt-BR');
   q('[data-list]').innerHTML=`<h4>Referências da espécie</h4>${key?'':'<p>Informe a espécie da ave para usar referências.</p>'}${refs.map(r=>`<div><strong>${r.main?'★ Principal':'Complementar'}: ${esc(r.desc||'sem nome')}</strong> · perfil ${esc(r.profile)} · ${esc(r.by)} · ${when(r.at)}${r.active?'':' (desativada)'}${player(r.blob)}<label><input type="checkbox" data-use="${r.id}" ${r.active?'checked':'disabled'}> Usar na análise</label> <button type="button" class="btn secondary" data-toggle="${r.id}">${r.active?'Desativar':'Ativar'}</button></div>`).join('')}
   <h4>Minhas gravações e avaliações</h4>${recs.map(r=>`<div><strong>${when(r.at)}</strong> · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
-  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: automático <strong>${v.auto.result}</strong> (${Math.round(v.auto.completeness*100)}% dos elementos) · manual <strong>${v.manual}</strong> por ${esc(v.by)} · ref. ${esc(v.refName)} ${esc(v.notes)}</li>`).join('')}</ul></div>`).join('')||'<p>Nenhuma gravação.</p>'}`;
+  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${v.manual} por ${esc(v.by)} ${esc(v.notes)}`:''}</li>`).join('')}</ul></div>`).join('')||'<p>Nenhuma gravação.</p>'}`;
  }
  async function run(rec){
   const items=await all(),chosen=[...root.querySelectorAll('[data-use]:checked')].map(c=>items.find(i=>i.id===c.dataset.use));
@@ -119,18 +121,14 @@ async function openPanel(bird,app){
   say('Analisando…');const main=mains[0],extras=chosen.filter(r=>!r.main);
   const [a,b,...c]=await Promise.all([rec,main,...extras].map(async i=>{const {x}=await decode(i.blob);return {x,...analyze(x)};}));
   const auto=compare(a,b,c),pct=v=>Math.round(v*100)+'%',out=q('[data-out]');
-  out.innerHTML=`<h4>Relatório: ${esc(birdName(bird))} · anilha ${esc(bird.ring||'não informada')}</h4><p>${new Date(rec.at).toLocaleString('pt-BR')} · ${a.duration.toFixed(1)} s · principal: ${esc(main.desc)} · complementares: ${esc(extras.map(r=>r.desc).join(', ')||'nenhuma')}</p>
-  <p>Resultado automático: <strong>${auto.result}</strong> · confiança ${auto.confidence}${a.problems.length?' · gravação: '+a.problems.join(', '):''}${b.problems.length?' · referência: '+b.problems.join(', '):''}</p>
-  <ul><li>Completude: ${pct(auto.completeness)}</li><li>Sequência: ${pct(auto.sequence)}</li><li>Correspondência acústica: ${pct(auto.acoustic)}</li><li>Clareza (sinal/ruído): ${auto.clarity.toFixed(0)} dB</li><li>Regularidade (variação das pausas; menor é mais regular): ${auto.regularity==null?'sem dados':pct(auto.regularity)}</li><li>${a.elements.length} sons detectados; ${auto.extra} adicionais, ${auto.known} deles presentes nas complementares</li></ul>
-  <p class="helper">Compara sons, não mede qualidade biológica ou genética. Cada elemento é um som separado por silêncio; a referência principal define os obrigatórios.</p>
-  <p>Confirme ou corrija cada elemento:</p>${auto.items.map(i=>`<label><input type="checkbox" data-el ${i.found?'checked':''}> ${i.n}: ${i.start.toFixed(2)} s, ${i.freq} Hz, ${i.found?'identificado':'não identificado'} (${pct(i.similarity)})</label><br>`).join('')}
-  <label>Classificação manual<select data-class><option>INCONCLUSIVO</option><option>COMPLETO</option><option>PARCIAL</option></select></label><label>Avaliador<input data-by></label><label>Observações<textarea data-notes></textarea></label><button type="button" class="btn" data-save>Salvar avaliação</button><div data-viz></div>`;
-  for(const [t,d] of [['Gravação',a],['Referência principal',b]]){q('[data-viz]').append(t+' (onda e espectrograma)');draw(q('[data-viz]'),d.x,d);}
-  q('[data-save]').onclick=async()=>{
-   const by=q('[data-by]').value.trim();if(!by)return say('Informe o nome do avaliador.');
-   rec.evaluations.push({at:new Date().toISOString(),by,method:METHOD,refId:main.id,refName:main.desc,extraIds:extras.map(r=>r.id),auto,manualElements:[...out.querySelectorAll('[data-el]')].map(c=>c.checked),manual:q('[data-class]').value,notes:q('[data-notes]').value});
-   try{await put(rec);out.innerHTML='';say('Avaliação salva.');await list();}catch(e){rec.evaluations.pop();say(e.message);}
-  };say('');
+  const found=auto.items.filter(i=>i.found).length,issues=[...a.problems.map(t=>'na gravação: '+t),...b.problems.map(t=>'na referência: '+t)];
+  out.innerHTML=`<h4>${esc(birdName(bird))} · anilha ${esc(bird.ring||'não informada')}</h4><h3>${VERDICT[auto.result]}</h3>
+  <p>${auto.result==='INCONCLUSIVO'?esc(issues.join('; '))+'. Grave novamente, perto da ave e em lugar silencioso.':`${found} de ${auto.items.length} notas da referência reconhecidas${found&&auto.sequence<1?', fora de ordem':''}.`}</p>
+  <p class="helper">Resultado automático, ainda não validado com cantos reais. Referência: ${esc(main.desc)}.</p>
+  <details><summary>Ver detalhes</summary><ul><li>Completude: ${pct(auto.completeness)}</li><li>Sequência: ${pct(auto.sequence)}</li><li>Correspondência acústica: ${pct(auto.acoustic)}</li><li>Clareza: ${auto.clarity.toFixed(0)} dB</li><li>Sons adicionais: ${auto.extra}</li></ul><div data-viz></div></details>`;
+  for(const [t,d] of [['Gravação',a],['Referência principal',b]]){q('[data-viz]').append(t);draw(q('[data-viz]'),d.x,d);}
+  rec.evaluations.push({at:new Date().toISOString(),method:'acustico-v2 (não validado)',refId:main.id,refName:main.desc,extraIds:extras.map(r=>r.id),auto});
+  try{await put(rec);await list();say('Avaliação salva no histórico.');}catch(e){rec.evaluations.pop();say('A avaliação não foi salva: '+e.message);}
  }
  root.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
