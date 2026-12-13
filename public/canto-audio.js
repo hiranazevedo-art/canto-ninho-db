@@ -50,17 +50,19 @@ function compare(rec,ref,extras=[]){
  const pairs=[];ref.elements.forEach((r,i)=>rec.elements.forEach((e,j)=>pairs.push({i,j,s:similarity(r,e)})));
  const found=new Map(),used=new Set();
  pairs.sort((a,b)=>b.s-a.s).forEach(p=>{if(p.s>=.75&&!found.has(p.i)&&!used.has(p.j)){found.set(p.i,p);used.add(p.j);}});
- const order=[...found.values()].sort((a,b)=>a.i-b.i).map(p=>p.j),len=order.map(()=>1);
- order.forEach((v,i)=>order.slice(0,i).forEach((w,k)=>{if(w<v)len[i]=Math.max(len[i],len[k]+1);}));
+ // Maior sequência de notas da referência que aparece na ordem certa, em qualquer ponto da gravação.
+ let row=Array(rec.elements.length+1).fill(0);
+ for(const r of ref.elements){const next=[0];rec.elements.forEach((e,j)=>next.push(Math.max(row[j+1],next[j],similarity(r,e)>=.75?row[j]+1:0)));row=next;}
+ const ordered=row.at(-1);
  const items=ref.elements.map((r,i)=>({n:i+1,start:r.start,freq:r.freq,found:found.has(i),
   similarity:Math.max(0,...pairs.filter(p=>p.i===i).map(p=>p.s))}));
  const extra=rec.elements.filter((_,j)=>!used.has(j));
  const known=extra.filter(e=>extras.some(x=>x.elements.some(r=>similarity(r,e)>=.75))).length;
  const bad=rec.problems.length||ref.problems.length;
- const inOrder=found.size&&Math.max(...len)===found.size;
+ const inOrder=ref.elements.length&&ordered===ref.elements.length;
  const result=bad||!items.length?'INCONCLUSIVO':items.every(x=>x.found)&&inOrder?'COMPLETO':'PARCIAL';
  return {result,confidence:result==='INCONCLUSIVO'?'insuficiente':'baixa (método não validado)',items,extra:extra.length,known,
-  completeness:items.length?found.size/items.length:0,sequence:found.size?Math.max(...len)/found.size:0,
+  completeness:items.length?found.size/items.length:0,sequence:found.size?Math.min(1,ordered/found.size):0,
   acoustic:mean([...found.values()].map(p=>p.s)),clarity:rec.snr,regularity:rec.cv};
 }
 if(typeof module!=='undefined'){module.exports={analyze,compare};return;}
