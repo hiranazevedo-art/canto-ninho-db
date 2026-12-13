@@ -101,26 +101,28 @@ async function openPanel(bird,app){
  const key=String(birdSpeciesLabel(bird)||bird.scientific||'').trim().toLowerCase();
  modal('Gravações e análise de canto',`<div id="ca"><p><strong>${esc(birdName(bird))}</strong> · ${esc([birdSpeciesLabel(bird),bird.ring].filter(Boolean).join(' · '))}</p>
  <p class="helper">Áudios e avaliações ficam <strong>só neste aparelho</strong>: não vão para a nuvem nem para o backup JSON. Baixe o que for importante.</p>
- <label>Descrição<input data-desc maxlength="80"></label><div class="actions"><button type="button" class="btn" data-rec>Gravar canto</button><button type="button" class="btn secondary" data-pause hidden>Pausar</button><label class="btn secondary">Importar áudio<input type="file" accept="audio/*" data-file hidden></label></div>
- <p role="status" data-msg></p><div data-list></div><div data-out></div></div>`);
+ <label>Descrição<input data-desc maxlength="80"></label><div class="actions"><button type="button" class="btn" data-rec>Gravar canto</button><button type="button" class="btn secondary" data-pause hidden>Pausar</button><label class="btn secondary">Importar áudio<input type="file" accept="audio/*" data-file hidden></label><button type="button" class="btn secondary" data-hist aria-pressed="false">Históricos</button></div>
+ <p role="status" data-msg></p><div data-main><div data-out></div><div data-refs></div></div><div data-list hidden></div></div>`);
  const root=document.getElementById('ca'),q=s=>root.querySelector(s),say=t=>q('[data-msg]').textContent=t;
  let recorder;const urls=[];
+ const view=history=>{q('[data-list]').hidden=!history;q('[data-main]').hidden=history;q('[data-hist]').setAttribute('aria-pressed',history);q('[data-hist]').textContent=history?'← Voltar':'Históricos';};
  const player=blob=>{const u=URL.createObjectURL(blob);urls.push(u);return `<audio controls src="${u}" style="width:100%"></audio><a href="${u}" download="canto.${(blob.type.split(/[/;]/)[1]||'audio')}">Baixar</a>`;};
  async function add(blob){
-  try{say('Processando…');let x=null,channels=null,warn='';
+  try{view(false);q('[data-out]').innerHTML='';say('Processando…');let x=null,channels=null,warn='';
    try{({x,channels}=await decode(blob));}catch(e){if(!e.decode)throw e;warn=' O arquivo original foi guardado, mas não pode ser analisado: '+e.message+'. Converta para WAV e importe de novo.';}
-   await put({id:crypto.randomUUID(),kind:'rec',birdId:bird.id,at:new Date().toISOString(),desc:q('[data-desc]')?.value||'',duration:x?x.length/SR:null,type:blob.type,size:blob.size,channels,blob,evaluations:[]});
-   say('Gravação salva.'+warn);await list();
+   const id=crypto.randomUUID();await put({id,kind:'rec',birdId:bird.id,at:new Date().toISOString(),desc:q('[data-desc]')?.value||'',duration:x?x.length/SR:null,type:blob.type,size:blob.size,channels,blob,evaluations:[]});
+   say('Gravação salva.'+warn+' ');await list();
+   if(x)q('[data-msg]').insertAdjacentHTML('beforeend',`<button type="button" class="btn" data-run="${id}">Analisar agora</button>`);
   }catch(e){say('Não foi possível salvar: '+(e.message||'formato de áudio não suportado'));}
  }
  async function list(){
   const items=await all();urls.splice(0).forEach(URL.revokeObjectURL);
-  const recs=items.filter(i=>i.kind==='rec'&&i.birdId===bird.id).sort((a,b)=>b.at.localeCompare(a.at));
+  const recs=items.filter(i=>i.kind==='rec'&&i.birdId===bird.id&&!(i.deleted&&!i.evaluations.length)).sort((a,b)=>b.at.localeCompare(a.at));
   const refs=items.filter(i=>i.kind==='ref'&&i.species===key);
   const when=d=>new Date(d).toLocaleString('pt-BR');
-  q('[data-list]').innerHTML=`<h4>Referências da espécie</h4>${key?'':'<p>Informe a espécie da ave para usar referências.</p>'}${refs.map(r=>`<div><strong>${r.main?'★ Principal':'Complementar'}: ${esc(r.desc||'sem nome')}</strong> · perfil ${esc(r.profile)} · ${esc(r.by)} · ${when(r.at)}${r.active?'':' (desativada)'}${player(r.blob)}<label><input type="checkbox" data-use="${r.id}" ${r.active?'checked':'disabled'}> Usar na análise</label> <button type="button" class="btn secondary" data-toggle="${r.id}">${r.active?'Desativar':'Ativar'}</button></div>`).join('')}
-  <h4>Minhas gravações e avaliações</h4>${recs.map(r=>`<div><strong>${when(r.at)}</strong> · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
-  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${v.manual} por ${esc(v.by)} ${esc(v.notes)}`:''}</li>`).join('')}</ul></div>`).join('')||'<p>Nenhuma gravação.</p>'}`;
+  q('[data-refs]').innerHTML=`<h4>Referências da espécie</h4>${key?'':'<p>Informe a espécie da ave para usar referências.</p>'}${refs.map(r=>`<div><strong>${r.main?'★ Principal':'Complementar'}: ${esc(r.desc||'sem nome')}</strong> · perfil ${esc(r.profile)} · ${esc(r.by)} · ${when(r.at)}${r.active?'':' (desativada)'}${player(r.blob)}<label><input type="checkbox" data-use="${r.id}" ${r.active?'checked':'disabled'}> Usar na análise</label> <button type="button" class="btn secondary" data-toggle="${r.id}">${r.active?'Desativar':'Ativar'}</button></div>`).join('')}`;
+  q('[data-list]').innerHTML=`<h4>Históricos (${recs.length})</h4>${recs.map(r=>`<details style="border:1px solid #d9cfbd;border-radius:10px;padding:10px;margin:8px 0"><summary><strong>${when(r.at)}</strong> ${r.evaluations.length?VERDICT[r.evaluations.at(-1).auto.result].split(' ')[0]:''} · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}</summary>${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
+  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${v.manual} por ${esc(v.by)} ${esc(v.notes)}`:''}</li>`).join('')}</ul></details>`).join('')||'<p>Nenhuma gravação.</p>'}`;
  }
  async function run(rec){
   const items=await all(),chosen=[...root.querySelectorAll('[data-use]:checked')].map(c=>items.find(i=>i.id===c.dataset.use));
@@ -130,17 +132,24 @@ async function openPanel(bird,app){
   const [a,b,...c]=await Promise.all([rec,main,...extras].map(async i=>{const {x}=await decode(i.blob);return {x,...analyze(x)};}));
   const auto=compare(a,b,c),pct=v=>Math.round(v*100)+'%',out=q('[data-out]');
   const found=auto.items.filter(i=>i.found).length,issues=[...a.problems.map(t=>'na gravação: '+t),...b.problems.map(t=>'na referência: '+t)];
-  out.innerHTML=`<h4>${esc(birdName(bird))} · anilha ${esc(bird.ring||'não informada')}</h4><h3>${VERDICT[auto.result]}</h3>
-  <p>${auto.result==='INCONCLUSIVO'?esc(issues.join('; '))+'. Grave novamente, perto da ave e em lugar silencioso.':`${found} de ${auto.items.length} notas da referência reconhecidas${found&&auto.sequence<1?', fora de ordem':''}.`}</p>
+  const [icon,color,bg,title]={COMPLETO:['✓','#2e6b45','#e7f3ea','De acordo com a referência'],PARCIAL:['✕','#9b3b2f','#fbeae6','Não está de acordo'],INCONCLUSIVO:['!','#8a6414','#fbf2da','Não foi possível avaliar']}[auto.result];
+  const bar=(t,v)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${t}</span><strong>${pct(v)}</strong></div><div style="height:8px;border-radius:8px;background:#e6dfd1"><div style="height:8px;border-radius:8px;width:${pct(v)};background:${color}"></div></div></div>`;
+  out.innerHTML=`<div style="border:2px solid ${color};border-radius:16px;overflow:hidden;margin:12px 0">
+  <div style="background:${bg};color:${color};text-align:center;padding:18px 12px"><div style="width:64px;height:64px;line-height:64px;margin:auto;border-radius:50%;background:${color};color:#fff;font-size:34px;font-weight:bold">${icon}</div><h3 style="margin:10px 0 4px;color:${color}">${title}</h3><div>${esc(birdName(bird))} · anilha ${esc(bird.ring||'não informada')}</div></div>
+  <div style="padding:14px">${auto.result==='INCONCLUSIVO'?`<p>${esc(issues.join('; '))}. Grave novamente, perto da ave e em lugar silencioso.</p>`:`<p style="text-align:center"><strong>${found} de ${auto.items.length}</strong> notas reconhecidas${found&&auto.sequence<1?', fora de ordem':''}</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${auto.items.map(i=>`<span title="Nota ${i.n}: ${i.found?'reconhecida':'não reconhecida'}" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid ${i.found?'#2e6b45':'#9b3b2f'};background:${i.found?'#2e6b45':'transparent'};color:${i.found?'#fff':'#9b3b2f'}">${i.n}</span>`).join('')}</div>
+  ${bar('Notas reconhecidas',auto.completeness)}${bar('Ordem',auto.sequence)}${bar('Semelhança das notas reconhecidas',auto.acoustic)}`}
   <p class="helper">Resultado automático, ainda não validado com cantos reais. Referência: ${esc(main.desc)}.</p>
-  <details><summary>Ver detalhes</summary><ul><li>Completude: ${pct(auto.completeness)}</li><li>Sequência: ${pct(auto.sequence)}</li><li>Correspondência acústica: ${pct(auto.acoustic)}</li><li>Clareza: ${auto.clarity.toFixed(0)} dB</li><li>Sons adicionais: ${auto.extra}</li></ul><div data-viz></div></details>`;
+  <details><summary>Ver gráficos do som</summary><p>Clareza: ${auto.clarity.toFixed(0)} dB · sons adicionais: ${auto.extra}</p><div data-viz></div></details></div></div>`;
   for(const [t,d] of [['Gravação',a],['Referência principal',b]]){q('[data-viz]').append(t);draw(q('[data-viz]'),d.x,d);}
   rec.evaluations.push({at:new Date().toISOString(),method:'acustico-v3 (não validado)',refId:main.id,refName:main.desc,extraIds:extras.map(r=>r.id),auto});
-  try{await put(rec);await list();say('Avaliação salva no histórico.');}catch(e){rec.evaluations.pop();say('A avaliação não foi salva: '+e.message);}
+  try{await put(rec);await list();say('Avaliação salva no histórico.');out.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){rec.evaluations.pop();say('A avaliação não foi salva: '+e.message);}
  }
  root.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   try{
+   if('hist' in d)return view(q('[data-list]').hidden);
+   if('rec' in d){view(false);}
    if('pause' in d){const p=recorder.state==='paused';p?recorder.resume():recorder.pause();b.textContent=p?'Pausar':'Continuar';return;}
    if('rec' in d){
     if(recorder?.state&&recorder.state!=='inactive')return recorder.stop();
@@ -153,7 +162,7 @@ async function openPanel(bird,app){
     recorder.start();b.textContent='Finalizar';q('[data-pause]').hidden=false;return;
    }
    const items=await all(),item=items.find(i=>i.id===(d.run||d.del||d.ref||d.toggle));if(!item)return;
-   if(d.run)await run(item);
+   if(d.run){view(false);q('[data-out]').innerHTML='';await run(item);}
    if(d.del&&confirm('Excluir este áudio? As avaliações serão mantidas.')){delete item.blob;item.deleted=true;await put(item);await list();}
    if(d.toggle){item.active=!item.active;if(item.active&&item.main&&items.some(i=>i.active&&i.main&&i.species===key&&i.profile===item.profile))item.main=false;await put(item);await list();}
    if(d.ref){
@@ -163,7 +172,7 @@ async function openPanel(bird,app){
     const by=prompt('Responsável pelo cadastro:');if(!by)return;
     const main=confirm('Definir como PRINCIPAL deste perfil? (Cancelar = complementar)');
     if(main)for(const o of items.filter(i=>i.kind==='ref'&&i.main&&i.species===key&&i.profile===profile))await put({...o,main:false});
-    await put({id:crypto.randomUUID(),kind:'ref',species:key,profile,desc,by,main,active:true,at:new Date().toISOString(),blob:item.blob});await list();
+    await put({id:crypto.randomUUID(),kind:'ref',species:key,profile,desc,by,main,active:true,at:new Date().toISOString(),blob:item.blob});await list();view(false);say('Referência cadastrada.');
    }
   }catch(err){say(err.name==='NotAllowedError'?'Microfone bloqueado. Libere a permissão no navegador ou importe um arquivo.':'Erro: '+err.message);}
  });
