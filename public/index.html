@@ -415,6 +415,26 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .hero-photo{max-height:120px;overflow:hidden}
 .hero-photo img,.hero-photo svg{max-height:120px;width:100%;object-fit:cover}
 }
+
+@media screen and (max-width:600px){
+header.topbar{flex-wrap:nowrap}
+header.topbar .eyebrow{display:none}
+header.topbar>div:first-child{min-width:0;flex:1;gap:8px!important}
+header.topbar h1{font-size:18px;margin:0;line-height:1.2}
+#pageTitle:focus{outline:none}
+header.topbar .topright{flex-wrap:nowrap;flex:0 0 auto}
+header.topbar .topright .btn{font-size:12px;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.topbar .cloud-status{max-width:118px}
+.content:has(>.home-ready){display:flex;flex-direction:column;gap:14px}
+.content:has(>.home-ready)>*{order:6;margin-block:0}
+.content:has(>.home-ready)>.quick-actions{order:1}
+.content:has(>.home-ready)>.operational-alerts{order:2}
+.content:has(>.home-ready)>.panels{order:3}
+.content:has(>.home-ready)>.grid{order:4}
+.content:has(>.home-ready)>.hero{order:7}
+}
+
+.form-grid>.step-off{display:none!important}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -3174,7 +3194,8 @@ home=function(){
  if(!db.settings.setupComplete&&db.settings.name==='MEU CRIADOURO'){
   html=html.replace('<h2>MEU CRIADOURO</h2>','<h2>Canto &amp; Ninho</h2>');
  }
- return html.replace('<div class="quick-actions"',homeProfile()+'<div class="quick-actions"');
+ // Com o criadouro em uso, o resumo do dia vem antes da apresentação (ver CSS .home-ready).
+ return (db.settings.setupComplete&&db.birds.length?'<span class="home-ready" hidden></span>':'')+html.replace('<div class="quick-actions"',homeProfile()+'<div class="quick-actions"');
 };
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-home-login]')){
@@ -7137,4 +7158,24 @@ if(activeAccount){
  document.body.append(message);
 });
 
-</script><input type="file" id="restoreFile" accept="application/json,.json" hidden><script src="./canto-audio.js"></script></body></html>
+</script><input type="file" id="restoreFile" accept="application/json,.json" hidden><script src="./canto-audio.js"></script><script>
+/* Cadastro de nova ave em 3 etapas no celular. Só muda o que aparece: campos e gravação são os mesmos. */
+new MutationObserver(()=>{
+ const f=document.getElementById('recordForm');
+ if(!f||f.dataset.steps||!matchMedia('(max-width:600px)').matches||!f.elements.scientific||!f.elements.condition||!/Novo registro: ave/i.test(f.parentElement?.parentElement?.textContent||''))return;
+ f.dataset.steps='1';
+ const titles=['Identificação','Origem e pais','Situação e manejo'],grid=f.querySelector('.form-grid'),foot=f.querySelector('.modal-foot');
+ const second=['father','mother','birthDate','ringType','ringDiameter'],third=['status','condition','birdCage','acquisitionValue','expenseStatus'];
+ let last=0;
+ const stepOf=[...grid.children].map(el=>{const has=n=>n.some(x=>el.querySelector('[name="'+x+'"]'));return last=has(third)?2:has(second)?1:el.querySelector('[name]')?0:last;});
+ const head=document.createElement('p');head.setAttribute('role','status');head.style.fontWeight='700';grid.before(head);
+ const make=t=>{const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=t;return b;};
+ const back=make('Voltar'),next=make('Continuar');foot.prepend(back,next);foot.style.flexWrap='wrap';
+ let step=0;
+ const show=n=>{step=n;[...grid.children].forEach((el,i)=>el.classList.toggle('step-off',stepOf[i]!==n));head.textContent='Passo '+(n+1)+' de 3 · '+titles[n];back.style.display=n?'':'none';next.style.display=n<2?'':'none';};
+ back.onclick=()=>show(step-1);next.onclick=()=>show(step+1);
+ // Ao salvar com campo obrigatório em outra etapa, abre a etapa do primeiro campo pendente.
+ f.addEventListener('invalid',()=>{const bad=[...grid.children].findIndex(el=>el.querySelector(':invalid'));if(bad>=0&&stepOf[bad]!==step){show(stepOf[bad]);setTimeout(()=>f.reportValidity());}},true);
+ show(0);
+}).observe(document.body,{childList:true,subtree:true});
+</script></body></html>
