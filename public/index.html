@@ -404,6 +404,38 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .badge-model input{accent-color:var(--accent);flex:none}
 .badge-preview{width:min(100%,420px);height:auto;margin:12px auto;border:1px solid var(--control-border)}
 .badge-preview:not([hidden]){display:block}
+
+@media screen and (max-width:600px){
+.table-wrap table.cards,.cards tbody,.cards tr,.cards td{display:block;width:100%;min-width:0!important;box-sizing:border-box}
+.cards thead{display:none}
+.cards tr{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:8px}
+.cards td{border:0!important;padding:4px 6px!important;text-align:left}
+.cards td[data-label]:not([data-label=""])::before{content:attr(data-label);display:block;font-size:12px;font-weight:700;opacity:.75}
+.topbar{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+.hero-photo{max-height:120px;overflow:hidden}
+.hero-photo img,.hero-photo svg{max-height:120px;width:100%;object-fit:cover}
+}
+
+@media screen and (max-width:600px){
+header.topbar{flex-wrap:nowrap}
+header.topbar .eyebrow{display:none}
+header.topbar>div:first-child{min-width:0;flex:1;gap:8px!important}
+header.topbar h1{font-size:18px;margin:0;line-height:1.2}
+#pageTitle:focus{outline:none}
+header.topbar .topright{flex-wrap:nowrap;flex:0 0 auto}
+header.topbar .topright .btn{font-size:12px;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.topbar .cloud-status{max-width:118px}
+.content:has(>.home-ready){display:flex;flex-direction:column;gap:14px}
+.content:has(>.home-ready)>*{order:6;margin-block:0}
+.content:has(>.home-ready)>.quick-actions{order:1}
+.content:has(>.home-ready)>.operational-alerts{order:2}
+.content:has(>.home-ready)>.panels{order:3}
+.content:has(>.home-ready)>.grid{order:4}
+.content:has(>.home-ready)>.hero{order:7}
+}
+
+.form-grid>.step-off{display:none!important}
+.song-series-chart{display:flex;align-items:end;gap:6px;min-height:115px;margin:10px 0}.song-series-chart div{flex:1;min-width:0;text-align:center;font-size:.8rem}.song-series-chart i{display:block;background:currentColor;opacity:.43;border-radius:5px 5px 0 0;margin:3px auto;width:85%}.song-series-chart small{font-size:.68rem}#ca audio{max-width:100%}#ca select,#cantoCopyPanel input{max-width:100%}#ca [data-pair]{margin-top:12px}.bird-card [data-audio-bird],.bird-card [data-song-history]{min-height:44px}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -572,7 +604,7 @@ function showDailyTasks(){
  tasks?.focus({preventScroll:true});
 }
 function header(title,desc,button='',cmd=''){return `<div class="section-head"><div><h2>${title}</h2><p>${desc}</p></div>${button?`<button class="btn" data-action="${cmd}">＋ ${button}</button>`:''}</div>`}
-function table(headers,rows){return `<div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}" class="empty">Nenhum registro encontrado. Utilize o botão de cadastro para começar.</td></tr>`}</tbody></table></div></div>`}
+function table(headers,rows){const label=i=>String(headers[i]).replace(/<[^>]*>/g,'').replace(/"/g,'');return `<div class="panel"><div class="table-wrap"><table class="data-table cards"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td data-label="${label(i)}">${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}" class="empty">Nenhum registro encontrado. Utilize o botão de cadastro para começar.</td></tr>`}</tbody></table></div></div>`}
 const act=(type,item)=>type==='facilities'&&upper(item.type)==='GAIOLA'&&!item.cageStockId
  ?`<div class="actions"><button class="btn small" data-link-cage="${esc(item.id)}">Vincular ao Estoque</button>
  <button class="btn secondary small" data-edit="facilities" data-id="${esc(item.id)}">Editar</button>
@@ -596,10 +628,16 @@ const act=(type,item)=>type==='facilities'&&upper(item.type)==='GAIOLA'&&!item.c
 function home(){const outside=new Set(db.birds.filter(birdOutOfPlantel).map(bird=>bird.id));
 const activeBirds=db.birds.filter(bird=>!outside.has(bird.id));const active=db.couples.filter(c=>['Ativo','Renovado'].includes(syncCore.pairingStatus(c,today()))&&!outside.has(c.male)&&!outside.has(c.female)).length;const pending=db.tasks.filter(t=>!['CONCLUÍDA','CANCELADA'].includes(t.status)).length;const healthAlert=db.health.filter(h=>h.alert==='SIM'&&!h.completedDate).length;const low=db.stock.filter(s=>Number(s.quantity)<=Number(s.min||db.settings.lowStock)).length;const exp=financeTotals(today().slice(0,7)).paid/100;const nums=[['Aves no plantel',activeBirds.length,'♣'],['Machos',activeBirds.filter(b=>sexValue(b.sex)==='MACHO').length,'♂'],['Fêmeas',activeBirds.filter(b=>sexValue(b.sex)==='FÊMEA').length,'♀'],['Sexo desconhecido',activeBirds.filter(b=>sexValue(b.sex)==='NÃO IDENTIFICADO').length,'?'],['Casais ativos',active,'♡'],['Ovos registrados',db.eggs.length,'◉'],['Filhotes registrados',db.chicks.length,'✦'],['Tarefas pendentes',pending,'☷']];const due=db.tasks.filter(t=>!['CONCLUÍDA','CANCELADA'].includes(t.status)&&t.date<=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5),soon=db.events.filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);return `<div class="hero"><div><div style="font-size:11px;letter-spacing:2px;opacity:.7">BEM-VINDO AO CANTO & NINHO</div><h2>${esc(db.settings.name)}</h2><p>Seu criadouro organizado, da genealogia ao manejo diário.</p><button style="margin-top:20px" class="btn light" data-action="new:birds">＋ Cadastrar ave</button></div><img class="hero-photo" id="speciesHeroImage" alt="Ilustração neutra de ave; fotografia da espécie indisponível" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20600%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23d9e7d1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23859d73%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22600%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M0%20520Q210%20380%20400%20480T900%20420V600H0%22%20fill%3D%22%236b8760%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M200%20530Q450%20460%20850%20340%22%20stroke%3D%22%235b6c43%22%20stroke-width%3D%2223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%22540%22%20cy%3D%22265%22%20rx%3D%22175%22%20ry%3D%22118%22%20fill%3D%22%239b6849%22%20transform%3D%22rotate%28-13%20540%20265%29%22%2F%3E%3Cellipse%20cx%3D%22485%22%20cy%3D%22270%22%20rx%3D%2295%22%20ry%3D%2258%22%20fill%3D%22%23e1ba84%22%20transform%3D%22rotate%2817%20485%20270%29%22%2F%3E%3Ccircle%20cx%3D%22680%22%20cy%3D%22200%22%20r%3D%2267%22%20fill%3D%22%239b6849%22%2F%3E%3Ccircle%20cx%3D%22702%22%20cy%3D%22183%22%20r%3D%2210%22%20fill%3D%22%23202a21%22%2F%3E%3Cpath%20d%3D%22M735%20215l63%2015-62%2027%22%20fill%3D%22%23d5ae6b%22%2F%3E%3Cpath%20d%3D%22M398%20280L250%20220l70%20145%22%20fill%3D%22%23765238%22%2F%3E%3Cpath%20d%3D%22M563%20359l-15%20105m50-110l16%2096%22%20stroke%3D%22%2367432f%22%20stroke-width%3D%2211%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M515%20463l42%207m38-18l41%204%22%20stroke%3D%22%2367432f%22%20stroke-width%3D%228%22%2F%3E%3Cg%20fill%3D%22%23e7eedb%22%20opacity%3D%22.55%22%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2290%22%20r%3D%2238%22%2F%3E%3Ccircle%20cx%3D%22810%22%20cy%3D%2297%22%20r%3D%2258%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"></div><div class="quick-actions" aria-label="Ações do dia">
 <button class="btn secondary" data-scan-cage>Ler QR da gaiola</button>
+<button class="btn" type="button" data-song-choose>Gravar canto</button>
 <button class="btn secondary" data-action="dailyTasks">Tarefas de hoje</button>
+<button class="btn secondary" type="button" data-canto-copies>Cópias de segurança</button>
 <button class="btn secondary" data-action="quickFeeding">Registrar alimentação</button>
 <button class="btn secondary" data-action="quickPurchase">Registrar compra</button>
-</div>${operationalAlerts()}${tournamentUpcoming()}<div class="grid">${nums.map(n=>`<div class="stat"><div class="symbol">${n[2]}</div><div class="number">${n[1]}</div><div class="label">${n[0]}</div></div>`).join('')}</div><div class="panels"><div><section class="panel" id="dailyTasks" tabindex="-1"><h3>Atividades pendentes até hoje</h3>${due.length?`<ul class="mini-list">${due.map(t=>`<li><span>${esc(t.name)} <span class="muted">· ${fmtDate(t.date)}</span></span><button class="btn small secondary" data-complete="${t.id}">Concluir</button></li>`).join('')}</ul>`:'<div class="empty">Nenhuma tarefa pendente para hoje.</div>'}</section><div class="panel"><h3>Próximos compromissos</h3>${soon.length?`<ul class="mini-list">${soon.map(e=>`<li>${esc(e.title)} <span class="muted">${fmtDate(e.date)}</span></li>`).join('')}</ul>`:'<div class="empty">Nenhum compromisso cadastrado.</div>'}</div></div><div><div class="panel"><h3>Resumo operacional</h3><ul class="mini-list"><li>Alertas de saúde <strong>${healthAlert}</strong></li><li>Itens com estoque baixo <strong>${low}</strong></li><li>Itens vencidos / próximos de vencer (30 dias) <strong>${db.stock.filter(s=>s.expiry&&s.expiry<=new Date(Date.now()+30*86400000).toISOString().slice(0,10)).length}</strong></li><li>Despesas pagas no mês <strong>${brl(exp)}</strong></li><li>Atividades agendadas hoje <strong>${db.events.filter(e=>e.date===today()).length}</strong></li></ul></div><div class="notice info">Indicadores calculados somente a partir dos dados cadastrados. O sistema não confirma situação legal perante órgãos oficiais.</div></div></div>`}
+</div><section class="panel"><h3>Hoje no criadouro</h3><div class="actions">
+<button type="button" class="btn secondary" data-action="dailyTasks">${db.tasks.filter(t=>!['CONCLUÍDA','CANCELADA'].includes(t.status)&&t.date<=today()).length} tarefas até hoje</button>
+<button type="button" class="btn secondary" data-page="reproduction">${db.nests.filter(n=>!n.closedAt).length} ninhos em acompanhamento</button>
+<button type="button" class="btn secondary" data-action="homeLowStock">${low} produtos no mínimo</button>
+</div></section>${operationalAlerts()}${tournamentUpcoming()}<div class="grid">${nums.map(n=>`<div class="stat"><div class="symbol">${n[2]}</div><div class="number">${n[1]}</div><div class="label">${n[0]}</div></div>`).join('')}</div><div class="panels"><div><section class="panel" id="dailyTasks" tabindex="-1"><h3>Atividades pendentes até hoje</h3>${due.length?`<ul class="mini-list">${due.map(t=>`<li><span>${esc(t.name)} <span class="muted">· ${fmtDate(t.date)}</span></span><button class="btn small secondary" data-complete="${t.id}">Concluir</button></li>`).join('')}</ul>`:'<div class="empty">Nenhuma tarefa pendente para hoje.</div>'}</section><div class="panel"><h3>Próximos compromissos</h3>${soon.length?`<ul class="mini-list">${soon.map(e=>`<li>${esc(e.title)} <span class="muted">${fmtDate(e.date)}</span></li>`).join('')}</ul>`:'<div class="empty">Nenhum compromisso cadastrado.</div>'}</div></div><div><div class="panel"><h3>Resumo operacional</h3><ul class="mini-list"><li>Alertas de saúde <strong>${healthAlert}</strong></li><li>Itens com estoque baixo <strong>${low}</strong></li><li>Itens vencidos / próximos de vencer (30 dias) <strong>${db.stock.filter(s=>s.expiry&&s.expiry<=new Date(Date.now()+30*86400000).toISOString().slice(0,10)).length}</strong></li><li>Despesas pagas no mês <strong>${brl(exp)}</strong></li><li>Atividades agendadas hoje <strong>${db.events.filter(e=>e.date===today()).length}</strong></li></ul></div><div class="notice info">Indicadores calculados somente a partir dos dados cadastrados. O sistema não confirma situação legal perante órgãos oficiais.</div></div></div>`}
 function birdIdentity(b){
  return `<button type="button" class="plantel-photo-name bird-profile-open" data-profile-bird="${esc(b.id)}">${birdPhotoImg(b,'plantel-species-photo')}<span class="bird-info"><strong>${esc(birdName(b))}</strong><span class="muted">${esc(birdSpeciesLabel(b)||b.scientific)}</span>
  ${b.exit?`<span class="tag">${esc(b.exit.reason)}</span>`:birdOutside(b.id)?`<span class="tag">${birdOutside(b.id).returnPending?'Aguardando devolução':'Vendida'}</span>`:activeBirdSale(b.id)?'<span class="tag">Aguardando entrega</span>':''}</span></button>`;
@@ -630,14 +668,14 @@ function birds(){
  <button class="btn ${sold?'':'secondary'}" data-sub="birdsSold" aria-pressed="${sold}">Vendidas</button>
  <button class="btn ${out?'':'secondary'}" data-sub="birdsOut" aria-pressed="${out}">Outras saídas</button>
  </div>
- <div class="toolbar"><input class="field" id="search" aria-label="Buscar por nome, espécie ou anilha" placeholder="Buscar por nome, espécie ou anilha" value="${esc(query)}"></div>
+ <div class="toolbar"><label for="search">Buscar ave</label><input class="field" id="search" aria-label="Buscar por nome, espécie ou anilha" placeholder="Buscar por nome, espécie ou anilha" value="${esc(query)}"></div>
  <div class="toolbar" role="group" aria-label="Filtrar aves">${plantelFilters.map(([key,label])=>
   `<button class="btn small ${plantelFilter===key?'':'secondary'}" data-plantel-filter="${key}" aria-pressed="${plantelFilter===key}">${label}</button>`).join('')}</div>
  ${provisional}
  <div class="plantel-table">${table(['Ave','Anilha','Sexo','Pai / Mãe','Situação','Manejo','Ações'],rows)}</div>
  <div class="bird-cards">${found.map(b=>`<article class="panel bird-card">${birdIdentity(b)}
  <p><strong>Anilha</strong> ${esc(b.ring||'—')} · ${esc(b.sex||'—')}${birdCage(b.id)?' · '+esc(birdCage(b.id).name):''}</p>
- <details><summary>Dados da ave</summary>${birdDetails(b)}
+ <div class="actions"><button class="btn secondary" type="button" data-audio-bird="${esc(b.id)}">Gravar canto</button><button class="btn secondary" type="button" data-song-history="${esc(b.id)}">Histórico do canto</button></div><details><summary>Dados da ave</summary>${birdDetails(b)}
  <p>Pai: ${esc(birdName(findAncestor(b.father)))} · Mãe: ${esc(birdName(findAncestor(b.mother)))}</p>
  <p>Situação: ${esc(b.status||'—')} · Manejo: ${esc(b.condition||'—')}</p></details></article>`).join('')||(provisional?'':'<p class="empty">Nenhuma ave encontrada.</p>')}</div>`;
 }
@@ -2189,7 +2227,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="print">Imprimir / salvar PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">PDF disponível via impressão do navegador. CSV contém dados do módulo escolhido.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label>Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v73 · Cópias de segurança e canto</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label>Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -3163,7 +3201,8 @@ home=function(){
  if(!db.settings.setupComplete&&db.settings.name==='MEU CRIADOURO'){
   html=html.replace('<h2>MEU CRIADOURO</h2>','<h2>Canto &amp; Ninho</h2>');
  }
- return html.replace('<div class="quick-actions"',homeProfile()+'<div class="quick-actions"');
+ // Com o criadouro em uso, o resumo do dia vem antes da apresentação (ver CSS .home-ready).
+ return (db.settings.setupComplete&&db.birds.length?'<span class="home-ready" hidden></span>':'')+html.replace('<div class="quick-actions"',homeProfile()+'<div class="quick-actions"');
 };
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-home-login]')){
@@ -3314,6 +3353,10 @@ function openPurchase(){
 const originalHandleAction=handleAction;
 handleAction=function(action){if(action==='speciesSetup')return startSpeciesSetup(Boolean(db.settings.setupComplete));
  if(action==='dailyTasks')return showDailyTasks();
+ if(action==='homeLowStock'){
+  const items=byName(db.stock.filter(item=>Number(item.quantity)<=Number(item.min||db.settings.lowStock)));
+  return modal('Produtos no mínimo',items.length?'<ul class="mini-list">'+items.map(item=>`<li><span>${esc(item.name)}</span><strong>${esc(item.quantity)} ${esc(item.unit||'')}</strong></li>`).join('')+'</ul>':'<p>Nenhum produto no mínimo.</p>');
+ }
  if(action==='quickFeeding'){go('feedings',{sub:'feedings'});return openForm('feedings')}
  if(action==='quickPurchase')return openPurchase()
  if(action==='quickConsumption'){
@@ -4080,16 +4123,18 @@ function validateBackupObject(obj){
 function backupSummary(data){const counts=collections.map(c=>({label:moduleNames[c],count:data[c].length}));return {total:counts.reduce((a,v)=>a+v.count,0),counts};}
 function safetyDownload(data,kind){const file='canto-ninho-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';download(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),file)}
 function closeBackupImport(){backupImportRoot.innerHTML='';backupCandidate=null;}
-function showBackupImportPreview(data,filename){const current=backupSummary(db),incoming=backupSummary(data);backupCandidate={data,filename};
+function showBackupImportPreview(data,filename){const current=backupSummary(db),incoming=backupSummary(data);const fitsCloud=new Blob([JSON.stringify({revision:Number.MAX_SAFE_INTEGER,mode:"restore",data})]).size<=1500000;backupCandidate={data,filename};
  const html=`<div class="backup-import-overlay"><section class="backup-import-modal" role="dialog" aria-modal="true" aria-labelledby="backupImportTitle"><h2 id="backupImportTitle">Importar backup</h2><p>Confira os dados antes de restaurar. A importação substituirá os dados <strong>do navegador atual</strong>, nunca mesclará cadastros automaticamente.</p>
  <div class="backup-import-grid"><div><strong>${incoming.total}</strong>Registros no arquivo</div><div><strong>${current.total}</strong>Registros neste navegador</div><div><strong>${incoming.counts.find(x=>x.label==='Aves')?.count||0}</strong>Aves do arquivo</div></div>
  <div class="backup-import-details"><strong>Arquivo:</strong> ${esc(filename)}<br><strong>Criadouro no backup:</strong> ${esc(data.settings.name||'NÃO INFORMADO')}<br><strong>Conteúdo:</strong> ${incoming.counts.filter(x=>x.count).map(x=>esc(x.label)+': '+x.count).join(' · ')||'Sem registros cadastrados'}<br><strong>Estado da configuração:</strong> ${data.settings.setupComplete?'Concluída':'Não concluída'}</div>
  <p><strong>Proteção:</strong> antes de aplicar a substituição, será oferecido um backup JSON dos dados atuais e mantida uma cópia local de segurança. Confirme o arquivo baixado antes de prosseguir.</p>
- <div class="backup-import-actions"><button class="btn secondary" type="button" id="backupCancel">Cancelar</button><button class="btn" type="button" id="backupApplyLocal">Importar neste dispositivo</button>${cloudState.ready?'<button class="btn" type="button" id="backupApplyCloud">Importar e enviar à nuvem</button>':''}</div></section></div>`;
+ <div class="backup-import-actions"><button class="btn secondary" type="button" id="backupCancel">Cancelar</button><button class="btn" type="button" id="backupApplyLocal">Importar neste dispositivo</button>${cloudState.ready&&fitsCloud?'<button class="btn" type="button" id="backupApplyCloud">Importar e enviar à nuvem</button>':''}</div></section></div>`;
  backupImportRoot.innerHTML=html;
  document.getElementById('backupCancel').onclick=closeBackupImport;
  document.getElementById('backupApplyLocal').onclick=()=>applyBackupImport(false);
- if(cloudState.ready)document.getElementById('backupApplyCloud').onclick=()=>applyBackupImport(true);
+ const cloudApply=document.getElementById('backupApplyCloud');
+ if(cloudApply)cloudApply.onclick=()=>applyBackupImport(true);
+ if(!fitsCloud)backupImportRoot.querySelector('.backup-import-actions')?.insertAdjacentHTML('beforebegin','<p>Este arquivo pode ser importado neste dispositivo. O envio integral excede o limite da nuvem.</p>');
 }
 async function applyBackupImport(toCloud){
  if(!backupCandidate||cloudState.importing)return;
@@ -5563,7 +5608,7 @@ function songStats(bouts){
 }
 function songHistory(bird){
  const sessions=bird.songSessions||[];
- return `<div class="actions"><button class="btn" type="button" data-song-bird="${esc(bird.id)}">Abrir marcador de canto</button></div>
+ return `<div class="actions"><button class="btn" type="button" data-song-bird="${esc(bird.id)}">Abrir marcador de canto</button><button class="btn secondary" type="button" data-audio-bird="${esc(bird.id)}">Gravações e análise</button></div>
   <h4>Histórico de canto</h4>${sessions.length?`<ul class="mini-list">${[...sessions].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)).map(session=>{
    const {total,longest}=songStats(session.bouts);
    return `<li><span><strong>${fmtDate(session.date)} · ${session.bouts.length} cantos</strong><br>
@@ -5572,6 +5617,32 @@ function songHistory(bird){
     ${session.notes?`<br>${esc(session.notes)}`:''}</span></li>`;
   }).join('')}</ul>`:'<p>Nenhuma sessão registrada.</p>'}`;
 }
+function cantoPanelContext(){
+ return {modal,esc,birdName,birdSpeciesLabel,account:activeAccount,birds:db.birds};
+}
+document.addEventListener('click',e=>{
+ const trigger=e.target.closest('[data-audio-bird],[data-song-history],[data-song-choose],[data-canto-copies]');
+ if(!trigger)return;
+ const audio=globalThis.cantoAudio;
+ if(!audio)return toast('O módulo de canto está indisponível. Atualize a página.');
+ const app=cantoPanelContext();
+ if(trigger.hasAttribute('data-canto-copies')){
+  return audio.openCopies({...app,backup,syncStatus:document.getElementById('cloudButton')?.textContent||'Confira a sincronização no cabeçalho.',
+   importData:()=>{closeModal();beginBackupImport();}});
+ }
+ if(trigger.hasAttribute('data-song-choose')){
+  const roster=byBirdName(db.birds.filter(b=>!birdOutOfPlantel(b)));
+  if(!roster.length)return toast('Cadastre uma ave no Plantel primeiro.');
+  modal('Gravar canto',`<label for="songBirdChoice">Ave do plantel</label><select id="songBirdChoice">${roster.map(b=>`<option value="${esc(b.id)}">${esc(birdName(b))} · ${esc(b.ring||'sem anilha')}</option>`).join('')}</select><div class="actions"><button type="button" class="btn" id="songBirdOpen">Abrir gravação</button></div>`);
+  document.getElementById('songBirdOpen').onclick=()=>{
+   const bird=roster.find(b=>b.id===document.getElementById('songBirdChoice').value);
+   if(bird)audio.open(bird,app);
+  };
+  return;
+ }
+ const bird=db.birds.find(b=>b.id===(trigger.dataset.audioBird||trigger.dataset.songHistory));
+ if(bird)audio.open(bird,{...app,history:trigger.hasAttribute('data-song-history')});
+});
 function openSongMarker(bird){
  modal('Marcador de canto',`<div class="bird-profile-heading">${birdPhotoImg(bird,'profile-species-photo')}<div>
   <h4>${esc(birdName(bird))}</h4><p>${esc([birdSpeciesLabel(bird)||bird.scientific,bird.ring].filter(Boolean).join(' · '))}</p></div></div>
@@ -7124,4 +7195,30 @@ if(activeAccount){
  document.body.append(message);
 });
 
-</script><input type="file" id="restoreFile" accept="application/json,.json" hidden></body></html>
+</script><input type="file" id="restoreFile" accept="application/json,.json" hidden><script src="./canto-audio.js"></script><script>
+/* Cadastro de nova ave em 3 etapas no celular. Só muda o que aparece: campos e gravação são os mesmos. */
+new MutationObserver(()=>{
+ const f=document.getElementById('recordForm');
+ if(!f||f.dataset.steps||!matchMedia('(max-width:600px)').matches||!f.elements.scientific||!f.elements.condition||!/Novo registro: ave/i.test(f.parentElement?.parentElement?.textContent||''))return;
+ f.dataset.steps='1';
+ const titles=['Identificação','Origem e pais','Situação e manejo'],grid=f.querySelector('.form-grid'),foot=f.querySelector('.modal-foot');
+ const second=['father','mother','birthDate','ringType','ringDiameter'],third=['status','condition','birdCage','acquisitionValue','expenseStatus'];
+ let last=0;
+ const stepOf=[...grid.children].map(el=>{const has=n=>n.some(x=>el.querySelector('[name="'+x+'"]'));return last=has(third)?2:has(second)?1:el.querySelector('[name]')?0:last;});
+ const head=document.createElement('p');head.setAttribute('role','status');head.style.fontWeight='700';grid.before(head);
+ const make=t=>{const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=t;return b;};
+ const back=make('Voltar'),next=make('Continuar');foot.prepend(back,next);foot.style.flexWrap='wrap';
+ let step=0;
+ const show=n=>{step=n;[...grid.children].forEach((el,i)=>el.classList.toggle('step-off',stepOf[i]!==n));head.textContent='Passo '+(n+1)+' de 3 · '+titles[n];back.style.display=n?'':'none';next.style.display=n<2?'':'none';};
+ const fieldAt=n=>[...grid.children].filter((_,i)=>stepOf[i]===n);
+ const changeStep=n=>{show(n);fieldAt(n).map(el=>el.querySelector('input:not([type=hidden]),select,textarea,button')).find(el=>el&&!el.disabled)?.focus();};
+ back.onclick=()=>changeStep(step-1);next.onclick=()=>{
+  const invalid=fieldAt(step).map(el=>el.querySelector(':invalid')).find(Boolean);
+  if(invalid){invalid.focus();invalid.reportValidity();return;}
+  changeStep(step+1);
+ };
+ // Ao salvar com campo obrigatório em outra etapa, abre a etapa do primeiro campo pendente.
+ f.addEventListener('invalid',()=>{const bad=[...grid.children].findIndex(el=>el.querySelector(':invalid'));if(bad>=0&&stepOf[bad]!==step){show(stepOf[bad]);setTimeout(()=>f.reportValidity());}},true);
+ show(0);
+}).observe(document.body,{childList:true,subtree:true});
+</script></body></html>
