@@ -152,9 +152,21 @@ async function handleAccount({request,env},trace){
   const versioned=storedHash.startsWith(passwordVersion);
   const expected=versioned?storedHash.slice(passwordVersion.length):storedHash;
   if(!/^[a-f0-9]{64}$/.test(expected))return invalid();
+  // Bloqueio: 10 senhas erradas em 15 min por conta e endereço. Falha no contador não impede o login.
+  const key=await tokenHash(account+'|'+(request.headers.get('cf-connecting-ip')||''));
+  const now=Math.floor(Date.now()/1000);
+  try{
+   await db.prepare('CREATE TABLE IF NOT EXISTS login_attempts(key TEXT PRIMARY KEY,count INTEGER NOT NULL,reset INTEGER NOT NULL)').run();
+   const tries=await db.prepare('SELECT count FROM login_attempts WHERE key=? AND reset>?').bind(key,now).first();
+   if(tries?.count>=10)return json({error:'Muitas tentativas. Aguarde 15 minutos.'},429);
+  }catch{console.warn('Contador de login indisponível');}
   const hash=await derive(d.password,user.password_salt,versioned?currentIterations:legacyIterations);
   let diff=0;
   for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^hash.charCodeAt(i);
+  try{
+   if(diff)await db.prepare('INSERT INTO login_attempts(key,count,reset) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN reset>? THEN count+1 ELSE 1 END,reset=CASE WHEN reset>? THEN reset ELSE excluded.reset END').bind(key,now+900,now,now).run();
+   else await db.prepare('DELETE FROM login_attempts WHERE key=?').bind(key).run();
+  }catch{console.warn('Contador de login indisponível');}
   return diff?invalid():startSession(env,account,user.password_salt);
  }
  return json({error:'Ação desconhecida'},400);
