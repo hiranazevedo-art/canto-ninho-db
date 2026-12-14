@@ -123,7 +123,9 @@ async function openPanel(bird,app){
   const mains=refs.filter(r=>r.main&&r.active);if(!mains.some(r=>r.id===chosenMain))chosenMain=mains[0]?.id;
   const when=d=>new Date(d).toLocaleString('pt-BR');
   q('[data-refs]').innerHTML=`<h4>Referências da espécie</h4>${key?'':'<p>Informe a espécie da ave para usar referências.</p>'}${refs.map(r=>`<div><strong>${r.main?'★ Principal':'Complementar'}: ${esc(r.desc||'sem nome')}</strong> · perfil ${esc(r.profile)} · ${esc(r.by)} · ${when(r.at)}${r.active?'':' (desativada)'}${player(r.blob)}<label><input type="${r.main?'radio':'checkbox'}" name="${r.main?'ca-main':'ca-extra'}" data-use="${r.id}" ${!r.active?'disabled':!r.main||r.id===chosenMain?'checked':''}> Usar na análise</label> <button type="button" class="btn secondary" data-toggle="${r.id}">${r.active?'Desativar':'Ativar'}</button> ${r.main?'':`<button type="button" class="btn" data-main-ref="${r.id}">Tornar principal</button>`} <button type="button" class="btn secondary" data-del-ref="${r.id}">Excluir</button></div>`).join('')}`;
-  q('[data-list]').innerHTML=`<h4>Históricos (${recs.length})</h4>${recs.map(r=>`<details style="border:1px solid #d9cfbd;border-radius:10px;padding:10px;margin:8px 0"><summary><strong>${when(r.at)}</strong> ${r.evaluations.length?VERDICT[r.evaluations.at(-1).auto.result].split(' ')[0]:''} · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}</summary>${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
+  const evo=recs.flatMap(r=>r.evaluations).filter(v=>v.auto.items.length&&v.auto.result!=='INCONCLUSIVO').sort((a,b)=>a.at.localeCompare(b.at)).slice(-8);
+  q('[data-list]').innerHTML=`${evo.length?`<h4>Evolução do canto</h4><div style="display:flex;gap:6px;align-items:flex-end;height:130px">${evo.map(v=>{const n=v.auto.items.filter(i=>i.found).length;return `<div style="flex:1;max-width:60px;text-align:center;font-size:12px">${n}/${v.auto.items.length}<div style="height:${Math.round(80*n/v.auto.items.length)+2}px;background:${v.auto.result==='COMPLETO'?'#2e6b45':'#9b3b2f'};border-radius:6px 6px 0 0"></div>${new Date(v.at).toLocaleDateString('pt-BR').slice(0,5)}</div>`;}).join('')}</div>`:''}
+  <div class="actions"><button type="button" class="btn secondary" data-export>Salvar cópia dos áudios</button><label class="btn secondary">Restaurar cópia<input type="file" accept=".json,application/json" data-restore hidden></label></div><h4>Históricos (${recs.length})</h4>${recs.map(r=>`<details style="border:1px solid #d9cfbd;border-radius:10px;padding:10px;margin:8px 0"><summary><strong>${when(r.at)}</strong> ${r.evaluations.length?VERDICT[r.evaluations.at(-1).auto.result].split(' ')[0]:''} · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}</summary>${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
   <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${v.manual} por ${esc(v.by)} ${esc(v.notes)}`:''}</li>`).join('')}</ul></details>`).join('')||'<p>Nenhuma gravação.</p>'}`;
  }
  async function run(rec){
@@ -151,6 +153,10 @@ async function openPanel(bird,app){
  root.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   try{
+   if('export' in d){
+    const out=[];for(const i of await all())out.push(i.blob?{...i,blob:await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(i.blob);})}:i);
+    const u=URL.createObjectURL(new Blob([JSON.stringify({app:'canto-audio',items:out})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='canto-ninho-audios-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);return say('Cópia com '+out.length+' registros gerada. Guarde fora deste aparelho.');
+   }
    if('hist' in d)return view(q('[data-list]').hidden);
    if('rec' in d){view(false);}
    if('pause' in d){const p=recorder.state==='paused';p?recorder.resume():recorder.pause();b.textContent=p?'Pausar':'Continuar';return;}
@@ -182,6 +188,14 @@ async function openPanel(bird,app){
   }catch(err){warn(err.name==='NotAllowedError'?'Microfone bloqueado. Libere a permissão no navegador ou importe um arquivo.':'Erro: '+err.message);}
  });
  root.addEventListener('change',e=>{if(e.target.name==='ca-main')chosenMain=e.target.dataset.use;});
+ root.addEventListener('change',async e=>{if(!('restore' in e.target.dataset))return;const f=e.target.files[0];if(!f)return;
+  try{const data=JSON.parse(await f.text());if(data.app!=='canto-audio'||!Array.isArray(data.items))throw Error('arquivo não é uma cópia de áudios');
+   const have=new Set((await all()).map(i=>i.id));let n=0;
+   for(const i of data.items){if(!i?.id||have.has(i.id)||!['rec','ref'].includes(i.kind))continue;
+    if(i.blob){if(!/^data:(audio|video)\//.test(i.blob))continue;const [head,body]=i.blob.split(/;base64,/);i.blob=new Blob([Uint8Array.from(atob(body),c=>c.charCodeAt(0))],{type:head.slice(5)});}
+    await put(i);n++;}
+   await list();say(n+' registros restaurados.');
+  }catch(err){say('Não foi possível restaurar: '+err.message);}});
  q('[data-file]').onchange=e=>{const f=e.target.files[0];if(f)add(f);e.target.value='';};
  list().catch(e=>say('Armazenamento indisponível: '+e.message));
 }

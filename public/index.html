@@ -404,6 +404,17 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .badge-model input{accent-color:var(--accent);flex:none}
 .badge-preview{width:min(100%,420px);height:auto;margin:12px auto;border:1px solid var(--control-border)}
 .badge-preview:not([hidden]){display:block}
+
+@media screen and (max-width:600px){
+.table-wrap table.cards,.cards tbody,.cards tr,.cards td{display:block;width:100%;min-width:0!important;box-sizing:border-box}
+.cards thead{display:none}
+.cards tr{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:8px}
+.cards td{border:0!important;padding:4px 6px!important;text-align:left}
+.cards td[data-label]:not([data-label=""])::before{content:attr(data-label);display:block;font-size:12px;font-weight:700;opacity:.75}
+.topbar{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+.hero-photo{max-height:120px;overflow:hidden}
+.hero-photo img,.hero-photo svg{max-height:120px;width:100%;object-fit:cover}
+}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -572,7 +583,7 @@ function showDailyTasks(){
  tasks?.focus({preventScroll:true});
 }
 function header(title,desc,button='',cmd=''){return `<div class="section-head"><div><h2>${title}</h2><p>${desc}</p></div>${button?`<button class="btn" data-action="${cmd}">＋ ${button}</button>`:''}</div>`}
-function table(headers,rows){return `<div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}" class="empty">Nenhum registro encontrado. Utilize o botão de cadastro para começar.</td></tr>`}</tbody></table></div></div>`}
+function table(headers,rows){const label=i=>String(headers[i]).replace(/<[^>]*>/g,'').replace(/"/g,'');return `<div class="panel"><div class="table-wrap"><table class="data-table cards"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td data-label="${label(i)}">${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}" class="empty">Nenhum registro encontrado. Utilize o botão de cadastro para começar.</td></tr>`}</tbody></table></div></div>`}
 const act=(type,item)=>type==='facilities'&&upper(item.type)==='GAIOLA'&&!item.cageStockId
  ?`<div class="actions"><button class="btn small" data-link-cage="${esc(item.id)}">Vincular ao Estoque</button>
  <button class="btn secondary small" data-edit="facilities" data-id="${esc(item.id)}">Editar</button>
@@ -637,7 +648,7 @@ function birds(){
  <div class="plantel-table">${table(['Ave','Anilha','Sexo','Pai / Mãe','Situação','Manejo','Ações'],rows)}</div>
  <div class="bird-cards">${found.map(b=>`<article class="panel bird-card">${birdIdentity(b)}
  <p><strong>Anilha</strong> ${esc(b.ring||'—')} · ${esc(b.sex||'—')}${birdCage(b.id)?' · '+esc(birdCage(b.id).name):''}</p>
- <details><summary>Dados da ave</summary>${birdDetails(b)}
+ <button class="btn secondary" type="button" data-audio-bird="${esc(b.id)}">Analisar canto</button><details><summary>Dados da ave</summary>${birdDetails(b)}
  <p>Pai: ${esc(birdName(findAncestor(b.father)))} · Mãe: ${esc(birdName(findAncestor(b.mother)))}</p>
  <p>Situação: ${esc(b.status||'—')} · Manejo: ${esc(b.condition||'—')}</p></details></article>`).join('')||(provisional?'':'<p class="empty">Nenhuma ave encontrada.</p>')}</div>`;
 }
