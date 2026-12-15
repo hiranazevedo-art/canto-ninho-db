@@ -1,4 +1,4 @@
-const CACHE='canto-ninho-v77-relatorio-do-marcador';
+const CACHE='canto-ninho-v78-relatorio-por-periodo';
 const ASSETS=['./','./index.html','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
  './images/caboclinho.png','./images/azulao.png','./sync-core.js?v=22','./canto-audio.js','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js','./vendor/pdfjs.min.js','./vendor/pdfjs.worker.min.js'];
 self.addEventListener('install',event=>{

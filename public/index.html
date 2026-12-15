@@ -2227,7 +2227,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="print">Imprimir / salvar PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">PDF disponível via impressão do navegador. CSV contém dados do módulo escolhido.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v77 · Relatório do marcador</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label>Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v78 · Relatório por período</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label>Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -5617,11 +5617,16 @@ function songSessionTotals(sessions){
  }
  return {...totals,average:totals.cantos?totals.total/totals.cantos:0};
 }
-function songMarkerReport(bird){
+function markerSessionsInPeriod(sessions,from='',to=''){
+ if(from&&to&&from>to)return [];
+ return sessions.filter(session=>(!from||session.date>=from)&&(!to||session.date<=to))
+  .sort((a,b)=>b.startedAt.localeCompare(a.startedAt));
+}
+function songMarkerReport(bird,from='',to=''){
  const jsPDF=globalThis.jspdf?.jsPDF;
  if(!jsPDF)return toast('Exportação em PDF indisponível. Reabra o aplicativo e tente novamente.');
- const sessions=[...(bird.songSessions||[])].sort((a,b)=>b.startedAt.localeCompare(a.startedAt));
- if(!sessions.length)return toast('Esta ave ainda não tem sessões do marcador.');
+ const sessions=markerSessionsInPeriod(bird.songSessions||[],from,to);
+ if(!sessions.length)return toast('Nenhuma sessão do marcador no período selecionado.');
  const data=songSessionTotals(sessions);
  const rows=sessions.map(session=>{
   const {total,longest}=songStats(session.bouts),count=session.bouts.length;
@@ -5629,7 +5634,8 @@ function songMarkerReport(bird){
    count?songDuration(total/count):'—',count?songDuration(longest):'—',session.notes||''];
  });
  const details=['Ave: '+birdName(bird),'Espécie: '+(birdSpeciesLabel(bird)||bird.scientific||'não informada'),
-  'Anilha: '+(bird.ring||'não informada')];
+  'Anilha: '+(bird.ring||'não informada'),
+  'Período: '+(from&&to?fmtDate(from)+' a '+fmtDate(to):from?'desde '+fmtDate(from):to?'até '+fmtDate(to):'Todas as datas')];
  const summary=sessions.length+' sessões · '+data.cantos+' cantos · Tempo de observação: '+songTime(data.observed)
   +' · Tempo cantando: '+songDuration(data.total)+' · Duração média: '+(data.cantos?songDuration(data.average):'—');
  try{
@@ -5638,22 +5644,51 @@ function songMarkerReport(bird){
    .save('sessoes-marcador-'+slugOfCage(birdName(bird))+'.pdf');
  }catch(error){toast('Não foi possível gerar o relatório: '+error.message);}
 }
+function markerPeriod(section){
+ return [section.querySelector('[data-marker-from]').value,section.querySelector('[data-marker-to]').value];
+}
+function updateMarkerPeriod(section){
+ const bird=findBird(section.dataset.markerPeriod);
+ if(!bird)return;
+ const [from,to]=markerPeriod(section);
+ section.querySelector('[data-marker-results]').innerHTML=from&&to&&from>to?
+  '<p>A data inicial deve ser igual ou anterior à data final.</p>':
+  markerSessionResults(markerSessionsInPeriod(bird.songSessions||[],from,to));
+}
+document.addEventListener('change',event=>{
+ if(event.target.matches('[data-marker-from],[data-marker-to]'))updateMarkerPeriod(event.target.closest('[data-marker-period]'));
+});
 document.addEventListener('click',event=>{
- const button=event.target.closest('[data-song-marker-report]');
+ const button=event.target.closest('[data-song-marker-report],[data-marker-clear]');
  if(!button)return;
- const bird=findBird(button.dataset.songMarkerReport);
- if(bird)songMarkerReport(bird);
+ const section=button.closest('[data-marker-period]');
+ if(!section)return;
+ if(button.hasAttribute('data-marker-clear')){
+  section.querySelector('[data-marker-from]').value='';
+  section.querySelector('[data-marker-to]').value='';
+  return updateMarkerPeriod(section);
+ }
+ const bird=findBird(section.dataset.markerPeriod);
+ if(bird)songMarkerReport(bird,...markerPeriod(section));
 });
 function songHistory(bird){
- const sessions=bird.songSessions||[],totals=songSessionTotals(sessions);
+ const sessions=markerSessionsInPeriod(bird.songSessions||[]);
  return `<section class="panel">
   <h4>Gravações de áudio</h4><p>Ouça as gravações salvas neste navegador e consulte as análises.</p>
   <div class="actions"><button class="btn" type="button" data-song-history="${esc(bird.id)}" data-song-from-profile>Histórico de gravações</button><button class="btn secondary" type="button" data-audio-bird="${esc(bird.id)}" data-song-from-profile>Gravar ou importar áudio</button></div>
- </section><section class="panel">
+ </section><section class="panel" data-marker-period="${esc(bird.id)}">
   <h4>Sessões do marcador</h4><p>Registre a contagem e a duração dos cantos durante uma observação.</p>
-  <div class="actions"><button class="btn secondary" type="button" data-song-bird="${esc(bird.id)}">Abrir marcador de canto</button>
-   ${sessions.length?`<button class="btn secondary" type="button" data-song-marker-report="${esc(bird.id)}">Baixar relatório do marcador em PDF</button>`:''}
-  </div>
+  <button class="btn secondary" type="button" data-song-bird="${esc(bird.id)}">Abrir marcador de canto</button>
+  ${sessions.length?`<div class="form-grid">
+   <label>Data inicial <input type="date" data-marker-from></label>
+   <label>Data final <input type="date" data-marker-to></label>
+  </div><button type="button" class="btn secondary small" data-marker-clear>Limpar datas</button>`:''}
+  <div data-marker-results>${markerSessionResults(sessions)}</div>
+ </section>`;
+}
+function markerSessionResults(sessions){
+ const totals=songSessionTotals(sessions);
+ return `${sessions.length?'<button class="btn secondary" type="button" data-song-marker-report>Baixar relatório do marcador em PDF</button>':''}
   ${sessions.length?`<dl class="song-summary">
     <div><dt>Sessões salvas</dt><dd>${sessions.length}</dd></div>
     <div><dt>Cantos registrados</dt><dd>${totals.cantos}</dd></div>
@@ -5662,13 +5697,13 @@ function songHistory(bird){
     <div><dt>Duração média por canto</dt><dd>${totals.cantos?songDuration(totals.average):'—'}</dd></div>
     <div><dt>Canto mais longo</dt><dd>${totals.cantos?songDuration(totals.longest):'—'}</dd></div>
    </dl>`:''}
-  ${sessions.length?`<ul class="mini-list">${[...sessions].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)).map(session=>{
+  ${sessions.length?`<ul class="mini-list">${sessions.map(session=>{
    const {total,longest}=songStats(session.bouts);
    return `<li><span><strong>${fmtDate(session.date)} · ${session.bouts.length} ${session.bouts.length===1?'canto':'cantos'}</strong><br>
     Observação: ${songTime(session.observedMs)} · Tempo cantando: ${songDuration(total)}
     · Média: ${songDuration(session.bouts.length?total/session.bouts.length:0)} · Mais longo: ${songDuration(longest)}
     ${session.notes?`<br>${esc(session.notes)}`:''}</span></li>`;
-  }).join('')}</ul>`:'<p>Nenhuma sessão registrada.</p>'}</section>`;
+  }).join('')}</ul>`:'<p>Nenhuma sessão registrada no período.</p>'}`;
 }
 function cantoPanelContext(){
  return {modal,esc,birdName,birdSpeciesLabel,account:activeAccount,birds:db.birds};
