@@ -103,6 +103,37 @@ function compare(rec,ref,extras=[]){
 }
 if(typeof module!=='undefined'){module.exports={analyze,compare,comparisonSeries,validateAudioPackage};return;}
 
+if(typeof document==='undefined'){
+ const analyzed=[];
+ self.onmessage=({data})=>{
+  try{
+   if(data===null){self.postMessage({comparison:compare(analyzed[0],analyzed[1],analyzed.slice(2))});return;}
+   const result=analyze(data);
+   const detailed=analyzed.length<2;
+   const {spec,...summary}=result;
+   analyzed.push(summary);
+   self.postMessage(detailed?{...summary,spec,x:data}:{});
+  }catch{self.postMessage({error:'Não foi possível processar o áudio.'});}
+ };
+ return;
+}
+const audioScript=document.currentScript.src;
+function workerRequest(worker,data,signal){
+ return new Promise((resolve,reject)=>{
+  signal.throwIfAborted();
+  function settle(callback,value){
+   worker.onmessage=worker.onerror=worker.onmessageerror=null;
+   signal.removeEventListener('abort',abort);
+   callback(value);
+  }
+  const abort=()=>settle(reject,signal.reason);
+  worker.onmessage=({data})=>data.error?settle(reject,Error(data.error)):settle(resolve,data);
+  worker.onerror=worker.onmessageerror=()=>settle(reject,Error('Análise indisponível. Recarregue o aplicativo e tente novamente.'));
+  signal.addEventListener('abort',abort,{once:true});
+  try{worker.postMessage(data,data?[data.buffer]:[]);}catch(error){settle(reject,error);}
+ });
+}
+
 let dbp,activeAccount;
 const open=()=>{const name='canto_audio_'+(activeAccount||'owner');if(dbp?.name!==name){
  const p=new Promise((ok,no)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});dbp={name,p};}return dbp.p;};
@@ -293,19 +324,52 @@ async function openPanel(bird,app){
  modal('Gravações e análise de canto',`<div id="ca"><p><strong>${esc(birdName(bird))}</strong> · ${esc([birdSpeciesLabel(bird),bird.ring].filter(Boolean).join(' · '))}</p>
  <p class="helper">Áudios e avaliações ficam <strong>só neste aparelho</strong>: não vão para a nuvem nem para o backup JSON. Baixe o que for importante.</p>
  <label>Descrição<input data-desc maxlength="80"></label><div class="actions"><button type="button" class="btn" data-rec>Gravar canto</button><button type="button" class="btn secondary" data-pause hidden>Pausar</button><label class="btn secondary">Importar áudio<input type="file" accept="audio/*" data-file hidden></label><button type="button" class="btn secondary" data-hist aria-pressed="false">Históricos</button></div>
- <p role="status" data-msg></p><div data-main><div data-out></div><div data-refs></div></div><div data-list hidden></div></div>`);
+ <p role="status" data-msg></p><button type="button" class="btn secondary" data-cancel-analysis hidden>Cancelar análise</button><div data-main><div data-draft hidden></div><div data-out></div><div data-refs></div></div><div data-list hidden></div></div>`);
  const root=document.getElementById('ca'),q=s=>root.querySelector(s),say=t=>q('[data-msg]').textContent=t;
- let recorder,chosenMain,outUrl,releaseEvolution,analyzing=false;const urls=[];
+ let recorder,chosenMain,outUrl,releaseEvolution,analysis,draft,draftUrl,saving=false,openingMicrophone=false,stopMicrophone;const urls=[];
  const warn=t=>{view(false);say(t);q('[data-out]').innerHTML=`<p role="alert" style="border:2px solid #8a6414;background:#fbf2da;border-radius:12px;padding:14px">${esc(t)}</p>`;q('[data-out]').scrollIntoView({block:'center'});};
  const view=history=>{q('[data-list]').hidden=!history;q('[data-main]').hidden=history;q('[data-hist]').setAttribute('aria-pressed',history);q('[data-hist]').textContent=history?'← Voltar':'Históricos';};
  const player=blob=>{const u=URL.createObjectURL(blob);urls.push(u);return `<audio controls src="${u}" style="width:100%"></audio><a href="${u}" download="canto.${(blob.type.split(/[/;]/)[1]||'audio')}">Baixar</a>`;};
- async function add(blob){
-  try{view(false);q('[data-out]').innerHTML='';say('Processando…');let x=null,channels=null,warn='';
-   try{({x,channels}=await decode(blob));}catch(e){if(!e.decode)throw e;warn=' O arquivo original foi guardado, mas não pode ser analisado: '+e.message+'. Converta para WAV e importe de novo.';}
-   const id=crypto.randomUUID();await put({id,kind:'rec',birdId:bird.id,at:new Date().toISOString(),desc:q('[data-desc]')?.value||'',duration:x?x.length/SR:null,type:blob.type,size:blob.size,channels,blob,evaluations:[]});
-   say('Gravação salva.'+warn+' ');await list();
-   if(x)q('[data-msg]').insertAdjacentHTML('beforeend',`<button type="button" class="btn" data-run="${id}">Analisar agora</button>`);
-  }catch(e){say('Não foi possível salvar: '+(e.message||'formato de áudio não suportado'));}
+ function resetDraft(){
+  if(draftUrl)URL.revokeObjectURL(draftUrl);
+  draft=draftUrl=null;
+  q('[data-draft]').replaceChildren();
+  q('[data-draft]').hidden=true;
+ }
+ function review(blob){
+  if(!root.isConnected)return;
+  if(!blob.size)return say('Nenhum áudio foi capturado. Tente novamente.');
+  if(blob.size>AUDIO_LIMIT)return say('Use um áudio de até 12 MB.');
+  if(draft&&!confirm('Substituir o áudio ainda não salvo?'))return;
+  resetDraft();draft=blob;draftUrl=URL.createObjectURL(blob);view(false);
+  const panel=q('[data-draft]');panel.hidden=false;
+  panel.innerHTML=`<h4>Ouvir antes de salvar</h4><audio controls preload="metadata" aria-label="Prévia do áudio" src="${draftUrl}"></audio><div class="actions"><button class="btn" type="button" data-save-audio>Salvar áudio</button><button class="btn secondary" type="button" data-discard-audio>Descartar áudio</button></div>`;
+  panel.querySelector('audio').onerror=()=>say('Este navegador não conseguiu reproduzir a prévia. Você pode guardar o original ou importar um arquivo WAV.');
+  say('Áudio pronto para revisão.');
+ }
+ async function saveDraft(){
+  if(!draft||saving)return;
+  saving=true;
+  const blob=draft,desc=q('[data-desc]').value;
+  q('[data-save-audio]').disabled=q('[data-discard-audio]').disabled=true;
+  const id=crypto.randomUUID();let x=null,channels=null,hint='';
+  try{
+   say('Preparando áudio…');
+   try{({x,channels}=await decode(blob));}catch(error){
+    if(!error.decode)throw error;
+    hint=' Para analisar, converta o áudio para WAV e importe novamente.';
+   }
+   if(!root.isConnected)return;
+   await put({id,kind:'rec',birdId:bird.id,at:new Date().toISOString(),desc,duration:x?x.length/SR:null,type:blob.type,size:blob.size,channels,blob,evaluations:[]});
+   resetDraft();say('Áudio salvo no histórico.'+hint);
+   if(x)q('[data-msg]').insertAdjacentHTML('beforeend',` <button type="button" class="btn" data-run="${id}">Analisar agora</button>`);
+   await list();
+  }catch(error){
+   say(draft?'Não foi possível salvar: '+error.message:'Áudio salvo. Reabra o histórico para atualizar a lista.');
+  }finally{
+   saving=false;
+   if(draft)q('[data-save-audio]').disabled=q('[data-discard-audio]').disabled=false;
+  }
  }
  async function list(){
   const items=await all();urls.splice(0).forEach(URL.revokeObjectURL);
@@ -320,29 +384,37 @@ async function openPanel(bird,app){
   releaseEvolution?.();releaseEvolution=showEvolution(q('[data-series]'),groups,app,bird);
 
  }
- async function run(rec){
+ async function run(rec,signal){
   const items=await all(),chosen=[...root.querySelectorAll('[data-use]:checked')].map(c=>items.find(i=>i.id===c.dataset.use));
   const mains=chosen.filter(r=>r?.main&&r.active);
   if(!mains.length)return warn('Não há referência principal ativa para esta espécie. Cadastre uma gravação como referência principal.');
-  view(false);const main=mains[0],extras=chosen.filter(r=>r&&!r.main&&r.active&&r.profile===main.profile),analyses=[];
-  for(const item of [rec,main,...extras]){
-   if(!root.isConnected)return;
-   say('Analisando áudio '+(analyses.length+1)+' de '+(extras.length+2)+'…');
-   await new Promise(resolve=>setTimeout(resolve,0));
-   if(!root.isConnected)return;
-   const {x}=await decode(item.blob);
-   const result=analyze(x);
-   analyses.push(analyses.length<2?{x,...result}:{elements:result.elements});
-  }
-  if(!root.isConnected)return;
-  const [a,b,...c]=analyses;
-  const auto=compare(a,b,c),pct=v=>Math.round(v*100)+'%',out=q('[data-out]');
+  view(false);
+  const main=mains[0],extras=chosen.filter(r=>r&&!r.main&&r.active&&r.profile===main.profile);
+  const inputs=[rec,main,...extras],details=[];
+  signal.throwIfAborted();
+  const worker=new Worker(audioScript);
+  let auto;
+  try{
+   for(const [index,item] of inputs.entries()){
+    say('Preparando áudio '+(index+1)+' de '+inputs.length+'…');
+    const {x}=await decode(item.blob);
+    signal.throwIfAborted();
+    say('Analisando áudio '+(index+1)+' de '+inputs.length+'…');
+    const result=await workerRequest(worker,x,signal);
+    if(index<2)details.push(result);
+   }
+   say('Comparando os trechos…');
+   ({comparison:auto}=await workerRequest(worker,null,signal));
+  }finally{worker.terminate();}
+  signal.throwIfAborted();
+  q('[data-cancel-analysis]').hidden=true;
+  const [a,b]=details,pct=v=>Math.round(v*100)+'%',out=q('[data-out]');
   const found=auto.items.filter(i=>i.found).length,issues=[...a.problems.map(t=>'na gravação: '+t),...b.problems.map(t=>'na referência: '+t)];
   const [icon,color,bg,title]={COMPLETO:['✓','#2e6b45','#e7f3ea',VERDICT.COMPLETO],PARCIAL:['✕','#9b3b2f','#fbeae6',VERDICT.PARCIAL],INCONCLUSIVO:['!','#8a6414','#fbf2da','Não foi possível avaliar']}[auto.result];
   const bar=(t,v)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${t}</span><strong>${pct(v)}</strong></div><div style="height:8px;border-radius:8px;background:#e6dfd1"><div style="height:8px;border-radius:8px;width:${pct(v)};background:${color}"></div></div></div>`;
   out.innerHTML=`<div style="border:2px solid ${color};border-radius:16px;overflow:hidden;margin:12px 0">
   <div style="background:${bg};color:${color};text-align:center;padding:18px 12px"><div style="width:64px;height:64px;line-height:64px;margin:auto;border-radius:50%;background:${color};color:#fff;font-size:34px;font-weight:bold">${icon}</div><h3 style="margin:10px 0 4px;color:${color}">${title}</h3><div>${esc(birdName(bird))} · anilha ${esc(bird.ring||'não informada')}</div></div>
-  <div style="padding:14px"><p>Gravação analisada:</p><audio controls data-played style="width:100%"></audio>${auto.result==='INCONCLUSIVO'?`<p>${esc(issues.join('; '))}. Grave novamente, perto da ave e em lugar silencioso.</p>`:`<p style="text-align:center"><strong>${found} de ${auto.items.length}</strong> trechos semelhantes${found&&auto.sequence<1?', fora de ordem':''}</p>
+  <div style="padding:14px"><p>Gravação analisada:</p><audio controls data-played style="width:100%"></audio>${auto.result==='INCONCLUSIVO'?`<p>${esc(issues.join('; '))}. Se o problema está na gravação, tente captar um trecho mais longo perto da ave e em local silencioso. Se está na referência, selecione ou importe outra.</p>`:`<p style="text-align:center"><strong>${found} de ${auto.items.length}</strong> trechos semelhantes${found&&auto.sequence<1?', fora de ordem':''}</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${auto.items.map(i=>`<span title="Trecho ${i.n}: ${i.found?'semelhante':'sem correspondência'}" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid ${i.found?'#2e6b45':'#9b3b2f'};background:${i.found?'#2e6b45':'transparent'};color:${i.found?'#fff':'#9b3b2f'}">${i.n}</span>`).join('')}</div>
   ${bar('Trechos semelhantes',auto.completeness)}${bar('Ordem',auto.sequence)}${bar('Semelhança dos trechos encontrados',auto.acoustic)}`}
   <p class="helper">Resultado automático, ainda não validado com cantos reais. Referência: ${esc(main.desc)}.</p>
@@ -370,24 +442,35 @@ async function openPanel(bird,app){
  root.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   try{
+   if('cancelAnalysis' in d)return analysis?.abort();
+   if('saveAudio' in d)return await saveDraft();
+   if('discardAudio' in d&&!saving){resetDraft();return say('Áudio descartado.');}
    if('hist' in d)return view(q('[data-list]').hidden);
    if('rec' in d){view(false);}
    if('pause' in d){const p=recorder.state==='paused';p?recorder.resume():recorder.pause();b.textContent=p?'Pausar':'Continuar';return;}
    if('rec' in d){
     if(recorder?.state&&recorder.state!=='inactive')return recorder.stop();
+    if(saving||analysis||openingMicrophone)return;
+    if(draft)return say('Salve ou descarte o áudio em revisão antes de gravar outro.');
     if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder)return warn('Gravação indisponível neste navegador. Importe um arquivo de áudio.');
-    b.disabled=true;const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).finally(()=>b.disabled=false);
-    const stop=()=>stream.getTracks().forEach(t=>t.stop());if(!root.isConnected)return stop();
+    openingMicrophone=true;b.disabled=true;const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).finally(()=>{openingMicrophone=false;b.disabled=false;});
+    const stop=()=>stream.getTracks().forEach(t=>t.stop());if(!root.isConnected)return stop();stopMicrophone=stop;
     const chunks=[];try{recorder=new MediaRecorder(stream);}catch(error){stop();throw error;}let ms=0;
     const timer=setInterval(()=>{if(recorder.state==='recording'){ms+=250;say('Gravando: '+(ms/1000).toFixed(0)+' s');}if((!root.isConnected||ms>=120000)&&recorder.state!=='inactive')recorder.stop();},250);
     recorder.ondataavailable=v=>chunks.push(v.data);
-    recorder.onstop=()=>{clearInterval(timer);stop();b.textContent='Gravar canto';q('[data-pause]').hidden=true;add(new Blob(chunks,{type:recorder.mimeType}));};
+    recorder.onstop=()=>{clearInterval(timer);stop();stopMicrophone=null;b.textContent='Gravar canto';q('[data-pause]').hidden=true;q('[data-pause]').textContent='Pausar';review(new Blob(chunks,{type:recorder.mimeType}));};
     try{recorder.start();}catch(error){clearInterval(timer);stop();throw error;}b.textContent='Finalizar';q('[data-pause]').hidden=false;return;
    }
    const items=await all(),item=items.find(i=>i.id===(d.run||d.del||d.ref||d.toggle||d.mainRef||d.delRef));if(!item)return;
    if(d.delRef&&confirm('Excluir a referência "'+item.desc+'"? As avaliações já feitas continuam no histórico.')){await tx('readwrite',s=>s.delete(item.id));await list();say('Referência excluída.');}
    if(d.mainRef){for(const o of items.filter(i=>i.kind==='ref'&&i.main&&i.species===key&&i.profile===item.profile))await put({...o,main:false});await put({...item,main:true,active:true});chosenMain=item.id;await list();q('[data-out]').innerHTML='';say('Referência principal definida.');}
-   if(d.run&&!analyzing){analyzing=true;view(false);q('[data-out]').innerHTML='';try{await run(item);}finally{analyzing=false;}}
+   if(d.run&&!analysis&&!saving&&!openingMicrophone&&(!recorder||recorder.state==='inactive')){
+    analysis=new AbortController();view(false);q('[data-out]').innerHTML='';
+    q('[data-cancel-analysis]').hidden=false;
+    try{await run(item,analysis.signal);}
+    catch(error){if(analysis.signal.aborted)say('Análise cancelada. O áudio salvo continua no histórico.');else throw error;}
+    finally{analysis=null;q('[data-cancel-analysis]').hidden=true;}
+   }
    if(d.del&&confirm('Excluir este áudio? As avaliações serão mantidas.')){delete item.blob;item.deleted=true;await put(item);await list();}
    if(d.toggle){item.active=!item.active;if(item.active&&item.main&&items.some(i=>i.active&&i.main&&i.species===key&&i.profile===item.profile))item.main=false;await put(item);await list();}
    if(d.ref){
@@ -402,10 +485,10 @@ async function openPanel(bird,app){
   }catch(err){warn(err.name==='NotAllowedError'?'Microfone bloqueado. Libere a permissão no navegador ou importe um arquivo.':'Erro: '+err.message);}
  });
  root.addEventListener('change',e=>{if(e.target.name==='ca-main')chosenMain=e.target.dataset.use;});
- q('[data-file]').onchange=e=>{const f=e.target.files[0];if(f)add(f);e.target.value='';};
+ q('[data-file]').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(saving||openingMicrophone||analysis||(recorder&&recorder.state!=='inactive'))return say('Aguarde a operação atual antes de importar.');review(f);};
  const cleanup=new MutationObserver(()=>{
   if(root.isConnected)return;
-  cleanup.disconnect();releaseEvolution?.();urls.splice(0).forEach(URL.revokeObjectURL);
+  cleanup.disconnect();analysis?.abort();if(recorder&&recorder.state!=='inactive')recorder.stop();stopMicrophone?.();resetDraft();releaseEvolution?.();urls.splice(0).forEach(URL.revokeObjectURL);
   if(outUrl)URL.revokeObjectURL(outUrl);
  });
  cleanup.observe(document.body,{childList:true,subtree:true});
