@@ -330,7 +330,7 @@ function showEvolution(panel,groups,app,bird){
 async function openPanel(bird,app){
  const {modal,esc,birdName,birdSpeciesLabel}=app;activeAccount=app.account;
  const key=String(birdSpeciesLabel(bird)||bird.scientific||'').trim().toLowerCase();
- modal('Gravações e análise de canto',`<div id="ca"><p><strong>${esc(birdName(bird))}</strong> · ${esc([birdSpeciesLabel(bird),bird.ring].filter(Boolean).join(' · '))}</p>
+ modal('Gravações e análise de canto',`<div id="ca">${app.backToProfile?'<button type="button" class="btn secondary small" data-back-to-profile>Voltar à ficha da ave</button>':''}<p><strong>${esc(birdName(bird))}</strong> · ${esc([birdSpeciesLabel(bird),bird.ring].filter(Boolean).join(' · '))}</p>
  <p class="helper">Áudios e avaliações ficam <strong>só neste aparelho</strong>: não vão para a nuvem nem para o backup JSON. Baixe o que for importante.</p>
  <label>Descrição<input data-desc maxlength="80"></label><div class="actions"><button type="button" class="btn" data-rec>Gravar canto</button><button type="button" class="btn secondary" data-pause hidden>Pausar</button><label class="btn secondary">Importar áudio<input type="file" accept="audio/*" data-file hidden></label><button type="button" class="btn secondary" data-hist aria-pressed="false">Históricos</button></div>
  <p role="status" data-msg></p><button type="button" class="btn secondary" data-cancel-analysis hidden>Cancelar análise</button><div data-main><div data-draft hidden></div><div data-out></div><div data-refs></div></div><div data-list hidden></div></div>`);
@@ -474,6 +474,11 @@ async function openPanel(bird,app){
  root.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   try{
+   if('backToProfile' in d){
+    if(saving||openingMicrophone||recorder&&recorder.state!=='inactive')return say('Conclua a gravação ou o salvamento antes de voltar.');
+    if(draft&&!confirm('Voltar à ficha e descartar o áudio ainda não salvo?'))return;
+    return app.backToProfile();
+   }
    if('cancelAnalysis' in d)return analysis?.abort();
    if('saveAudio' in d)return await saveDraft();
    if('discardAudio' in d&&!saving){resetDraft();return say('Áudio descartado.');}
