@@ -1,7 +1,43 @@
 /* Canto & Ninho: gravação e análise acústica. Os dados ficam só neste aparelho (IndexedDB próprio). */
 (()=>{
-const SR=22050,N=1024,HOP=256,METHOD='acustico-v1 (não validado)';
-const VERDICT={COMPLETO:'✅ Cantando de acordo com a referência',PARCIAL:'❌ Não está de acordo com a referência',INCONCLUSIVO:'⚠️ Não foi possível avaliar esta gravação'};
+const SR=22050,N=1024,HOP=256,METHOD='acustico-v3 (não validado)';
+const AUDIO_LIMIT=12*1024*1024, PACKAGE_LIMIT=80*1024*1024;
+const VERDICT={COMPLETO:'Trechos semelhantes em sequência',PARCIAL:'Correspondências parciais ou fora de ordem',INCONCLUSIVO:'Comparação inconclusiva'};
+function comparisonSeries(records){
+ const groups=new Map();
+ for(const rec of records)for(const result of rec.evaluations){
+  if(!result.refId||!result.method||!result.auto.items.length||result.auto.result==='INCONCLUSIVO')continue;
+  const key=JSON.stringify([result.refId,result.refProfile||'',result.refVersion||'',result.method,[...(result.extraIds||[])].sort()]);
+  if(!groups.has(key))groups.set(key,new Map());
+  const group=groups.get(key),previous=group.get(rec.id);
+  if(!previous||result.at>=previous.result.at)group.set(rec.id,{rec,result});
+ }
+ return [...groups.values()].map(group=>[...group.values()].sort((a,b)=>a.rec.at.localeCompare(b.rec.at)))
+  .sort((a,b)=>b.at(-1).result.at.localeCompare(a.at(-1).result.at));
+}
+function validateAudioPackage(data){
+ const validDate=v=>typeof v==='string'&&Number.isFinite(Date.parse(v));
+ const text=v=>typeof v==='string';
+ if(data?.app!=='canto-audio'||!Array.isArray(data.items)||data.items.length>5000)throw Error('Arquivo de áudio inválido ou grande demais.');
+ const seen=new Set();
+ return data.items.map(item=>{
+  if(!item||!text(item.id)||!item.id.trim()||seen.has(item.id)||!validDate(item.at)||!text(item.desc))
+   throw Error('Identificador repetido ou registro de áudio inválido.');
+  seen.add(item.id);
+  if(item.kind==='rec'){
+   if(!text(item.birdId)||!item.birdId||!(item.duration==null||Number.isFinite(item.duration)&&item.duration>=0)||
+      !Array.isArray(item.evaluations)||!item.evaluations.every(v=>v&&validDate(v.at)&&(!v.extraIds||Array.isArray(v.extraIds)&&v.extraIds.every(text))&&v.auto&&Object.hasOwn(VERDICT,v.auto.result)&&Array.isArray(v.auto.items)&&v.auto.items.every(i=>i&&typeof i.found==='boolean')))
+    throw Error('Gravação ou avaliação inválida.');
+  }else if(item.kind!=='ref'||!text(item.species)||!text(item.profile)||!text(item.by)){
+   throw Error('Referência de canto inválida.');
+  }
+  if(item.kind==='rec'&&item.deleted===true&&!item.blob)return {...item};
+  const match=typeof item.blob==='string'&&/^data:((?:audio|video)\/[a-z0-9.+-]+|application\/octet-stream)(?:;[a-z0-9.+_-]+=[a-z0-9.+_, -]+)*;base64,([a-z0-9+/=]+)$/i.exec(item.blob);
+  if(!match||match[2].length>Math.ceil(PACKAGE_LIMIT/3)*4)throw Error('Arquivo de áudio interno inválido.');
+  let bytes;try{bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));}catch{throw Error('Áudio codificado incorretamente.');}
+  return {...item,blob:new Blob([bytes],{type:match[1]})};
+ });
+}
 const mean=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
 function spectrum(x,start){
  const re=new Float64Array(N),im=new Float64Array(N);
@@ -65,18 +101,110 @@ function compare(rec,ref,extras=[]){
   completeness:items.length?found.size/items.length:0,sequence:found.size?Math.min(1,ordered/found.size):0,
   acoustic:mean([...found.values()].map(p=>p.s)),clarity:rec.snr,regularity:rec.cv};
 }
-if(typeof module!=='undefined'){module.exports={analyze,compare};return;}
+if(typeof module!=='undefined'){module.exports={analyze,compare,comparisonSeries,validateAudioPackage};return;}
 
 let dbp,activeAccount;
 const open=()=>{const name='canto_audio_'+(activeAccount||'owner');if(dbp?.name!==name){
  const p=new Promise((ok,no)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});dbp={name,p};}return dbp.p;};
 const tx=async(mode,fn)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('items',mode),r=fn(t.objectStore('items'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error||Error('Falha ao salvar'));});};
 const all=()=>tx('readonly',s=>s.getAll()),put=v=>tx('readwrite',s=>s.put(v));
+async function restoreAudio(items){
+ const database=await open();
+ return new Promise((resolve,reject)=>{
+  const transaction=database.transaction('items','readwrite'),store=transaction.objectStore('items');
+  const keys=store.getAllKeys();let added=0;
+  keys.onsuccess=()=>{
+   try{
+    const existing=new Set(keys.result);
+    for(const item of items)if(!existing.has(item.id)){store.add(item);added++;}
+   }catch{transaction.abort();}
+  };
+  transaction.oncomplete=()=>resolve(added);
+  transaction.onabort=()=>reject(transaction.error||Error('A restauração foi cancelada.'));
+ });
+}
+function readDataURL(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(reader.error||Error('Não foi possível ler um áudio.'));
+  reader.onabort=()=>reject(Error('Leitura interrompida.'));
+  reader.readAsDataURL(blob.type?blob:blob.slice(0,blob.size,'application/octet-stream'));
+ });
+}
+async function exportAudio(){
+ const records=await all(), size=records.reduce((sum,r)=>sum+(r.blob?.size||0),0);
+ if(size>PACKAGE_LIMIT*.74)throw Error('O pacote excede 80 MB após codificação. Baixe os áudios individualmente no histórico.');
+ const items=[];
+ for(const r of records)items.push(r.blob?{...r,blob:await readDataURL(r.blob)}:r);
+ const file=new Blob([JSON.stringify({app:'canto-audio',version:1,items})],{type:'application/json'});
+ if(file.size>PACKAGE_LIMIT)throw Error('O pacote excede 80 MB.');
+ const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='canto-ninho-audios-'+new Date().toISOString().slice(0,10)+'.json';
+ a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);return items.length;
+}
+function copyTime(kind,set=false){
+ const key='canto_copy_'+kind+'_'+(activeAccount||'owner');
+ try{
+  if(set)localStorage.setItem(key,new Date().toISOString());
+  const at=localStorage.getItem(key);
+  return at?new Date(at).toLocaleString('pt-BR'):'nenhum download registrado neste navegador';
+ }catch{return 'histórico de downloads indisponível';}
+}
+function bindCopies(root,app,refresh=()=>{}){
+ const status=root.querySelector('[data-copy-status]'),preview=root.querySelector('[data-copy-preview]');
+ const download=root.querySelector('[data-export]'),file=root.querySelector('[data-restore]');
+ let operation=false;
+ const say=t=>status.textContent=t;
+ download.onclick=async()=>{
+  if(operation)return;operation=true;download.disabled=true;
+  try{const count=await exportAudio();copyTime('audio',true);say('Download iniciado para '+count+' registros. Confira o arquivo baixado.');}
+  catch(error){say(error.message);}
+  finally{operation=false;download.disabled=false;}
+ };
+ file.onchange=async()=>{
+  const input=file.files[0];file.value='';if(!input||operation)return;
+  operation=true;preview.replaceChildren();say('Conferindo o pacote…');
+  try{
+   if(input.size>PACKAGE_LIMIT)throw Error('Use um pacote de até 80 MB.');
+   const items=validateAudioPackage(JSON.parse(await input.text()));
+   const existing=new Set((await all()).map(i=>i.id));
+   const birds=new Set(app.birds.map(b=>b.id));
+   const missing=items.filter(i=>!existing.has(i.id)&&i.kind==='rec'&&!birds.has(i.birdId));
+   const ready=items.filter(i=>!existing.has(i.id)&&(i.kind==='ref'||birds.has(i.birdId)));
+   say(ready.length+' novos · '+items.filter(i=>existing.has(i.id)).length+' já existentes · '+missing.length+' sem ave correspondente.');
+   if(missing.length)preview.append('Restaure os cadastros correspondentes primeiro para importar essas gravações. ');
+   if(!ready.length)return;
+   const confirm=document.createElement('button');confirm.type='button';confirm.className='btn';confirm.textContent='Confirmar restauração dos registros encontrados';
+   const cancel=document.createElement('button');cancel.type='button';cancel.className='btn secondary';cancel.textContent='Cancelar';
+   cancel.onclick=()=>{preview.replaceChildren();say('Restauração cancelada.');};
+   confirm.onclick=async()=>{
+    if(operation)return;operation=true;preview.replaceChildren();
+    try{say(await restoreAudio(ready)+' registros restaurados.');}
+    catch(error){say('Restauração cancelada: '+error.message);return;}
+    finally{operation=false;}
+    try{await refresh();}catch{say('Registros restaurados. Reabra o histórico para atualizar a lista.');}
+   };
+   preview.append(confirm,cancel);
+  }catch(error){say('Cópia recusada: '+error.message);}
+  finally{operation=false;}
+ };
+}
+const copyControls=()=>`<div class="actions"><button type="button" class="btn secondary" data-export>Baixar pacote de áudios</button><label>Restaurar pacote de áudios <input type="file" accept=".json,application/json" data-restore></label></div><p role="status" data-copy-status></p><div class="actions" data-copy-preview></div>`;
+function openCopies(app){
+ activeAccount=app.account;
+ app.modal('Cópias de segurança',`<h3>Cadastros do criadouro</h3><p role="status">${app.esc(app.syncStatus)}</p><p id="cantoCopyState">Último download dos cadastros: ${app.esc(copyTime('data'))}.</p>
+ <div class="actions"><button type="button" class="btn" id="cantoCopyData">Baixar cadastros</button><button type="button" class="btn secondary" id="cantoImportData">Importar cadastros</button></div>
+ <h3>Áudios, referências e avaliações</h3><p>Último download dos áudios: ${app.esc(copyTime('audio'))}.</p><p>Ficam neste navegador. Para mudar de aparelho, restaure os cadastros primeiro e depois o pacote de áudios.</p><div id="cantoCopyPanel">${copyControls()}</div>`);
+ document.getElementById('cantoCopyData').onclick=()=>{app.backup();document.getElementById('cantoCopyState').textContent='Último download dos cadastros: '+copyTime('data',true)+'. Confira o arquivo baixado.';};
+ document.getElementById('cantoImportData').onclick=app.importData;
+ bindCopies(document.getElementById('cantoCopyPanel'),app);
+}
 async function realType(blob){
  const t=String.fromCharCode(...new Uint8Array(await blob.slice(0,12).arrayBuffer()));
  return t.startsWith('OggS')?'conteúdo OGG/Opus, comum em áudio do WhatsApp':t.slice(4,8)==='ftyp'?'conteúdo M4A/MP4':t.startsWith('#!AMR')?'conteúdo AMR':t.startsWith('RIFF')?'conteúdo WAV':t.startsWith('ID3')||t.charCodeAt(0)===255?'parece MP3, talvez incompleto ou danificado':'formato não reconhecido';
 }
 async function decode(blob){
+ if(blob.size>AUDIO_LIMIT)throw Error('Use um áudio de até 12 MB.');
  const c=new OfflineAudioContext(1,1,SR),bytes=new Uint8Array(await blob.arrayBuffer());
  // Segunda tentativa: pula etiquetas/lixo antes do primeiro quadro MP3 (capa e metadados ID3).
  let skip=0;if(String.fromCharCode(...bytes.slice(0,3))==='ID3')skip=10+bytes.slice(6,10).reduce((n,v)=>n*128+v,0);
@@ -96,6 +224,69 @@ function draw(root,x,a){
   for(let y=0;y<90;y++){const v=Math.max(0,1+Math.log10(f[Math.floor((89-y)*N/2/90)]/max+1e-9)/3);s.fillStyle=`rgba(54,92,69,${v})`;s.fillRect(i,y,1,1);}}
 }
 
+function showEvolution(panel,groups,app,bird){
+ const {esc,birdName}=app,date=value=>new Date(value).toLocaleString('pt-BR');
+ if(!groups.length){panel.innerHTML='<p>Nenhuma comparação conclusiva no histórico.</p>';return;}
+ const label=v=>[v.refName||'Referência sem nome',v.refProfile,v.refVersion?date(v.refVersion):'',v.method,v.extraIds?.length?'Complementares: '+(v.extraNames?.join(', ')||v.extraIds.length):''].filter(Boolean).join(' · ');
+ const selected=panel.closest('#ca');
+ const pick=Math.min(Number(selected.dataset.series)||0,groups.length-1);
+ panel.innerHTML=`<h4>Evolução do canto</h4><label>Referência e método<select data-series-pick>${groups.map((g,i)=>`<option value="${i}" ${i===pick?'selected':''}>${esc(label(g.at(-1).result))} · ${g.length} gravações</option>`).join('')}</select></label><div data-series-body></div>`;
+ const body=panel.querySelector('[data-series-body]');
+ let playback=[];
+ function renderSeries(){
+  playback.splice(0).forEach(URL.revokeObjectURL);
+  const group=groups[Number(panel.querySelector('select').value)];
+  const latest=group.slice(-8);
+  const count=v=>v.auto.items.filter(i=>i.found).length;
+  const ratio=v=>count(v)+'/'+v.auto.items.length;
+  const option=(row,i)=>`<option value="${i}">${esc(date(row.rec.at))} · ${ratio(row.result)}</option>`;
+  body.innerHTML=`<p class="helper">Trechos semelhantes à referência escolhida. Método experimental.</p>
+   <div class="song-series-chart" aria-hidden="true">${latest.map(({rec,result})=>`<div><strong>${ratio(result)}</strong><i style="height:${Math.round(72*count(result)/result.auto.items.length)+2}px"></i><small>${esc(new Date(rec.at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))}</small></div>`).join('')}</div>
+   <details><summary>Ver valores do gráfico</summary><ul>${latest.map(({rec,result})=>`<li>${esc(date(rec.at))} · ${ratio(result)} trechos semelhantes</li>`).join('')}</ul></details>
+   ${group.length>1?`<h4>Comparar gravações</h4><div class="form-grid"><label>Primeira gravação<select data-first>${group.map(option).join('')}</select></label><label>Segunda gravação<select data-second>${group.map(option).join('')}</select></label></div><div data-pair></div>`:'<p>Grave outra sessão com a mesma referência para comparar datas.</p>'}`;
+  if(group.length<2)return;
+  const first=body.querySelector('[data-first]'),second=body.querySelector('[data-second]'),pair=body.querySelector('[data-pair]');
+  first.value=String(group.length-2);second.value=String(group.length-1);
+  const compareRows=()=>{
+   playback.splice(0).forEach(URL.revokeObjectURL);
+   pair.innerHTML=[group[Number(first.value)],group[Number(second.value)]].map(({rec,result})=>{
+    const audio=rec.blob?URL.createObjectURL(rec.blob):null;
+    if(audio)playback.push(audio);
+    return `<div class="panel"><strong>${esc(date(rec.at))} · ${ratio(result)} trechos semelhantes</strong><p>Trechos correspondentes: ${result.auto.items.map((item,i)=>item.found?i+1:null).filter(v=>v!==null).join(', ')||'nenhum'}.</p>${audio?`<audio aria-label="Gravação de ${esc(date(rec.at))}" controls preload="none" src="${audio}"></audio>`:'<p>Áudio indisponível neste aparelho.</p>'}</div>`;
+   }).join('');
+  };
+  first.onchange=second.onchange=compareRows;compareRows();
+  const PDF=globalThis.jspdf?.jsPDF;
+  if(PDF){
+   const button=document.createElement('button');button.type='button';button.className='btn secondary';button.textContent='Exportar comparativo em PDF';
+   button.onclick=()=>{
+    const pdf=new PDF(), lines=[
+     'Canto & Ninho · Comparação acústica experimental',
+     'Ave: '+birdName(bird)+' · Anilha: '+(bird.ring||'não informada'),
+     'Referência: '+label(group[Number(first.value)].result),
+     ...[group[Number(first.value)],group[Number(second.value)]].flatMap(({rec,result})=>[
+      date(rec.at)+' · '+ratio(result)+' trechos semelhantes',
+      'Trechos correspondentes: '+(result.auto.items.map((item,i)=>item.found?i+1:null).filter(v=>v!==null).join(', ')||'nenhum'),
+      ...(result.notes?['Observação do criador: '+result.notes]:[])
+     ]),
+     'Resultado exploratório de semelhança com a referência selecionada.'
+    ];
+    let y=18;for(const line of lines){
+     for(const part of pdf.splitTextToSize(line,176)){
+      if(y>275){pdf.addPage();y=18;}
+      pdf.text(part,17,y);y+=7;
+     }
+    }
+    pdf.save('comparativo-canto.pdf');
+   };
+   body.append(button);
+  }
+ }
+ panel.querySelector('select').onchange=e=>{selected.dataset.series=e.target.value;renderSeries();};
+ renderSeries();
+ return ()=>playback.splice(0).forEach(URL.revokeObjectURL);
+}
+
 async function openPanel(bird,app){
  const {modal,esc,birdName,birdSpeciesLabel}=app;activeAccount=app.account;
  const key=String(birdSpeciesLabel(bird)||bird.scientific||'').trim().toLowerCase();
@@ -104,7 +295,7 @@ async function openPanel(bird,app){
  <label>Descrição<input data-desc maxlength="80"></label><div class="actions"><button type="button" class="btn" data-rec>Gravar canto</button><button type="button" class="btn secondary" data-pause hidden>Pausar</button><label class="btn secondary">Importar áudio<input type="file" accept="audio/*" data-file hidden></label><button type="button" class="btn secondary" data-hist aria-pressed="false">Históricos</button></div>
  <p role="status" data-msg></p><div data-main><div data-out></div><div data-refs></div></div><div data-list hidden></div></div>`);
  const root=document.getElementById('ca'),q=s=>root.querySelector(s),say=t=>q('[data-msg]').textContent=t;
- let recorder,chosenMain,outUrl;const urls=[];
+ let recorder,chosenMain,outUrl,releaseEvolution,analyzing=false;const urls=[];
  const warn=t=>{view(false);say(t);q('[data-out]').innerHTML=`<p role="alert" style="border:2px solid #8a6414;background:#fbf2da;border-radius:12px;padding:14px">${esc(t)}</p>`;q('[data-out]').scrollIntoView({block:'center'});};
  const view=history=>{q('[data-list]').hidden=!history;q('[data-main]').hidden=history;q('[data-hist]').setAttribute('aria-pressed',history);q('[data-hist]').textContent=history?'← Voltar':'Históricos';};
  const player=blob=>{const u=URL.createObjectURL(blob);urls.push(u);return `<audio controls src="${u}" style="width:100%"></audio><a href="${u}" download="canto.${(blob.type.split(/[/;]/)[1]||'audio')}">Baixar</a>`;};
@@ -123,57 +314,80 @@ async function openPanel(bird,app){
   const mains=refs.filter(r=>r.main&&r.active);if(!mains.some(r=>r.id===chosenMain))chosenMain=mains[0]?.id;
   const when=d=>new Date(d).toLocaleString('pt-BR');
   q('[data-refs]').innerHTML=`<h4>Referências da espécie</h4>${key?'':'<p>Informe a espécie da ave para usar referências.</p>'}${refs.map(r=>`<div><strong>${r.main?'★ Principal':'Complementar'}: ${esc(r.desc||'sem nome')}</strong> · perfil ${esc(r.profile)} · ${esc(r.by)} · ${when(r.at)}${r.active?'':' (desativada)'}${player(r.blob)}<label><input type="${r.main?'radio':'checkbox'}" name="${r.main?'ca-main':'ca-extra'}" data-use="${r.id}" ${!r.active?'disabled':!r.main||r.id===chosenMain?'checked':''}> Usar na análise</label> <button type="button" class="btn secondary" data-toggle="${r.id}">${r.active?'Desativar':'Ativar'}</button> ${r.main?'':`<button type="button" class="btn" data-main-ref="${r.id}">Tornar principal</button>`} <button type="button" class="btn secondary" data-del-ref="${r.id}">Excluir</button></div>`).join('')}`;
-  const evo=recs.flatMap(r=>r.evaluations).filter(v=>v.auto.items.length&&v.auto.result!=='INCONCLUSIVO').sort((a,b)=>a.at.localeCompare(b.at)).slice(-8);
-  q('[data-list]').innerHTML=`${evo.length?`<h4>Evolução do canto</h4><div style="display:flex;gap:6px;align-items:flex-end;height:130px">${evo.map(v=>{const n=v.auto.items.filter(i=>i.found).length;return `<div style="flex:1;max-width:60px;text-align:center;font-size:12px">${n}/${v.auto.items.length}<div style="height:${Math.round(80*n/v.auto.items.length)+2}px;background:${v.auto.result==='COMPLETO'?'#2e6b45':'#9b3b2f'};border-radius:6px 6px 0 0"></div>${new Date(v.at).toLocaleDateString('pt-BR').slice(0,5)}</div>`;}).join('')}</div>`:''}
-  <div class="actions"><button type="button" class="btn secondary" data-export>Salvar cópia dos áudios</button><label class="btn secondary">Restaurar cópia<input type="file" accept=".json,application/json" data-restore hidden></label></div><h4>Históricos (${recs.length})</h4>${recs.map(r=>`<details style="border:1px solid #d9cfbd;border-radius:10px;padding:10px;margin:8px 0"><summary><strong>${when(r.at)}</strong> ${r.evaluations.length?VERDICT[r.evaluations.at(-1).auto.result].split(' ')[0]:''} · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}</summary>${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
-  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${v.manual} por ${esc(v.by)} ${esc(v.notes)}`:''}</li>`).join('')}</ul></details>`).join('')||'<p>Nenhuma gravação.</p>'}`;
+  const groups=comparisonSeries(recs);
+  q('[data-list]').innerHTML=`<div data-series></div><h4>Históricos (${recs.length})</h4>${recs.map(r=>`<details style="border:1px solid #d9cfbd;border-radius:10px;padding:10px;margin:8px 0"><summary><strong>${when(r.at)}</strong> ${r.evaluations.length?VERDICT[r.evaluations.at(-1).auto.result].split(' ')[0]:''} · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}</summary>${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
+  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${esc(v.manual)}  ${v.by?'por '+esc(v.by):''} ${esc(v.notes)}`:''}</li>`).join('')}</ul></details>`).join('')||'<p>Nenhuma gravação.</p>'}`;
+  releaseEvolution?.();releaseEvolution=showEvolution(q('[data-series]'),groups,app,bird);
+
  }
  async function run(rec){
   const items=await all(),chosen=[...root.querySelectorAll('[data-use]:checked')].map(c=>items.find(i=>i.id===c.dataset.use));
-  const mains=chosen.filter(r=>r.main);
+  const mains=chosen.filter(r=>r?.main&&r.active);
   if(!mains.length)return warn('Não há referência principal ativa para esta espécie. Cadastre uma gravação como referência principal.');
-  warn('Analisando…');const main=mains[0],extras=chosen.filter(r=>!r.main);
-  const [a,b,...c]=await Promise.all([rec,main,...extras].map(async i=>{const {x}=await decode(i.blob);return {x,...analyze(x)};}));
+  view(false);const main=mains[0],extras=chosen.filter(r=>r&&!r.main&&r.active&&r.profile===main.profile),analyses=[];
+  for(const item of [rec,main,...extras]){
+   if(!root.isConnected)return;
+   say('Analisando áudio '+(analyses.length+1)+' de '+(extras.length+2)+'…');
+   await new Promise(resolve=>setTimeout(resolve,0));
+   if(!root.isConnected)return;
+   const {x}=await decode(item.blob);
+   const result=analyze(x);
+   analyses.push(analyses.length<2?{x,...result}:{elements:result.elements});
+  }
+  if(!root.isConnected)return;
+  const [a,b,...c]=analyses;
   const auto=compare(a,b,c),pct=v=>Math.round(v*100)+'%',out=q('[data-out]');
   const found=auto.items.filter(i=>i.found).length,issues=[...a.problems.map(t=>'na gravação: '+t),...b.problems.map(t=>'na referência: '+t)];
-  const [icon,color,bg,title]={COMPLETO:['✓','#2e6b45','#e7f3ea','De acordo com a referência'],PARCIAL:['✕','#9b3b2f','#fbeae6','Não está de acordo'],INCONCLUSIVO:['!','#8a6414','#fbf2da','Não foi possível avaliar']}[auto.result];
+  const [icon,color,bg,title]={COMPLETO:['✓','#2e6b45','#e7f3ea',VERDICT.COMPLETO],PARCIAL:['✕','#9b3b2f','#fbeae6',VERDICT.PARCIAL],INCONCLUSIVO:['!','#8a6414','#fbf2da','Não foi possível avaliar']}[auto.result];
   const bar=(t,v)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${t}</span><strong>${pct(v)}</strong></div><div style="height:8px;border-radius:8px;background:#e6dfd1"><div style="height:8px;border-radius:8px;width:${pct(v)};background:${color}"></div></div></div>`;
   out.innerHTML=`<div style="border:2px solid ${color};border-radius:16px;overflow:hidden;margin:12px 0">
   <div style="background:${bg};color:${color};text-align:center;padding:18px 12px"><div style="width:64px;height:64px;line-height:64px;margin:auto;border-radius:50%;background:${color};color:#fff;font-size:34px;font-weight:bold">${icon}</div><h3 style="margin:10px 0 4px;color:${color}">${title}</h3><div>${esc(birdName(bird))} · anilha ${esc(bird.ring||'não informada')}</div></div>
-  <div style="padding:14px"><p>Gravação analisada:</p><audio controls data-played style="width:100%"></audio>${auto.result==='INCONCLUSIVO'?`<p>${esc(issues.join('; '))}. Grave novamente, perto da ave e em lugar silencioso.</p>`:`<p style="text-align:center"><strong>${found} de ${auto.items.length}</strong> notas reconhecidas${found&&auto.sequence<1?', fora de ordem':''}</p>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${auto.items.map(i=>`<span title="Nota ${i.n}: ${i.found?'reconhecida':'não reconhecida'}" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid ${i.found?'#2e6b45':'#9b3b2f'};background:${i.found?'#2e6b45':'transparent'};color:${i.found?'#fff':'#9b3b2f'}">${i.n}</span>`).join('')}</div>
-  ${bar('Notas reconhecidas',auto.completeness)}${bar('Ordem',auto.sequence)}${bar('Semelhança das notas reconhecidas',auto.acoustic)}`}
+  <div style="padding:14px"><p>Gravação analisada:</p><audio controls data-played style="width:100%"></audio>${auto.result==='INCONCLUSIVO'?`<p>${esc(issues.join('; '))}. Grave novamente, perto da ave e em lugar silencioso.</p>`:`<p style="text-align:center"><strong>${found} de ${auto.items.length}</strong> trechos semelhantes${found&&auto.sequence<1?', fora de ordem':''}</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${auto.items.map(i=>`<span title="Trecho ${i.n}: ${i.found?'semelhante':'sem correspondência'}" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid ${i.found?'#2e6b45':'#9b3b2f'};background:${i.found?'#2e6b45':'transparent'};color:${i.found?'#fff':'#9b3b2f'}">${i.n}</span>`).join('')}</div>
+  ${bar('Trechos semelhantes',auto.completeness)}${bar('Ordem',auto.sequence)}${bar('Semelhança dos trechos encontrados',auto.acoustic)}`}
   <p class="helper">Resultado automático, ainda não validado com cantos reais. Referência: ${esc(main.desc)}.</p>
   <details><summary>Ver gráficos do som</summary><p>Clareza: ${auto.clarity.toFixed(0)} dB · sons adicionais: ${auto.extra}</p><div data-viz></div></details></div></div>`;
   if(outUrl)URL.revokeObjectURL(outUrl);outUrl=URL.createObjectURL(rec.blob);out.querySelector('[data-played]').src=outUrl;
   for(const [t,d] of [['Gravação',a],['Referência principal',b]]){q('[data-viz]').append(t);draw(q('[data-viz]'),d.x,d);}
-  rec.evaluations.push({at:new Date().toISOString(),method:'acustico-v3 (não validado)',refId:main.id,refName:main.desc,extraIds:extras.map(r=>r.id),auto});
-  try{await put(rec);await list();say('Avaliação salva no histórico.');out.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){rec.evaluations.pop();say('A avaliação não foi salva: '+e.message);}
+  rec.evaluations.push({at:new Date().toISOString(),method:METHOD,refId:main.id,refName:main.desc,refProfile:main.profile,refVersion:main.at,extraNames:extras.map(r=>r.desc),extraIds:extras.map(r=>r.id),auto});
+  try{await put(rec);}catch(e){say('A avaliação não foi salva: '+e.message);return;}
+  const note=document.createElement('button');
+  note.type='button';note.className='btn secondary';note.textContent='Registrar avaliação do criador';
+  note.onclick=async()=>{
+   const assessment=prompt('Sua observação sobre esta gravação (até 500 caracteres):')?.trim();
+   if(!assessment)return;
+   try{
+    const latest=await tx('readonly',store=>store.get(rec.id));
+    const evaluation=latest?.evaluations.find(v=>v.at===rec.evaluations.at(-1).at&&v.refId===main.id);
+    if(!evaluation)return say('A comparação não está mais disponível.');
+    evaluation.notes=assessment.slice(0,500);evaluation.manual='Observação do criador';
+    await put(latest);await list();say('Observação registrada.');
+   }catch(error){say('Não foi possível registrar a observação: '+error.message);}
+  };
+  out.append(note);await list();say('Comparação salva no histórico.');
+  out.scrollIntoView({behavior:'smooth',block:'start'});
  }
  root.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   try{
-   if('export' in d){
-    const out=[];for(const i of await all())out.push(i.blob?{...i,blob:await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(i.blob);})}:i);
-    const u=URL.createObjectURL(new Blob([JSON.stringify({app:'canto-audio',items:out})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='canto-ninho-audios-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);return say('Cópia com '+out.length+' registros gerada. Guarde fora deste aparelho.');
-   }
    if('hist' in d)return view(q('[data-list]').hidden);
    if('rec' in d){view(false);}
    if('pause' in d){const p=recorder.state==='paused';p?recorder.resume():recorder.pause();b.textContent=p?'Pausar':'Continuar';return;}
    if('rec' in d){
     if(recorder?.state&&recorder.state!=='inactive')return recorder.stop();
+    if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder)return warn('Gravação indisponível neste navegador. Importe um arquivo de áudio.');
     b.disabled=true;const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).finally(()=>b.disabled=false);
     const stop=()=>stream.getTracks().forEach(t=>t.stop());if(!root.isConnected)return stop();
-    const chunks=[];recorder=new MediaRecorder(stream);let ms=0;
+    const chunks=[];try{recorder=new MediaRecorder(stream);}catch(error){stop();throw error;}let ms=0;
     const timer=setInterval(()=>{if(recorder.state==='recording'){ms+=250;say('Gravando: '+(ms/1000).toFixed(0)+' s');}if((!root.isConnected||ms>=120000)&&recorder.state!=='inactive')recorder.stop();},250);
     recorder.ondataavailable=v=>chunks.push(v.data);
     recorder.onstop=()=>{clearInterval(timer);stop();b.textContent='Gravar canto';q('[data-pause]').hidden=true;add(new Blob(chunks,{type:recorder.mimeType}));};
-    recorder.start();b.textContent='Finalizar';q('[data-pause]').hidden=false;return;
+    try{recorder.start();}catch(error){clearInterval(timer);stop();throw error;}b.textContent='Finalizar';q('[data-pause]').hidden=false;return;
    }
    const items=await all(),item=items.find(i=>i.id===(d.run||d.del||d.ref||d.toggle||d.mainRef||d.delRef));if(!item)return;
    if(d.delRef&&confirm('Excluir a referência "'+item.desc+'"? As avaliações já feitas continuam no histórico.')){await tx('readwrite',s=>s.delete(item.id));await list();say('Referência excluída.');}
    if(d.mainRef){for(const o of items.filter(i=>i.kind==='ref'&&i.main&&i.species===key&&i.profile===item.profile))await put({...o,main:false});await put({...item,main:true,active:true});chosenMain=item.id;await list();q('[data-out]').innerHTML='';say('Referência principal definida.');}
-   if(d.run){view(false);q('[data-out]').innerHTML='';await run(item);}
+   if(d.run&&!analyzing){analyzing=true;view(false);q('[data-out]').innerHTML='';try{await run(item);}finally{analyzing=false;}}
    if(d.del&&confirm('Excluir este áudio? As avaliações serão mantidas.')){delete item.blob;item.deleted=true;await put(item);await list();}
    if(d.toggle){item.active=!item.active;if(item.active&&item.main&&items.some(i=>i.active&&i.main&&i.species===key&&i.profile===item.profile))item.main=false;await put(item);await list();}
    if(d.ref){
@@ -188,16 +402,15 @@ async function openPanel(bird,app){
   }catch(err){warn(err.name==='NotAllowedError'?'Microfone bloqueado. Libere a permissão no navegador ou importe um arquivo.':'Erro: '+err.message);}
  });
  root.addEventListener('change',e=>{if(e.target.name==='ca-main')chosenMain=e.target.dataset.use;});
- root.addEventListener('change',async e=>{if(!('restore' in e.target.dataset))return;const f=e.target.files[0];if(!f)return;
-  try{const data=JSON.parse(await f.text());if(data.app!=='canto-audio'||!Array.isArray(data.items))throw Error('arquivo não é uma cópia de áudios');
-   const have=new Set((await all()).map(i=>i.id));let n=0;
-   for(const i of data.items){if(!i?.id||have.has(i.id)||!['rec','ref'].includes(i.kind))continue;
-    if(i.blob){if(!/^data:(audio|video)\//.test(i.blob))continue;const [head,body]=i.blob.split(/;base64,/);i.blob=new Blob([Uint8Array.from(atob(body),c=>c.charCodeAt(0))],{type:head.slice(5)});}
-    await put(i);n++;}
-   await list();say(n+' registros restaurados.');
-  }catch(err){say('Não foi possível restaurar: '+err.message);}});
  q('[data-file]').onchange=e=>{const f=e.target.files[0];if(f)add(f);e.target.value='';};
+ const cleanup=new MutationObserver(()=>{
+  if(root.isConnected)return;
+  cleanup.disconnect();releaseEvolution?.();urls.splice(0).forEach(URL.revokeObjectURL);
+  if(outUrl)URL.revokeObjectURL(outUrl);
+ });
+ cleanup.observe(document.body,{childList:true,subtree:true});
+ if(app.history)view(true);
  list().catch(e=>say('Armazenamento indisponível: '+e.message));
 }
-globalThis.cantoAudio={open:openPanel};
+globalThis.cantoAudio={open:openPanel,openCopies};
 })();
