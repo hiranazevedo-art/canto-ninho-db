@@ -3,6 +3,15 @@
 const SR=22050,N=1024,HOP=256,METHOD='acustico-v3 (não validado)';
 const AUDIO_LIMIT=12*1024*1024, PACKAGE_LIMIT=80*1024*1024;
 const VERDICT={COMPLETO:'Trechos semelhantes em sequência',PARCIAL:'Correspondências parciais ou fora de ordem',INCONCLUSIVO:'Comparação inconclusiva'};
+const historyText=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR').trim();
+function matchesRecording(record,query='',filter='all'){
+ const latest=record.evaluations.at(-1);
+ const status=record.deleted?'deleted':!latest?'pending':latest.auto.result==='INCONCLUSIVO'?'inconclusive':'compared';
+ if(filter!=='all'&&status!==filter)return false;
+ const date=new Date(record.at).toLocaleDateString('pt-BR');
+ const text=historyText([record.desc,date,record.at.slice(0,10)].join(' '));
+ return historyText(query).split(/\s+/).every(word=>text.includes(word));
+}
 function comparisonSeries(records){
  const groups=new Map();
  for(const rec of records)for(const result of rec.evaluations){
@@ -101,7 +110,7 @@ function compare(rec,ref,extras=[]){
   completeness:items.length?found.size/items.length:0,sequence:found.size?Math.min(1,ordered/found.size):0,
   acoustic:mean([...found.values()].map(p=>p.s)),clarity:rec.snr,regularity:rec.cv};
 }
-if(typeof module!=='undefined'){module.exports={analyze,compare,comparisonSeries,validateAudioPackage};return;}
+if(typeof module!=='undefined'){module.exports={analyze,compare,comparisonSeries,validateAudioPackage,matchesRecording};return;}
 
 if(typeof document==='undefined'){
  const analyzed=[];
@@ -326,6 +335,7 @@ async function openPanel(bird,app){
  <label>Descrição<input data-desc maxlength="80"></label><div class="actions"><button type="button" class="btn" data-rec>Gravar canto</button><button type="button" class="btn secondary" data-pause hidden>Pausar</button><label class="btn secondary">Importar áudio<input type="file" accept="audio/*" data-file hidden></label><button type="button" class="btn secondary" data-hist aria-pressed="false">Históricos</button></div>
  <p role="status" data-msg></p><button type="button" class="btn secondary" data-cancel-analysis hidden>Cancelar análise</button><div data-main><div data-draft hidden></div><div data-out></div><div data-refs></div></div><div data-list hidden></div></div>`);
  const root=document.getElementById('ca'),q=s=>root.querySelector(s),say=t=>q('[data-msg]').textContent=t;
+ let historyQuery='',historyFilter='all';
  let recorder,chosenMain,outUrl,releaseEvolution,analysis,draft,draftUrl,saving=false,openingMicrophone=false,stopMicrophone;const urls=[];
  const warn=t=>{view(false);say(t);q('[data-out]').innerHTML=`<p role="alert" style="border:2px solid #8a6414;background:#fbf2da;border-radius:12px;padding:14px">${esc(t)}</p>`;q('[data-out]').scrollIntoView({block:'center'});};
  const view=history=>{q('[data-list]').hidden=!history;q('[data-main]').hidden=history;q('[data-hist]').setAttribute('aria-pressed',history);q('[data-hist]').textContent=history?'← Voltar':'Históricos';};
@@ -379,8 +389,30 @@ async function openPanel(bird,app){
   const when=d=>new Date(d).toLocaleString('pt-BR');
   q('[data-refs]').innerHTML=`<h4>Referências da espécie</h4>${key?'':'<p>Informe a espécie da ave para usar referências.</p>'}${refs.map(r=>`<div><strong>${r.main?'★ Principal':'Complementar'}: ${esc(r.desc||'sem nome')}</strong> · perfil ${esc(r.profile)} · ${esc(r.by)} · ${when(r.at)}${r.active?'':' (desativada)'}${player(r.blob)}<label><input type="${r.main?'radio':'checkbox'}" name="${r.main?'ca-main':'ca-extra'}" data-use="${r.id}" ${!r.active?'disabled':!r.main||r.id===chosenMain?'checked':''}> Usar na análise</label> <button type="button" class="btn secondary" data-toggle="${r.id}">${r.active?'Desativar':'Ativar'}</button> ${r.main?'':`<button type="button" class="btn" data-main-ref="${r.id}">Tornar principal</button>`} <button type="button" class="btn secondary" data-del-ref="${r.id}">Excluir</button></div>`).join('')}`;
   const groups=comparisonSeries(recs);
-  q('[data-list]').innerHTML=`<div data-series></div><h4>Históricos (${recs.length})</h4>${recs.map(r=>`<details style="border:1px solid #d9cfbd;border-radius:10px;padding:10px;margin:8px 0"><summary><strong>${when(r.at)}</strong> ${r.evaluations.length?VERDICT[r.evaluations.at(-1).auto.result].split(' ')[0]:''} · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}</summary>${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
-  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${esc(v.manual)}  ${v.by?'por '+esc(v.by):''} ${esc(v.notes)}`:''}</li>`).join('')}</ul></details>`).join('')||'<p>Nenhuma gravação.</p>'}`;
+  q('[data-list]').innerHTML=`<div data-series></div><h4>Histórico de gravações</h4>
+  <div class="form-grid">
+   <label>Buscar gravação<input type="search" data-record-query placeholder="Descrição ou data"></label>
+   <label>Situação<select data-record-filter><option value="all">Todas</option><option value="pending">Sem análise</option><option value="compared">Comparadas</option><option value="inconclusive">Inconclusivas</option><option value="deleted">Áudio excluído</option></select></label>
+  </div><button type="button" class="btn secondary small" data-record-clear>Limpar filtros</button>
+  <p role="status" data-record-count></p>
+  ${recs.map((r,i)=>`<details data-record-index="${i}" style="border:1px solid #d9cfbd;border-radius:10px;padding:10px;margin:8px 0"><summary><strong>${when(r.at)}</strong> ${r.evaluations.length?VERDICT[r.evaluations.at(-1).auto.result]:''} · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}</summary>${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
+  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${esc(v.manual)}  ${v.by?'por '+esc(v.by):''} ${esc(v.notes)}`:''}</li>`).join('')}</ul></details>`).join('')}`;
+  const query=q('[data-record-query]'),filter=q('[data-record-filter]'),count=q('[data-record-count]');
+  const rows=[...root.querySelectorAll('[data-record-index]')];
+  query.value=historyQuery;filter.value=historyFilter;
+  function filterHistory(){
+   historyQuery=query.value;historyFilter=filter.value;
+   let visible=0;
+   for(const [i,row] of rows.entries()){
+    const match=matchesRecording(recs[i],historyQuery,historyFilter);
+    row.hidden=!match;
+    if(match)visible++;
+   }
+   count.textContent=visible?visible+' de '+recs.length+' gravações exibidas.':recs.length?'Nenhuma gravação corresponde à busca.':'Nenhuma gravação salva.';
+  }
+  query.oninput=filter.onchange=filterHistory;
+  q('[data-record-clear]').onclick=()=>{query.value='';filter.value='all';filterHistory();query.focus();};
+  filterHistory();
   releaseEvolution?.();releaseEvolution=showEvolution(q('[data-series]'),groups,app,bird);
 
  }
