@@ -197,7 +197,11 @@ function bindCopies(root,app,refresh=()=>{}){
  const say=t=>status.textContent=t;
  download.onclick=async()=>{
   if(operation)return;operation=true;download.disabled=true;
-  try{const count=await exportAudio();copyTime('audio',true);say('Download iniciado para '+count+' registros. Confira o arquivo baixado.');}
+  try{
+   const count=await exportAudio(),at=copyTime('audio',true);
+   root.querySelector('[data-audio-copy-time]').textContent='Último download iniciado: '+at+'.';
+   say('Download iniciado para '+count+' registros. Confira o arquivo baixado.');
+  }
   catch(error){say(error.message);}
   finally{operation=false;download.disabled=false;}
  };
@@ -211,7 +215,9 @@ function bindCopies(root,app,refresh=()=>{}){
    const birds=new Set(app.birds.map(b=>b.id));
    const missing=items.filter(i=>!existing.has(i.id)&&i.kind==='rec'&&!birds.has(i.birdId));
    const ready=items.filter(i=>!existing.has(i.id)&&(i.kind==='ref'||birds.has(i.birdId)));
-   say(ready.length+' novos · '+items.filter(i=>existing.has(i.id)).length+' já existentes · '+missing.length+' sem ave correspondente.');
+   const duplicates=items.filter(i=>existing.has(i.id)).length;
+   const skipped=duplicates+' já existentes · '+missing.length+' sem ave correspondente';
+   say(ready.length+' novos · '+skipped+'.');
    if(missing.length)preview.append('Restaure os cadastros correspondentes primeiro para importar essas gravações. ');
    if(!ready.length)return;
    const confirm=document.createElement('button');confirm.type='button';confirm.className='btn';confirm.textContent='Confirmar restauração dos registros encontrados';
@@ -219,22 +225,23 @@ function bindCopies(root,app,refresh=()=>{}){
    cancel.onclick=()=>{preview.replaceChildren();say('Restauração cancelada.');};
    confirm.onclick=async()=>{
     if(operation)return;operation=true;preview.replaceChildren();
-    try{say(await restoreAudio(ready)+' registros restaurados.');}
+    let added;
+    try{added=await restoreAudio(ready);say(added+' restaurados · '+(duplicates+ready.length-added)+' já existentes · '+missing.length+' sem ave correspondente.');}
     catch(error){say('Restauração cancelada: '+error.message);return;}
     finally{operation=false;}
-    try{await refresh();}catch{say('Registros restaurados. Reabra o histórico para atualizar a lista.');}
+    try{await refresh();}catch{status.append(' Reabra o histórico para atualizar a lista.');}
    };
    preview.append(confirm,cancel);
   }catch(error){say('Cópia recusada: '+error.message);}
   finally{operation=false;}
  };
 }
-const copyControls=()=>`<div class="actions"><button type="button" class="btn secondary" data-export>Baixar pacote de áudios</button><label>Restaurar pacote de áudios <input type="file" accept=".json,application/json" data-restore></label></div><p role="status" data-copy-status></p><div class="actions" data-copy-preview></div>`;
+const copyControls=()=>`<p data-audio-copy-time>Último download iniciado: ${copyTime('audio')}.</p><div class="actions"><button type="button" class="btn secondary" data-export>Baixar pacote de áudios</button><label>Restaurar pacote de áudios <input type="file" accept=".json,application/json" data-restore></label></div><p role="status" data-copy-status></p><div class="actions" data-copy-preview></div>`;
 function openCopies(app){
  activeAccount=app.account;
  app.modal('Cópias de segurança',`<h3>Cadastros do criadouro</h3><p role="status">${app.esc(app.syncStatus)}</p><p id="cantoCopyState">Último download dos cadastros: ${app.esc(copyTime('data'))}.</p>
  <div class="actions"><button type="button" class="btn" id="cantoCopyData">Baixar cadastros</button><button type="button" class="btn secondary" id="cantoImportData">Importar cadastros</button></div>
- <h3>Áudios, referências e avaliações</h3><p>Último download dos áudios: ${app.esc(copyTime('audio'))}.</p><p>Ficam neste navegador. Para mudar de aparelho, restaure os cadastros primeiro e depois o pacote de áudios.</p><div id="cantoCopyPanel">${copyControls()}</div>`);
+ <h3>Áudios, referências e avaliações</h3><p>Ficam neste navegador. Para mudar de aparelho, restaure os cadastros primeiro e depois o pacote de áudios.</p><div id="cantoCopyPanel">${copyControls()}</div>`);
  document.getElementById('cantoCopyData').onclick=()=>{app.backup();document.getElementById('cantoCopyState').textContent='Último download dos cadastros: '+copyTime('data',true)+'. Confira o arquivo baixado.';};
  document.getElementById('cantoImportData').onclick=app.importData;
  bindCopies(document.getElementById('cantoCopyPanel'),app);
