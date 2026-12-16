@@ -152,11 +152,11 @@ async function restoreAudio(items){
  const database=await open();
  return new Promise((resolve,reject)=>{
   const transaction=database.transaction('items','readwrite'),store=transaction.objectStore('items');
-  const keys=store.getAllKeys();let added=0;
+  const keys=store.getAllKeys(),added=[];
   keys.onsuccess=()=>{
    try{
     const existing=new Set(keys.result);
-    for(const item of items)if(!existing.has(item.id)){store.add(item);added++;}
+    for(const item of items)if(!existing.has(item.id)){store.add(item);added.push(item);}
    }catch{transaction.abort();}
   };
   transaction.oncomplete=()=>resolve(added);
@@ -212,12 +212,22 @@ function bindCopies(root,app,refresh=()=>{}){
    if(input.size>PACKAGE_LIMIT)throw Error('Use um pacote de até 80 MB.');
    const items=validateAudioPackage(JSON.parse(await input.text()));
    const existing=new Set((await all()).map(i=>i.id));
-   const birds=new Set(app.birds.map(b=>b.id));
+   const birds=new Map(app.birds.map(b=>[b.id,b]));
    const missing=items.filter(i=>!existing.has(i.id)&&i.kind==='rec'&&!birds.has(i.birdId));
    const ready=items.filter(i=>!existing.has(i.id)&&(i.kind==='ref'||birds.has(i.birdId)));
    const duplicates=items.filter(i=>existing.has(i.id)).length;
    const skipped=duplicates+' já existentes · '+missing.length+' sem ave correspondente';
    say(ready.length+' novos · '+skipped+'.');
+   const list=document.createElement('ul');
+   for(const item of [...ready,...missing]){
+    const line=document.createElement('li'),bird=birds.get(item.birdId);
+    const subject=item.kind==='ref'?'Referência de '+item.species:bird?app.birdName(bird):'Sem ave correspondente';
+    line.textContent=(item.desc||'Sem descrição')+' · '+subject;list.append(line);
+   }
+   if(list.childElementCount){
+    const details=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent='Conferir vínculos das gravações e referências';details.append(summary,list);preview.append(details);
+   }
    if(missing.length)preview.append('Restaure os cadastros correspondentes primeiro para importar essas gravações. ');
    if(!ready.length)return;
    const confirm=document.createElement('button');confirm.type='button';confirm.className='btn';confirm.textContent='Confirmar restauração dos registros encontrados';
@@ -226,7 +236,18 @@ function bindCopies(root,app,refresh=()=>{}){
    confirm.onclick=async()=>{
     if(operation)return;operation=true;preview.replaceChildren();
     let added;
-    try{added=await restoreAudio(ready);say(added+' restaurados · '+(duplicates+ready.length-added)+' já existentes · '+missing.length+' sem ave correspondente.');}
+    try{
+     added=await restoreAudio(ready);
+     say(added.length+' restaurados · '+(duplicates+ready.length-added.length)+' já existentes · '+missing.length+' sem ave correspondente.');
+     const birdIds=new Set(added.filter(item=>item.kind==='rec').map(item=>item.birdId));
+     for(const id of birdIds){
+      const bird=birds.get(id);
+      if(!bird||!app.openSongProfile)continue;
+      const link=document.createElement('button');link.type='button';link.className='btn secondary';
+      link.textContent='Abrir ficha de '+app.birdName(bird);
+      link.onclick=()=>app.openSongProfile(id);preview.append(link);
+     }
+    }
     catch(error){say('Restauração cancelada: '+error.message);return;}
     finally{operation=false;}
     try{await refresh();}catch{status.append(' Reabra o histórico para atualizar a lista.');}
@@ -341,16 +362,42 @@ async function openPanel(bird,app){
  modal('Gravações e análise de canto',`<div id="ca">${app.backToProfile?'<button type="button" class="btn secondary small" data-back-to-profile>Voltar à ficha da ave</button>':''}<p><strong>${esc(birdName(bird))}</strong> · ${esc([birdSpeciesLabel(bird),bird.ring].filter(Boolean).join(' · '))}</p>
  <p class="helper">Áudios e avaliações ficam <strong>só neste aparelho</strong>: não vão para a nuvem nem para o backup JSON. Baixe o que for importante.</p>
  <label>Descrição<input data-desc maxlength="80"></label><div class="actions"><button type="button" class="btn" data-rec>Gravar canto</button><button type="button" class="btn secondary" data-pause hidden>Pausar</button><label class="btn secondary">Importar áudio<input type="file" accept="audio/*" data-file hidden></label><button type="button" class="btn secondary" data-hist aria-pressed="false">Históricos</button></div>
- <p role="status" data-msg></p><button type="button" class="btn secondary" data-cancel-analysis hidden>Cancelar análise</button><div data-main><div data-draft hidden></div><div data-out></div><div data-refs></div></div><div data-list hidden></div></div>`);
+ <p role="status" data-msg></p><button type="button" class="btn secondary" data-cancel-analysis hidden>Cancelar análise</button><section data-exit-audio hidden></section><section data-reference-form hidden></section><div data-main><div data-draft hidden></div><div data-out></div><div data-refs></div></div><div data-list hidden></div></div>`);
  const root=document.getElementById('ca'),q=s=>root.querySelector(s),say=t=>q('[data-msg]').textContent=t;
  let historyQuery='',historyFilter='all';
  let recorder,chosenMain,outUrl,releaseEvolution,analysis,draft,draftUrl,saving=false,openingMicrophone=false,stopMicrophone;const urls=[];
  const warn=t=>{view(false);say(t);q('[data-out]').innerHTML=`<p role="alert" style="border:2px solid #8a6414;background:#fbf2da;border-radius:12px;padding:14px">${esc(t)}</p>`;q('[data-out]').scrollIntoView({block:'center'});};
  const view=history=>{q('[data-list]').hidden=!history;q('[data-main]').hidden=history;q('[data-hist]').setAttribute('aria-pressed',history);q('[data-hist]').textContent=history?'← Voltar':'Históricos';};
  const player=blob=>{const u=URL.createObjectURL(blob);urls.push(u);return `<audio controls src="${u}" style="width:100%"></audio><a href="${u}" download="canto.${(blob.type.split(/[/;]/)[1]||'audio')}">Baixar</a>`;};
+ root.requestExit=leave=>{
+  if(saving||openingMicrophone||recorder&&recorder.state!=='inactive'){
+   say('Conclua a gravação ou o salvamento antes de sair.');return true;
+  }
+  if(!draft)return false;
+  const panel=q('[data-exit-audio]');
+  panel.hidden=false;
+  panel.innerHTML=`<h4>Áudio ainda não salvo</h4><p>Deseja salvar a gravação antes de sair?</p><div class="actions">
+   <button type="button" class="btn secondary" data-keep>Continuar revisando</button>
+   <button type="button" class="btn" data-save-exit>Salvar e sair</button>
+   <button type="button" class="btn secondary" data-discard-exit>Descartar e sair</button>
+  </div>`;
+  panel.querySelector('[data-keep]').onclick=()=>{
+   panel.hidden=true;view(false);q('[data-save-audio]')?.focus();
+  };
+  panel.querySelector('[data-discard-exit]').onclick=()=>{if(!saving){resetDraft();leave();}};
+  const saveExit=panel.querySelector('[data-save-exit]');
+  saveExit.onclick=async()=>{
+   saveExit.disabled=true;await saveDraft();
+   if(!draft&&root.isConnected)leave();
+   else saveExit.disabled=false;
+  };
+  panel.querySelector('[data-keep]').focus();
+  return true;
+ };
  function resetDraft(){
   if(draftUrl)URL.revokeObjectURL(draftUrl);
   draft=draftUrl=null;
+  q('[data-exit-audio]').hidden=true;
   q('[data-draft]').replaceChildren();
   q('[data-draft]').hidden=true;
  }
@@ -483,9 +530,8 @@ async function openPanel(bird,app){
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   try{
    if('backToProfile' in d){
-    if(saving||openingMicrophone||recorder&&recorder.state!=='inactive')return say('Conclua a gravação ou o salvamento antes de voltar.');
-    if(draft&&!confirm('Voltar à ficha e descartar o áudio ainda não salvo?'))return;
-    return app.backToProfile();
+    if(!root.requestExit(app.backToProfile))app.backToProfile();
+    return;
    }
    if('cancelAnalysis' in d)return analysis?.abort();
    if('saveAudio' in d)return await saveDraft();
@@ -520,12 +566,42 @@ async function openPanel(bird,app){
    if(d.toggle){item.active=!item.active;if(item.active&&item.main&&items.some(i=>i.active&&i.main&&i.species===key&&i.profile===item.profile))item.main=false;await put(item);await list();}
    if(d.ref){
     if(!key)return say('Informe a espécie da ave.');
-    const desc=prompt('Nome da referência:',item.desc);if(!desc)return;
-    const profile=prompt('Perfil de canto:','padrão');if(!profile)return;
-    const by=prompt('Responsável pelo cadastro:');if(!by)return;
-    const main=confirm('Definir como PRINCIPAL deste perfil? (Cancelar = complementar)');
-    if(main)for(const o of items.filter(i=>i.kind==='ref'&&i.main&&i.species===key&&i.profile===profile))await put({...o,main:false});
-    await put({id:crypto.randomUUID(),kind:'ref',species:key,profile,desc,by,main,active:true,at:new Date().toISOString(),blob:item.blob});await list();view(false);say('Referência cadastrada.');
+    if(!item.blob)return say('A gravação original está indisponível.');
+    const panel=q('[data-reference-form]');panel.hidden=false;
+    panel.innerHTML=`<h4>Usar gravação como referência</h4><form>
+     <label>Nome da referência<input name="desc" required maxlength="80" value="${esc(item.desc||'')}"></label>
+     <label>Perfil<input name="profile" required maxlength="80" value="padrão"></label>
+     <label>Responsável pelo cadastro<input name="by" required maxlength="80"></label>
+     <label>Tipo<select name="type"><option value="extra">Complementar</option><option value="main">Principal</option></select></label>
+     <div class="actions"><button type="button" class="btn secondary" data-ref-cancel>Cancelar</button>
+     <button type="submit" class="btn">Salvar referência</button></div>
+     <p role="status" data-ref-status></p></form>`;
+    const form=panel.querySelector('form'),submit=form.querySelector('[type=submit]');
+    form.querySelector('[data-ref-cancel]').onclick=()=>{if(!submit.disabled){panel.hidden=true;panel.replaceChildren();b.focus();}};
+    form.onsubmit=async event=>{
+     event.preventDefault();
+     const {desc,profile,by,type}=Object.fromEntries(new FormData(form));
+     const feedback=form.querySelector('[data-ref-status]');
+     if(![desc,profile,by].every(value=>value.trim())){feedback.textContent='Preencha nome, perfil e responsável.';return;}
+     if(submit.disabled)return;
+     submit.disabled=true;
+     const ref={id:crypto.randomUUID(),kind:'ref',species:key,desc:desc.trim(),profile:profile.trim(),by:by.trim(),main:type==='main',active:true,at:new Date().toISOString(),blob:item.blob};
+     try{
+      await tx('readwrite',store=>{
+       const request=store.getAll();
+       request.onsuccess=()=>{
+        if(ref.main)for(const old of request.result)if(old.kind==='ref'&&old.main&&old.species===key&&old.profile===ref.profile)store.put({...old,main:false});
+        store.add(ref);
+       };
+       return request;
+      });
+     }catch(error){feedback.textContent='Não foi possível salvar a referência: '+error.message;submit.disabled=false;return;}
+     panel.hidden=true;panel.replaceChildren();
+     if(ref.main)chosenMain=ref.id;
+     try{await list();view(false);say('Referência cadastrada.');}
+     catch{say('Referência cadastrada. Reabra o painel para atualizar a lista.');}
+    };
+    form.elements.desc.focus();
    }
   }catch(err){warn(err.name==='NotAllowedError'?'Microfone bloqueado. Libere a permissão no navegador ou importe um arquivo.':'Erro: '+err.message);}
  });
