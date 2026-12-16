@@ -436,6 +436,46 @@ header.topbar .cloud-status{max-width:118px}
 
 .form-grid>.step-off{display:none!important}
 .song-series-chart{display:flex;align-items:end;gap:6px;min-height:115px;margin:10px 0}.song-series-chart div{flex:1;min-width:0;text-align:center;font-size:.8rem}.song-series-chart i{display:block;background:currentColor;opacity:.43;border-radius:5px 5px 0 0;margin:3px auto;width:85%}.song-series-chart small{font-size:.68rem}#ca audio{max-width:100%}#ca select,#cantoCopyPanel input{max-width:100%}#ca [data-pair]{margin-top:12px}.bird-card [data-audio-bird],.bird-card [data-song-history]{min-height:44px}
+
+.mobile-layout-only{display:none}
+.mobile-panel-body,.mobile-report-group{display:contents}
+@media screen and (max-width:600px){
+ .mobile-layout-only{display:revert}
+ .sidebar #navigation{padding-block:6px 8px}
+ .sidebar .menu-group{margin-bottom:7px}
+ .sidebar .menu-group-title{margin-bottom:3px;font-size:12px}
+ .sidebar .menu-items{gap:4px}
+ .sidebar .nav-button{min-height:44px;padding:4px 7px;font-size:12px}
+ .mobile-panel-title,.stock-desktop-warning{display:none}
+ .mobile-panel-toggle{width:100%;min-height:44px;text-align:left}
+ .mobile-panel-toggle::after{content:'+';float:right}
+ .mobile-panel-toggle[aria-expanded="true"]::after{content:'−'}
+ .mobile-panel-toggle[aria-expanded="false"]{margin-bottom:0}
+ .mobile-panel-body[data-collapsed="true"]{display:none}
+ .mobile-report-group{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+ .mobile-report-group h3{flex-basis:100%;margin:6px 0 0}
+ header.topbar>div:first-child>div{min-width:0}
+ header.topbar h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ header.topbar .topright .btn{min-height:44px}
+ header.topbar .topright .cloud-status{max-width:min(118px,29vw)}
+ .content{min-width:0}
+ .content:has(>.home-ready)>.home-profile{order:7}
+ .content:has(>.home-ready)>.hero{order:8}
+ .cards td{overflow-wrap:anywhere}
+ .table-wrap{max-width:100%}
+ .stock-product-balance{display:block;font-size:1.35rem;margin:.2rem 0}
+ .stock-product-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+ .btn,.mobile-menu,.mobile-nav button,.modal-head .close{min-height:44px}
+ input:not([type="checkbox"]):not([type="radio"]),select,textarea{min-height:44px}
+ .btn.small,.helper,small,.tag,.species-chip,.hero .species-hero-credit,.photo-credit,
+ .species-photo-card small,.song-series-chart small,.hero>div:first-child>div:first-child{font-size:12px!important}
+ .song-series-chart [data-song-result="complete"] i{background:#21613e;opacity:1}
+ .song-series-chart [data-song-result="partial"] i{background:#963a2c;opacity:1}
+ .song-series-key{display:block;font-size:12px}
+ #ca [data-pair]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #ca [data-pair] .panel{padding:8px;min-width:0;overflow-wrap:anywhere}
+ #ca [data-pair] audio{width:100%}
+}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -675,7 +715,7 @@ function birds(){
  <div class="plantel-table">${table(['Ave','Anilha','Sexo','Pai / Mãe','Situação','Manejo','Ações'],rows)}</div>
  <div class="bird-cards">${found.map(b=>`<article class="panel bird-card">${birdIdentity(b)}
  <p><strong>Anilha</strong> ${esc(b.ring||'—')} · ${esc(b.sex||'—')}${birdCage(b.id)?' · '+esc(birdCage(b.id).name):''}</p>
- <div class="actions"><button class="btn secondary" type="button" data-audio-bird="${esc(b.id)}">Gravar canto</button><button class="btn secondary" type="button" data-song-history="${esc(b.id)}">Histórico de gravações</button></div><details><summary>Dados da ave</summary>${birdDetails(b)}
+ <div class="actions"><button class="btn secondary" type="button" data-audio-bird="${esc(b.id)}">Analisar canto</button><button class="btn secondary" type="button" data-song-history="${esc(b.id)}">Histórico de gravações</button></div><details><summary>Dados da ave</summary>${birdDetails(b)}
  <p>Pai: ${esc(birdName(findAncestor(b.father)))} · Mãe: ${esc(birdName(findAncestor(b.mother)))}</p>
  <p>Situação: ${esc(b.status||'—')} · Manejo: ${esc(b.condition||'—')}</p></details></article>`).join('')||(provisional?'':'<p class="empty">Nenhuma ave encontrada.</p>')}</div>`;
 }
@@ -2227,7 +2267,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="print">Imprimir / salvar PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">PDF disponível via impressão do navegador. CSV contém dados do módulo escolhido.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v81 · Comparação de períodos e cópias</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label>Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v82 · Layout no celular</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -2316,7 +2356,44 @@ document.addEventListener('change',event=>{
  }
  document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();
 });
-function render(){applyAppPalette();document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel()+mobileMenuPanel():'');}
+const mobileSectionState=new Map();
+function applyMobileSectionLayout(content,view){
+ if(!['settings','reports'].includes(view))return;
+ if(view==='reports'){
+  const actions=content.querySelector(':scope > .quick-actions');
+  if(actions){
+   const buttons=[...actions.children];
+   for(const [label,members] of [['Plantel e reprodução',buttons.slice(0,2)],['Anilhas e estoque',buttons.slice(2)]]){
+    const group=document.createElement('section'),title=document.createElement('h3');
+    group.className='mobile-report-group';title.className='mobile-layout-only';title.textContent=label;
+    group.append(title,...members);actions.append(group);
+   }
+  }
+ }
+ for(const [index,panel] of [...content.querySelectorAll(':scope > .panel')].entries()){
+  const title=panel.querySelector(':scope > h3');
+  if(!title)continue;
+  const label=title.textContent.trim(),key=view+':'+index+':'+label;
+  const body=document.createElement('div'),button=document.createElement('button');
+  body.id='mobile-panel-'+view+'-'+index;body.className='mobile-panel-body';
+  button.type='button';button.className='btn secondary mobile-layout-only mobile-panel-toggle';button.textContent=label;
+  button.setAttribute('aria-label',label);
+  button.setAttribute('aria-controls',body.id);
+  const update=open=>{
+   button.setAttribute('aria-expanded',String(open));
+   body.dataset.collapsed=String(!open);
+  };
+  update(mobileSectionState.get(key)??['Meu criadouro','Financeiro'].includes(label));
+  button.onclick=()=>{
+   const open=button.getAttribute('aria-expanded')==='false';
+   mobileSectionState.set(key,open);update(open);
+  };
+  const rest=[...panel.childNodes].filter(node=>node!==title);
+  title.classList.add('mobile-panel-title');
+  body.append(...rest);panel.append(button,body);
+ }
+}
+function render(){applyAppPalette();document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel()+mobileMenuPanel():''); applyMobileSectionLayout(document.getElementById('content'),page);}
 function makeSelect(kind,value=''){let entries=[];if(kind==='bird'||kind==='male'||kind==='female')entries=db.birds.filter(b=>kind==='bird'||sexValue(b.sex)===(kind==='male'?'MACHO':'FÊMEA')).map(b=>[b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA')]);else{const mapping={food:'food',season:'seasons',couple:'couples',attempt:'attempts',nest:'nests',egg:'eggs',stock:'stock',facility:'facilities'};entries=db[mapping[kind]].filter(r=>kind!=='facility'||!cageUnavailable(r)||r.id===value).map(r=>[r.id,kind==='couple'?birdName(findAncestor(r.male))+' + '+birdName(findAncestor(r.female)):kind==='attempt'?'TENTATIVA '+(r.start||r.id.slice(0,5)):r.name||'SEM IDENTIFICAÇÃO'])}return `<select name="${kind}" ${['bird','male','female'].includes(kind)?'':' '}><option value="">SELECIONE</option>${(kind==='attempt'?entries:byName(entries,entry=>entry[1])).map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
 function formField(f,r){const [k,title,type,extra]=f,val=r[k]??'',required=extra===true?'required':'';if(type==='textarea')return textarea(k,title,val);if(type==='stockProduct')return select(k,title,[], '',true);if(type==='choices')return select(k,title,extra,val,required==='required');if(['bird','male','female','food','season','couple','attempt','nest','egg','stock','facility'].includes(type))return `<div><label for="f_${k}">${title}${required?' *':''}</label>${makeSelect(type,val).replace(/name="[^"]*"/,`id="f_${k}" name="${k}" ${required}`)}</div>`;return input(k,title,type,val,required==='required',type==='number'?'step="any" min="0"':'')}
 let modalTrigger=null;
@@ -3202,7 +3279,7 @@ home=function(){
   html=html.replace('<h2>MEU CRIADOURO</h2>','<h2>Canto &amp; Ninho</h2>');
  }
  // Com o criadouro em uso, o resumo do dia vem antes da apresentação (ver CSS .home-ready).
- return (db.settings.setupComplete&&db.birds.length?'<span class="home-ready" hidden></span>':'')+html.replace('<div class="quick-actions"',homeProfile()+'<div class="quick-actions"');
+ return (db.birds.length?'<span class="home-ready" hidden></span>':'')+html.replace('<div class="quick-actions"',homeProfile()+'<div class="quick-actions"');
 };
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-home-login]')){
@@ -7015,9 +7092,14 @@ function groupStockPanel(){
   const item=group[0], ledger=productLedger(group);
   const threshold=Math.max(0,...group.map(row=>(Number(row.min)||0)*stockUnit(row.unit)[1]));
   const low=threshold>0&&ledger.balance<=threshold;
-  return [esc(item.name),esc(item.category),`${esc(stockNumber(ledger.balance))} ${esc(ledger.unit)}${low?' <span class="tag warm">Estoque baixo</span>':''}`,
+  return [esc(item.name),esc(item.category),`<span class="stock-product-balance">${esc(stockNumber(ledger.balance))} ${esc(ledger.unit)}</span>${low?' <span class="tag warm stock-desktop-warning">Estoque baixo</span>':''}
+    <span class="tag mobile-layout-only ${low?'warm':''}">${low?'⚠ Estoque baixo':threshold?'✓ Saldo suficiente':'Mínimo não definido'}</span>`,
    ledger.average===null?'A conferir':esc(brl(ledger.average)+'/'+ledger.unit),
-   `<button class="btn small secondary" data-management="product" data-id="${esc(item.id)}">Ver produto</button>`];
+   `<button class="btn small secondary" data-management="product" data-id="${esc(item.id)}">Ver produto</button>
+    <div class="mobile-layout-only stock-product-actions">
+     <button class="btn small secondary" data-management="consumption" data-id="${esc(item.id)}">Registrar consumo</button>
+     <button class="btn small secondary" data-management="purchase" data-id="${esc(item.id)}">Registrar compra</button>
+    </div>`];
  }))}`;
 }
 function openStockProduct(idValue){

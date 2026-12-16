@@ -288,8 +288,9 @@ function showEvolution(panel,groups,app,bird){
   const ratio=v=>count(v)+'/'+v.auto.items.length;
   const option=(row,i)=>`<option value="${i}">${esc(date(row.rec.at))} · ${ratio(row.result)}</option>`;
   body.innerHTML=`<p class="helper">Trechos semelhantes à referência escolhida. Método experimental.</p>
-   <div class="song-series-chart" aria-hidden="true">${latest.map(({rec,result})=>`<div><strong>${ratio(result)}</strong><i style="height:${Math.round(72*count(result)/result.auto.items.length)+2}px"></i><small>${esc(new Date(rec.at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))}</small></div>`).join('')}</div>
-   <details><summary>Ver valores do gráfico</summary><ul>${latest.map(({rec,result})=>`<li>${esc(date(rec.at))} · ${ratio(result)} trechos semelhantes</li>`).join('')}</ul></details>
+   <div class="song-series-chart" aria-hidden="true">${latest.map(({rec,result})=>`<div data-song-result="${result.auto.result==='COMPLETO'?'complete':'partial'}"><strong>${ratio(result)}</strong><i style="height:${Math.round(72*count(result)/result.auto.items.length)+2}px"></i><small>${esc(new Date(rec.at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))}</small></div>`).join('')}</div>
+   <p class="mobile-layout-only song-series-key">Verde: sequência semelhante · Vermelho: correspondência parcial ou fora de ordem</p>
+   <details><summary>Ver valores do gráfico</summary><ul>${latest.map(({rec,result})=>`<li>${esc(date(rec.at))} · ${ratio(result)} trechos semelhantes<span class="mobile-layout-only"> · ${VERDICT[result.auto.result]}</span></li>`).join('')}</ul></details>
    ${group.length>1?`<h4>Comparar gravações</h4><div class="form-grid"><label>Primeira gravação<select data-first>${group.map(option).join('')}</select></label><label>Segunda gravação<select data-second>${group.map(option).join('')}</select></label></div><div data-pair></div>`:'<p>Grave outra sessão com a mesma referência para comparar datas.</p>'}`;
   if(group.length<2)return;
   const first=body.querySelector('[data-first]'),second=body.querySelector('[data-second]'),pair=body.querySelector('[data-pair]');
