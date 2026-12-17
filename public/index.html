@@ -2427,7 +2427,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v93 · Início simplificado</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v94 · Zerar cadastros</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -4390,6 +4390,104 @@ function validateBackupObject(obj){
  if(issue)throw Error(issue.label);
  return candidate;
 }
+function openResetRecords(){
+ if(!activeAccount)return toast('Entre na conta antes de zerar os cadastros.');
+ const account=activeAccount;
+ const summary=backupSummary(db);
+ const audio=globalThis.cantoAudio;
+ modal('Zerar cadastros',`<form id="resetRecordsForm" class="stack">
+ <p>Conta <strong>${esc(account==='owner'?'proprietária':account.slice(6))}</strong> · ${esc(db.settings.name)}</p>
+ <p>Esta operação substitui os cadastros sincronizados desta conta. Você continuará usando o mesmo login.</p>
+ <details open><summary>${summary.total} registros cadastrados</summary>
+ <ul>${summary.counts.filter(item=>item.count).map(item=>`<li>${esc(item.label)} · ${item.count}</li>`).join('')||'<li>Nenhum registro cadastrado.</li>'}</ul></details>
+ <div class="actions">
+ <button class="btn secondary" type="button" id="resetBackupData">Baixar cadastros</button>
+ ${audio?.downloadBackup?'<button class="btn secondary" type="button" id="resetBackupAudio">Baixar pacote de áudios</button>':''}
+ </div>
+ <p role="status" id="resetBackupStatus"></p>
+ <label><input type="checkbox" name="keepProfile" checked> Manter dados do criadouro</label>
+ ${audio?.clearAccount?'<label><input type="checkbox" name="clearAudio"> Apagar também gravações, referências e avaliações deste aparelho</label>':''}
+ <label><input type="checkbox" name="checkedBackup" required> Conferi as cópias de segurança que quero guardar</label>
+ <label>Digite ZERAR para confirmar <input class="field" name="confirmation" autocomplete="off" required></label>
+ <p class="form-feedback" role="alert" hidden></p>
+ <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button>
+ <button class="btn danger" type="submit">Zerar cadastros</button></div></form>`);
+ const form=document.getElementById('resetRecordsForm');
+ const status=document.getElementById('resetBackupStatus');
+ document.getElementById('resetBackupData').onclick=()=>{backup();status.textContent='Download dos cadastros iniciado. Confira o arquivo salvo.';};
+ const audioButton=document.getElementById('resetBackupAudio');
+ if(audioButton)audioButton.onclick=async()=>{
+  audioButton.disabled=true;
+  try{await audio.downloadBackup(account);status.textContent='Download do pacote de áudios iniciado. Confira o arquivo salvo.';}
+  catch(error){status.textContent=error.message;}
+  finally{audioButton.disabled=false;}
+ };
+ form.onsubmit=event=>{
+  event.preventDefault();
+  const fields=new FormData(form);
+  if(fields.get('confirmation')?.trim()!=='ZERAR')return formFeedback(form,'Digite ZERAR para confirmar.');
+  resetAccountRecords(form,account,fields.has('keepProfile'),fields.has('clearAudio'));
+ };
+}
+async function resetAccountRecords(form,account,keepProfile,clearAudio){
+ if(activeAccount!==account||!cloudState.ready||cloudState.pending||cloudState.conflict||
+    cloudState.busy||cloudState.reading||cloudState.checking||cloudState.importing||!navigator.onLine||!localCopyCurrent()){
+  return formFeedback(form,'Sincronize a conta e resolva as pendências antes de zerar os cadastros.');
+ }
+ const button=form.querySelector('[type=submit]'), sequence=cloudState.sequence;
+ button.disabled=true;cloudState.importing=true;
+ clearTimeout(cloudState.timer);
+ let sent=false,confirmed=false;
+ try{
+  const remote=await cloudAPI('/api/data');
+  if(!form.isConnected)return;
+  if(remote.revision!==cloudState.revision||sequence!==cloudState.sequence||!localCopyCurrent()){
+   return formFeedback(form,'Os dados mudaram. Sincronize e abra a confirmação novamente.');
+  }
+  const incoming=defaultDB();
+  if(keepProfile)incoming.settings=structuredClone(db.settings);
+  const issue=syncCore.reproductionIssues(remote.data,incoming)[0];
+  if(issue)return formFeedback(form,issue.label);
+  const reserveKey=KEY+'_antes_importacao_'+new Date().toISOString().replace(/\D/g,'');
+  localStorage.setItem(reserveKey,JSON.stringify(db));
+  safetyDownload(remote.data||db,'antes-de-zerar');
+  // Pause automatic uploads before a write whose server outcome may be uncertain.
+  if(!markCloudMeta(remote.revision,false,true))throw Error('Não foi possível proteger o estado da sincronização.');
+  sent=true;
+  const result=await cloudAPI('/api/data','PUT',{
+   revision:remote.revision,mode:remote.revision===0?'initialize':'restore',data:incoming
+  });
+  confirmed=true;
+  if(sequence!==cloudState.sequence||!localCopyCurrent())throw Error('A cópia local mudou durante o envio.');
+  cloudAdopt(incoming);
+  await setSyncBase(result.revision,incoming,result.incremental);
+  await syncLocalValue('operation',null);
+  cloudReady(result.revision);
+  rememberWorkingData();
+  let audioMessage='Os áudios deste aparelho foram mantidos.';
+  if(clearAudio){
+   try{await globalThis.cantoAudio.clearAccount(account);audioMessage='Gravações, referências e avaliações deste aparelho foram apagadas.';}
+   catch{audioMessage='Os cadastros foram zerados. A exclusão dos áudios deste aparelho não foi confirmada.';}
+  }
+  modal('Cadastros zerados',`<p>Substituição na nuvem confirmada. ${esc(audioMessage)}</p>
+   <div class="modal-foot"><button type="button" class="btn" data-action="close">Concluir</button></div>`);
+ }catch(error){
+  if(sent){
+   cloudState.ready=false;cloudState.pending=false;
+   cloudStatus(confirmed?'Nuvem atualizada · confira a cópia local':'Zeragem sem confirmação · verifique a nuvem');
+  }
+  const message=confirmed?'A nuvem foi atualizada. Confira os dados locais antes de continuar.':sent?
+   'O envio não foi confirmado. Verifique os dados da nuvem antes de tentar novamente.':'Operação interrompida: '+error.message;
+  if(form.isConnected)formFeedback(form,message);
+  else toast(message);
+ }finally{
+  cloudState.importing=false;button.disabled=false;
+ }
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('[data-reset-records]'))openResetRecords();
+});
+
 function backupSummary(data){const counts=collections.map(c=>({label:moduleNames[c],count:data[c].length}));return {total:counts.reduce((a,v)=>a+v.count,0),counts};}
 function safetyDownload(data,kind){const file='canto-ninho-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';download(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),file)}
 function closeBackupImport(){backupImportRoot.innerHTML='';backupCandidate=null;}

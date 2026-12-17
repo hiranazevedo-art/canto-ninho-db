@@ -144,9 +144,9 @@ function workerRequest(worker,data,signal){
 }
 
 let dbp,activeAccount;
-const open=()=>{const name='canto_audio_'+(activeAccount||'owner');if(dbp?.name!==name){
+const open=(account=activeAccount)=>{const name='canto_audio_'+(account||'owner');if(dbp?.name!==name){
  const p=new Promise((ok,no)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});dbp={name,p};}return dbp.p;};
-const tx=async(mode,fn)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('items',mode),r=fn(t.objectStore('items'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error||Error('Falha ao salvar'));});};
+const tx=async(mode,fn,account)=>{const d=await open(account);return new Promise((ok,no)=>{const t=d.transaction('items',mode),r=fn(t.objectStore('items'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error||Error('Falha ao salvar'));});};
 const all=()=>tx('readonly',s=>s.getAll()),put=v=>tx('readwrite',s=>s.put(v));
 async function restoreAudio(items){
  const database=await open();
@@ -172,8 +172,8 @@ function readDataURL(blob){
   reader.readAsDataURL(blob.type?blob:blob.slice(0,blob.size,'application/octet-stream'));
  });
 }
-async function exportAudio(){
- const records=await all(), size=records.reduce((sum,r)=>sum+(r.blob?.size||0),0);
+async function exportAudio(account){
+ const records=await tx('readonly',store=>store.getAll(),account), size=records.reduce((sum,r)=>sum+(r.blob?.size||0),0);
  if(size>PACKAGE_LIMIT*.74)throw Error('O pacote excede 80 MB após codificação. Baixe os áudios individualmente no histórico.');
  const items=[];
  for(const r of records)items.push(r.blob?{...r,blob:await readDataURL(r.blob)}:r);
@@ -609,5 +609,8 @@ async function openPanel(bird,app){
  if(app.history)view(true);
  list().catch(e=>say('Armazenamento indisponível: '+e.message));
 }
-globalThis.cantoAudio={open:openPanel,openCopies};
+globalThis.cantoAudio={open:openPanel,openCopies,
+ downloadBackup:account=>exportAudio(account),
+ clearAccount:account=>tx('readwrite',store=>store.clear(),account)};
+
 })();
