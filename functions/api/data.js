@@ -102,7 +102,7 @@ async function readData(db,owner,since){
    return json({revision,incremental:true,batches:history.results.map(row=>JSON.parse(row.changes))});
   }
  }
- return json(await fullData(db,owner));
+ return json({...await fullData(db,owner),resetSupported:true});
 }
 
 function appendOperation(db,owner,revision,operationId,digest,changes){
@@ -172,11 +172,14 @@ async function replaceData(db,owner,req){
  const optional=new Set(['revenues','pedigreeBirds','tournaments','feedingPreferences','rings','ringLots']);
  if(!validDB(data)||!collections.every(name=>Array.isArray(data[name])||(optional.has(name)&&data[name]===undefined)))
   return json({error:'Dados incompatíveis'},400);
+ const reset=req.mode==='reset';
+ if(reset&&(req.confirmation!=='ZERAR'||!collections.every(name=>Array.isArray(data[name])&&data[name].length===0)))
+  return json({error:'A zeragem exige confirmação e todas as coleções vazias.'},422);
  let rows;
  try{rows=exportRecords(data)}catch(error){return json({error:error.message},422)}
  const head=await db.prepare(headSQL).bind(owner).first();
  if(head.revision!==revision)return conflict(head.revision);
- if(revision>0){
+ if(revision>0&&!reset){
   const original=await fullData(db,owner);
   if(original.revision!==revision)return conflict(original.revision);
   const issues=integrityIssues(original.data,data);
@@ -232,7 +235,7 @@ export async function onRequest({request,env}){
    req=JSON.parse(body);
   }catch{return json({error:'JSON inválido'},400)}
   if(!req||!Number.isSafeInteger(req.revision)||req.revision<0)return json({error:'Revisão inválida'},400);
-  if(method==='PUT'&&req.mode!==(req.revision===0?'initialize':'restore'))
+  if(method==='PUT'&&req.mode!=='reset'&&req.mode!==(req.revision===0?'initialize':'restore'))
    return json({error:'Atualize o aplicativo. A gravação integral requer inicialização ou restauração explícita.'},409);
   await initialize(db,owner);
   return method==='PATCH'?await writeDelta(db,owner,req):await replaceData(db,owner,req);
