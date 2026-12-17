@@ -329,24 +329,17 @@ function showEvolution(panel,groups,app,bird){
   if(PDF){
    const button=document.createElement('button');button.type='button';button.className='btn secondary';button.textContent='Exportar comparativo em PDF';
    button.onclick=()=>{
-    const pdf=new PDF(), lines=[
-     'Canto & Ninho · Comparação acústica experimental',
-     'Ave: '+birdName(bird)+' · Anilha: '+(bird.ring||'não informada'),
-     'Referência: '+label(group[Number(first.value)].result),
-     ...[group[Number(first.value)],group[Number(second.value)]].flatMap(({rec,result})=>[
-      date(rec.at)+' · '+ratio(result)+' trechos semelhantes',
-      'Trechos correspondentes: '+(result.auto.items.map((item,i)=>item.found?i+1:null).filter(v=>v!==null).join(', ')||'nenhum'),
-      ...(result.notes?['Observação do criador: '+result.notes]:[])
-     ]),
-     'Resultado exploratório de semelhança com a referência selecionada.'
-    ];
-    let y=18;for(const line of lines){
-     for(const part of pdf.splitTextToSize(line,176)){
-      if(y>275){pdf.addPage();y=18;}
-      pdf.text(part,17,y);y+=7;
-     }
-    }
-    pdf.save('comparativo-canto.pdf');
+    const selectedRows=[group[Number(first.value)],group[Number(second.value)]];
+    const rows=selectedRows.map(({rec,result})=>[
+     date(rec.at),ratio(result),
+     result.auto.items.map((item,i)=>item.found?i+1:null).filter(Boolean).join(', ')||'Nenhum',
+     result.notes||'Sem observação'
+    ]);
+    app.reportDocumentPDF(PDF,'Comparação acústica experimental',
+     ['Gravação','Trechos semelhantes','Trechos correspondentes','Observação do criador'],rows,
+     ['Ave: '+birdName(bird)+' · Anilha: '+(bird.ring||'não informada'),
+      'Referência: '+label(selectedRows[0].result)],
+     'Resultado exploratório de semelhança com a referência selecionada.').save('comparativo-canto.pdf');
    };
    body.append(button);
   }

@@ -459,8 +459,20 @@ header.topbar .cloud-status{max-width:118px}
  header.topbar .topright .btn{min-height:44px}
  header.topbar .topright .cloud-status{max-width:min(118px,29vw)}
  .content{min-width:0}
- .content:has(>.home-ready)>.home-profile{order:7}
- .content:has(>.home-ready)>.hero{order:8}
+ .content:has(>.home-ready)>.hero{order:-2}
+ .content:has(>.home-ready)>.home-profile{order:-1}
+ .hero>div:first-child{padding:16px 16px 12px}
+ .hero h2{margin-block:4px;font-size:clamp(20px,6vw,25px)}
+ .hero p{margin:5px 0 0}
+ .hero .btn{margin-top:10px!important}
+ .hero-photo{height:138px;max-height:138px;object-fit:contain;object-position:center}
+ .home-profile{padding:14px}
+ .home-profile dl{margin:8px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
+ .section-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:12px}
+ .section-switcher .btn{width:100%;padding:8px;overflow-wrap:anywhere}
+ .mobile-report-group{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-tint)}
+ .mobile-report-group .btn{flex:1 1 135px;min-width:0;text-align:left;white-space:normal}
+ .mobile-panel-toggle[aria-expanded="true"]{background:var(--surface-tint);color:var(--text);border:1px solid var(--line)}
  .cards td{overflow-wrap:anywhere}
  .table-wrap{max-width:100%}
  .stock-product-balance{display:block;font-size:1.35rem;margin:.2rem 0}
@@ -809,10 +821,13 @@ function financeTotals(period,expenses=expenseRows()){
  }
  return {...totals,balance:totals.received-totals.refunds-totals.paid};
 }
-function financeSummary(title,totals){
- const metrics=[['Receitas recebidas',totals.received],['Estornos de receitas',totals.refunds],
+function financeMetrics(totals){
+ return [['Receitas recebidas',totals.received],['Estornos de receitas',totals.refunds],
   ['Despesas pagas',totals.paid],['Saldo de caixa',totals.balance],
   ['Vendas a receber',totals.receivable],['Despesas pendentes',totals.payable]];
+}
+function financeSummary(title,totals){
+ const metrics=financeMetrics(totals);
  return `<section class="finance-period"><h4>${title}</h4><dl class="finance-metrics">${metrics.map(([label,cents])=>`<div><dt>${label}</dt><dd>${brl(cents/100)}</dd></div>`).join('')}</dl></section>`;
 }
 function salesPage(){
@@ -2256,18 +2271,36 @@ function reportPrintHeading(month,year){
  <h1>Relatórios e exportações</h1><p>${documentProfile().map(esc).join(' · ')}</p>
  <p>Mês: ${esc(month)} · Ano: ${esc(year)} · Emitido em ${fmtDate(today())}</p></header>`;
 }
+function annualExpenseCategories(expenses,year){
+ return Object.entries(expenses.filter(e=>e.expenseStatus!==expenseOpen&&(e.expensePaidDate||e.date)?.startsWith(year))
+  .reduce((totals,e)=>{const category=e.category||'OUTRAS';totals[category]=(totals[category]||0)+moneyCents(e.value);return totals},{}));
+}
+function exportOverviewPDF(){
+ const PDF=globalThis.jspdf?.jsPDF;
+ if(!PDF)return toast('PDF indisponível nesta instalação.');
+ const month=uiState.reportMonth||today().slice(0,7);
+ const year=String(uiState.reportYear||today().slice(0,4));
+ const expenses=expenseRows();
+ const rows=[
+  ...[['Mês',month],['Ano',year]].flatMap(([period,key])=>
+   financeMetrics(financeTotals(key,expenses)).map(([label,cents])=>[period,label,brl(cents/100)])),
+  ...annualExpenseCategories(expenses,year).map(([label,cents])=>['Despesas pagas no ano',label,brl(cents/100)]),
+  ...collections.map(key=>['Registros',moduleNames[key],String((key==='expenses'?expenses:db[key]).length)])
+ ];
+ reportDocumentPDF(PDF,'Resumo de relatórios',['Grupo','Indicador','Valor'],rows,
+  ['Mês: '+month.slice(5)+'/'+month.slice(0,4)+' · Ano: '+year]).save('resumo-de-relatorios.pdf');
+}
 function reports(){
  const expenses=expenseRows();
  const counts=collections.map(c=>[c,(c==='expenses'?expenses:db[c]).length]);
  const month=uiState.reportMonth||today().slice(0,7),yearly=String(uiState.reportYear||today().slice(0,4));
  const monthly=financeTotals(month,expenses),annual=financeTotals(yearly,expenses);
- const grouped=Object.entries(expenses.filter(e=>e.expenseStatus!==expenseOpen&&(e.expensePaidDate||e.date)?.startsWith(yearly))
-  .reduce((totals,e)=>{const category=e.category||'OUTRAS';totals[category]=(totals[category]||0)+moneyCents(e.value);return totals},{}));
+ const grouped=annualExpenseCategories(expenses,yearly);
  return `${reportPrintHeading(month,yearly)}${header('Relatórios e exportações','Valores e contagens calculados a partir dos registros disponíveis.')}<div class="quick-actions"><button class="btn secondary" data-management="plantelReport">Relatório do Plantel</button><button class="btn secondary" data-management="report" data-id="reproduction">Relatório reprodutivo</button><button class="btn secondary" data-management="ringPreferences">Preferências de anilhamento</button>
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
- ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="print">Imprimir / salvar PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">PDF disponível via impressão do navegador. CSV contém dados do módulo escolhido.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v83 · Proteção de gravações e cópias</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+ ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v84 · Início e padrão de relatórios</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -2680,7 +2713,7 @@ function download(blob,name){const a=document.createElement('a');a.href=URL.crea
 function csv(){if(reportMode==='tournaments'){if(!db.tournaments.length)return toast('Nenhum torneio cadastrado.');return tournamentExport([['Torneio','Data','Local','Situação','Inscrições','Gastos'],...db.tournaments.map(row=>[row.name,fmtDate(row.date),row.location,row.status,tournamentPeople(row).length,brl(tournamentTotal(row))])],'csv','torneios');}const arr=reportMode==='expenses'?expenseRows():db[reportMode],fields=[...new Set(arr.flatMap(x=>Object.keys(x)))];if(!fields.length)return toast('NÃO HÁ DADOS NESSE MÓDULO.');const q=x=>'"'+String(x&&typeof x==='object'&&reportMode==='feedingPreferences'?JSON.stringify(x):x??'').replace(/"/g,'""')+'"';download(new Blob(['\uFEFF'+[fields.join(';'),...arr.map(r=>fields.map(k=>q(r[k])).join(';'))].join('\r\n')],{type:'text/csv;charset=utf-8'}),reportMode+'-'+today()+'.csv')}
 function restore(file){const reader=new FileReader();reader.onload=()=>{try{const next=JSON.parse(reader.result);if(!next||next.version!==4||!validRecordCollections(next)||!next.settings)throw Error('Formato inválido ou incompatível');if(!confirm('SUBSTITUIR TODOS OS DADOS LOCAIS PELOS DADOS DO BACKUP?'))return;const original=db;db={...defaultDB(),...next,settings:{...defaultDB().settings,...next.settings}};if(!save()){db=original;return}seedFoods();go('home');toast('BACKUP RESTAURADO.')}catch(e){toast('ARQUIVO INVÁLIDO: '+e.message)}};reader.readAsText(file)}
 function seedFoods(){if(!db.food.length){[['PEPINO','VERDURAS'],['MAXIXE','VERDURAS'],['MAÇÃ','FRUTAS'],['JILÓ','VERDURAS']].forEach(([name,category])=>db.food.push({id:id(),name,category,notes:'',createdAt:new Date().toISOString()}));save()}}
-function handleAction(action){if(action.startsWith('new:'))return openForm(action.slice(4));if(action==='close')return closeModal();if(action==='backup')return backup();if(action==='csv')return csv();if(action==='print')return window.print();if(action==='toggleDesc'){expandedChildren=!expandedChildren;return render()}if(action==='restore')return document.getElementById('restoreFile')?.click();if(action==='saveChoices'){const statuses=document.getElementById('statusChoices').value.split('\n').map(x=>upper(x.trim())).filter(Boolean);const conditions=document.getElementById('conditionChoices').value.split('\n').map(x=>upper(x.trim())).filter(Boolean);if(!statuses.length||!conditions.length)return toast('INFORME PELO MENOS UMA OPÇÃO.');db.settings.statuses=[...new Set(statuses)];db.settings.conditions=[...new Set(conditions)];persist('settings','EDITAR OPÇÕES',{});toast('OPÇÕES ATUALIZADAS.');return}}
+function handleAction(action){if(action.startsWith('new:'))return openForm(action.slice(4));if(action==='close')return closeModal();if(action==='backup')return backup();if(action==='csv')return csv();if(action==='reportOverviewPdf')return exportOverviewPDF();if(action==='toggleDesc'){expandedChildren=!expandedChildren;return render()}if(action==='restore')return document.getElementById('restoreFile')?.click();if(action==='saveChoices'){const statuses=document.getElementById('statusChoices').value.split('\n').map(x=>upper(x.trim())).filter(Boolean);const conditions=document.getElementById('conditionChoices').value.split('\n').map(x=>upper(x.trim())).filter(Boolean);if(!statuses.length||!conditions.length)return toast('INFORME PELO MENOS UMA OPÇÃO.');db.settings.statuses=[...new Set(statuses)];db.settings.conditions=[...new Set(conditions)];persist('settings','EDITAR OPÇÕES',{});toast('OPÇÕES ATUALIZADAS.');return}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page)return go(b.dataset.page);if(b.dataset.action)return handleAction(b.dataset.action);if(b.dataset.edit)return openForm(b.dataset.edit,db[b.dataset.edit].find(x=>x.id===b.dataset.id));if(b.dataset.delete)return deleteRecord(b.dataset.delete,b.dataset.id);if(b.dataset.tree){if(b.closest('#modalRoot'))closeModal();treeBird=b.dataset.tree;return go('tree')}if(b.dataset.sub){filteredMode=b.dataset.sub;query='';return render()}if(b.dataset.complete){const t=db.tasks.find(t=>t.id===b.dataset.complete);if(t){t.status='CONCLUÍDA';t.done=today();persist('tasks','CONCLUIR',t);render();toast('TAREFA CONCLUÍDA.')}}});
 document.addEventListener('submit',e=>{if(e.target.id==='recordForm'){e.preventDefault();submitRecord(e.target)}if(e.target.id==='settingsForm'){e.preventDefault();const f=new FormData(e.target);db.settings.name=upper(f.get('name'));db.settings.owner=upper(f.get('owner'));db.settings.timezone=f.get('timezone');db.settings.lowStock=Number(f.get('lowStock')||0);persist('settings','EDITAR',{});render();toast('CONFIGURAÇÕES SALVAS.')}});
 document.addEventListener('input',e=>{if(e.target.id==='search'){query=upper(e.target.value);const pos=e.target.selectionStart;render();const s=document.getElementById('search');if(s){s.focus();s.setSelectionRange(pos,pos)}return}if(e.target.matches('input[type=text],textarea')){const el=e.target;if(el.id==='statusChoices'||el.id==='conditionChoices')return;const old=el.value,start=el.selectionStart,end=el.selectionEnd;const next=upper(old);if(old!==next){el.value=next;try{el.setSelectionRange(start,end)}catch{}}}});
@@ -3257,7 +3290,7 @@ function homeProfile(){
  const registered=Boolean(profile.setupComplete||profile.owner||profile.name&&profile.name!=='MEU CRIADOURO'||
   profile.environmentalRegistration||profile.municipality);
  const fields=[
-  ['Responsável',profile.owner],
+  ['Proprietário / responsável',profile.owner],
   ['Localização',[profile.municipality,profile.state].filter(Boolean).join(' / ')],
   ['Registro ambiental',profile.environmentalRegistration]
  ].filter(([,value])=>String(value||'').trim());
@@ -3279,7 +3312,7 @@ home=function(){
  if(!db.settings.setupComplete&&db.settings.name==='MEU CRIADOURO'){
   html=html.replace('<h2>MEU CRIADOURO</h2>','<h2>Canto &amp; Ninho</h2>');
  }
- // Com o criadouro em uso, o resumo do dia vem antes da apresentação (ver CSS .home-ready).
+ // Em telas compactas, a identidade do criadouro antecede os indicadores.
  return (db.birds.length?'<span class="home-ready" hidden></span>':'')+html.replace('<div class="quick-actions"',homeProfile()+'<div class="quick-actions"');
 };
 document.addEventListener('click',event=>{
@@ -4706,6 +4739,7 @@ function documentProfile(){
   [municipality,state].filter(Boolean).join('/')].filter(Boolean);
 }
 function pdfDocumentHeader(pdf,title,details=[]){
+ pdf.setProperties({title,author:'Canto & Ninho'});
  const width=pdf.internal.pageSize.getWidth();
  const logo=document.querySelector('.menu-logo');
  let brandX=14;
@@ -5383,7 +5417,7 @@ function birdProfilePDF(bird,pedigree){
  const {jsPDF}=globalThis.jspdf;
  const filename=slugOfCage(birdName(bird))+'.pdf';
  if(pedigree)return download(pedigreePDF(bird,jsPDF).output('blob'),'pedigree-'+filename);
- const pdf=new jsPDF();
+ const pdf=new jsPDF({unit:'mm',format:'a4'});
  const unit=birdCage(bird.id);
  let y=pdfDocumentHeader(pdf,'Ficha da ave',[birdName(bird)+' · '+(bird.ring||'Sem anilha')]);
  pdf.setFontSize(11);
@@ -5864,7 +5898,7 @@ function markerSessionResults(sessions){
   }).join('')}</ul>`:'<p>Nenhuma sessão registrada no período.</p>'}`;
 }
 function cantoPanelContext(){
- return {modal,esc,birdName,birdSpeciesLabel,account:activeAccount,birds:db.birds,openSongProfile:id=>openBirdProfile(id,'song',true)};
+ return {modal,esc,birdName,birdSpeciesLabel,account:activeAccount,birds:db.birds,reportDocumentPDF,openSongProfile:id=>openBirdProfile(id,'song',true)};
 }
 document.addEventListener('click',e=>{
  const trigger=e.target.closest('[data-audio-bird],[data-song-history],[data-song-choose],[data-canto-copies]');
@@ -5984,7 +6018,7 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
   <div class="actions"><button class="btn small secondary" data-bird-pdf="${esc(birdId)}">Baixar ficha PDF</button>
   <button class="btn small secondary" type="button" data-bird-badge="${esc(birdId)}">Baixar crachá para gaiola</button>
   ${unit?`<button class="btn small secondary" data-cage-sheet="${esc(unit.id)}">Etiqueta da gaiola</button>`:''}</div>
-  <div class="toolbar" role="group" aria-label="Seções da ficha da ave">${birdProfileTabs.map(([key,label])=>
+  <div class="toolbar section-switcher" role="group" aria-label="Seções da ficha da ave">${birdProfileTabs.map(([key,label])=>
     `<button class="btn small ${key===tab?'':'secondary'}" type="button" data-profile-bird="${esc(birdId)}"
     data-profile-section="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}</div>
   ${tab!=='care'?breederSummary(bird):''}<div>${body[tab]()}</div><div class="modal-foot"><button class="btn secondary" data-action="close">Fechar</button></div>`);
@@ -6170,7 +6204,7 @@ function openTournament(tournament,tab='details'){
   <ul class="mini-list">${costs.map(row=>`<li><span><strong>${esc(row.description)}</strong><br>${fmtDate(row.date)} · ${brl(row.value)} · ${esc(row.expenseStatus)}</span>
   ${tournamentButton('cost','Editar gasto',tournament,row.id)}${tournamentButton('deleteCost','Excluir gasto',tournament,row.id)}</li>`).join('')}</ul>`
  };
- modal(tournament.name,`<nav class="toolbar" aria-label="Seções do torneio">${Object.entries(tournamentTabs).map(([key,label])=>
+ modal(tournament.name,`<nav class="toolbar section-switcher" aria-label="Seções do torneio">${Object.entries(tournamentTabs).map(([key,label])=>
   `<button class="btn ${key===tab?'':'secondary'}" ${key===tab?'aria-current="true"':''} data-tournament="tab" data-tournament-id="${esc(tournament.id)}" data-tournament-entry="${key}">${label}</button>`).join('')}</nav>
   <section class="tournament-detail">${bodies[tab]()}</section><div class="toolbar">
   ${tournamentButton('csv','Exportar CSV',tournament)}${tournamentButton('pdf','Baixar PDF',tournament)}</div>`);
