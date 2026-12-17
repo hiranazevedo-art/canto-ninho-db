@@ -2305,7 +2305,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v87 · Muda de penas</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v88 · Aba Muda de penas</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -5210,7 +5210,7 @@ document.addEventListener('change',event=>{
 });
 const plantelFilters=[['all','Todos'],['male','Machos'],['female','Fêmeas'],['chick','Filhotes']];
 let plantelFilter='all';
-const birdProfileTabs=[['data','Dados'],['pedigree','Genealogia'],['care','Manejo'],['song','Canto']];
+const birdProfileTabs=[['data','Dados'],['pedigree','Genealogia'],['care','Manejo'],['song','Canto'],['molt','Muda de penas']];
 function birdSpeciesLabel(bird){
  const scientific=normalizeSpecies(bird.scientific);
  return [...SPECIES_CATALOG,...(db.settings.speciesCustom||[])].find(s=>
@@ -6029,7 +6029,7 @@ function openBirdMoltForm(birdId,mode){
  const bird=findBird(birdId);
  if(!bird)return;
  const active=activeBirdMolt(bird);
- if(mode==='start'?active:!active)return openBirdProfile(birdId,'care',true);
+ if(mode==='start'?active:!active)return openBirdProfile(birdId,'molt',true);
  const title={start:'Registrar muda de penas',edit:'Editar observações da muda',end:'Encerrar muda de penas'}[mode];
  const dateField=(name,label,value,min='')=>`<label>${label}<input class="field" type="date" name="${name}"
  value="${esc(value)}" min="${esc(min)}" max="${today()}" required></label>`;
@@ -6042,7 +6042,7 @@ function openBirdMoltForm(birdId,mode){
  <div class="actions wide"><button type="button" class="btn secondary" id="birdMoltCancel">Cancelar</button>
  <button type="submit" class="btn">${mode==='end'?'Encerrar muda':'Salvar'}</button></div></form>`);
  const form=document.getElementById('birdMoltForm');
- document.getElementById('birdMoltCancel').onclick=()=>openBirdProfile(birdId,'care',true);
+ document.getElementById('birdMoltCancel').onclick=()=>openBirdProfile(birdId,'molt',true);
  form.onsubmit=event=>{
   event.preventDefault();
   const current=findBird(birdId);
@@ -6063,7 +6063,7 @@ function openBirdMoltForm(birdId,mode){
    return formFeedback(form,'Não foi possível salvar a muda.');
   }
   render();
-  openBirdProfile(birdId,'care',true);
+  openBirdProfile(birdId,'molt',true);
   toast(mode==='end'?'Muda encerrada.':'Muda salva.');
  };
 }
@@ -6091,8 +6091,9 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
   pedigree:()=>profilePedigree(bird)+`<div class="actions"><button class="btn small secondary" data-tree="${esc(birdId)}">Ver árvore completa</button>
    <button class="btn small secondary" data-pedigree-pdf="${esc(birdId)}">Baixar pedigree PDF</button></div>`,
   song:()=>songHistory(bird),
+  molt:()=>birdMoltSection(bird),
   care:()=>`<div class="actions"><button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="tasks">Novo manejo</button>
-   <button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="health">Novo registro de saúde</button></div>${birdMoltSection(bird)}${birdFoodAcceptanceSummary(bird.id)}${birdTimelineMarkup(birdTimelineEntries(bird))}`
+   <button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="health">Novo registro de saúde</button></div>${birdFoodAcceptanceSummary(bird.id)}${birdTimelineMarkup(birdTimelineEntries(bird))}`
  };
  modal('Ficha da ave',`<div class="bird-profile-heading">${birdPhotoImg(bird,'profile-species-photo')}<div>
   <h4>${esc(birdName(bird))}</h4><p>${esc([birdSpeciesLabel(bird),bird.scientific].filter(Boolean).join(' · '))}</p></div></div>
