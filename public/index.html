@@ -506,6 +506,74 @@ header.topbar .cloud-status{max-width:118px}
  #ca [data-pair] .panel{padding:8px;min-width:0;overflow-wrap:anywhere}
  #ca [data-pair] audio{width:100%}
 }
+/* Visual hierarchy for the dashboard, roster and bird profile. */
+:root:not([data-app-palette]){
+ --cream:#f7f3eb;--accent:#583c2e;--accent-hover:#694737;
+ --banner-beige:#e9dfcd;--text:#30231c;--muted:#6a5b50;--line:#e6ddd0;
+ --palette-selection:#eadbca;--shadow:0 2px 8px #392c2009
+}
+:root:not([data-app-palette]) .panel,:root:not([data-app-palette]) .stat{background:#fffdfa}
+:root:not([data-app-palette]) .record-section.is-current,
+:root:not([data-app-palette]) .bird-molt-current.is-active{background:#eaf0e5;border-color:#c8d6c1}
+.section-head h2,.bird-profile-heading h4,.content[data-view=home] .hero h2{
+ font-family:Georgia,serif;font-weight:500;letter-spacing:-.035em
+}
+.content[data-view=home] .hero{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:0;align-items:stretch;
+ border:1px solid var(--line);min-height:0
+}
+.content[data-view=home] .hero>div:first-child{width:auto;min-width:0;align-self:center;padding:clamp(18px,4vw,44px)}
+.content[data-view=home] .hero h2{font-size:clamp(35px,5vw,62px);line-height:1.04;overflow-wrap:anywhere}
+.content[data-view=home] .hero-photo{position:relative;inset:auto;width:100%;height:100%;min-height:205px;max-height:325px;object-fit:cover;object-position:center;mask-image:none;-webkit-mask-image:none}
+.content[data-view=home] .home-profile{padding:14px 18px}
+.content[data-view=home] .home-profile dl{margin:8px 0}
+.content[data-view=home] .home-profile .actions{margin-top:8px}
+.content[data-view=home] .home-today h3{font-size:20px}
+.content[data-view=home] .home-today .actions>.btn{min-height:44px;flex:1 1 155px;text-align:left}
+.content[data-view=home] .quick-actions{display:flex;flex-wrap:wrap;gap:8px}
+.content[data-view=home] .quick-actions>h3{flex-basis:100%;margin:0 0 4px;font-size:20px}
+@media screen and (min-width:1050px){
+ .content[data-view=home]{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+ .content[data-view=home]>*{grid-column:1/-1;margin-block:0}
+ .content[data-view=home]>.home-today,.content[data-view=home]>.quick-actions{grid-column:auto;align-content:start;align-items:start}
+}
+.content[data-view=birds] .section-head h2,.bird-profile-heading h4{font-size:clamp(27px,4vw,42px)}
+.plantel-controls{display:grid;gap:10px;padding:14px;margin-bottom:16px}
+.plantel-controls .toolbar{margin-bottom:0}
+.plantel-search{display:grid;gap:5px}
+.plantel-search label{font-weight:650}
+.plantel-search input{width:100%;min-height:44px}
+.plantel-layout{margin-bottom:12px}
+.bird-cards .bird-card{min-width:0;overflow-wrap:anywhere;margin:0;padding:16px}
+.bird-cards .bird-info{min-width:0;overflow-wrap:anywhere}
+.bird-cards .plantel-species-photo{width:54px;height:54px;border-radius:50%}
+.bird-cards .bird-caption{display:block;text-decoration:underline;font-size:12px;color:var(--accent)}
+.bird-cards details{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.bird-cards summary{min-height:34px;font-weight:650}
+.bird-profile-intro{display:grid;gap:14px;margin-bottom:12px}
+.bird-profile-heading>div{min-width:0;overflow-wrap:anywhere}
+.bird-profile-heading h4{margin:0}
+.bird-profile-heading p{margin:5px 0}
+.bird-profile-intro .bird-profile-facts{margin:0;align-content:start}
+.bird-profile-tabs .btn{min-height:44px;overflow-wrap:anywhere}
+@media screen and (min-width:761px){
+ :root:not([data-app-palette]) .sidebar{background:#36271f;color:#fff8ed}
+ :root:not([data-app-palette]) .sidebar .logo{border-color:#674f40}
+ :root:not([data-app-palette]) .sidebar .nav-button:hover,
+ :root:not([data-app-palette]) .sidebar .nav-button.active{background:#644839;color:#fff8ed}
+ :root:not([data-app-palette]) .sidebar :focus-visible{outline-color:#fff8ed}
+ .plantel-display[data-bird-view=cards] .bird-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px}
+ .plantel-display[data-bird-view=cards] .plantel-table{display:none}
+ .plantel-display[data-bird-view=table] .table-wrap{overflow-x:auto}
+ .bird-profile-intro{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center}
+}
+@media screen and (max-width:760px){
+ .content[data-view=home] .hero{grid-template-columns:minmax(0,1fr)}
+ .content[data-view=home] .hero>div:first-child{padding:16px}
+ .content[data-view=home] .hero-photo{height:clamp(145px,44vw,250px);min-height:0}
+ .content[data-view=home] .hero h2{font-size:clamp(31px,8vw,42px)}
+ .plantel-layout{display:none}
+}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -700,17 +768,17 @@ const activeBirds=db.birds.filter(bird=>!outside.has(bird.id));const active=db.c
 <button type="button" class="btn secondary" data-action="dailyTasks">${db.tasks.filter(t=>!['CONCLUÍDA','CANCELADA'].includes(t.status)&&t.date<=today()).length} tarefas até hoje</button>
 <button type="button" class="btn secondary" data-page="reproduction">${db.nests.filter(n=>!n.closedAt).length} ninhos em acompanhamento</button>
 <button type="button" class="btn secondary" data-action="homeLowStock">${low} produtos no mínimo</button>
-</div></section><div class="quick-actions" aria-label="Ações do dia">
+</div></section><section class="panel quick-actions" aria-labelledby="homeActionsTitle"><h3 id="homeActionsTitle">Ações rápidas</h3>
 <button class="btn secondary" data-scan-cage>Ler QR da gaiola</button>
 <button class="btn" type="button" data-song-choose>Gravar canto</button>
 <button class="btn secondary" data-action="dailyTasks">Tarefas de hoje</button>
 <button class="btn secondary" type="button" data-canto-copies>Cópias de segurança</button>
 <button class="btn secondary" data-action="quickFeeding">Registrar alimentação</button>
 <button class="btn secondary" data-action="quickPurchase">Registrar compra</button>
-</div>${operationalAlerts()}${tournamentUpcoming()}<div class="grid">${nums.map(n=>`<div class="stat"><div class="symbol">${n[2]}</div><div class="number">${n[1]}</div><div class="label">${n[0]}</div></div>`).join('')}</div><div class="panels"><div><section class="panel" id="dailyTasks" tabindex="-1"><h3>Atividades pendentes até hoje</h3>${due.length?`<ul class="mini-list">${due.map(t=>`<li><span>${esc(t.name)} <span class="muted">· ${fmtDate(t.date)}</span></span><button class="btn small secondary" data-complete="${t.id}">Concluir</button></li>`).join('')}</ul>`:'<div class="empty">Nenhuma tarefa pendente para hoje.</div>'}</section><div class="panel"><h3>Próximos compromissos</h3>${soon.length?`<ul class="mini-list">${soon.map(e=>`<li>${esc(e.title)} <span class="muted">${fmtDate(e.date)}</span></li>`).join('')}</ul>`:'<div class="empty">Nenhum compromisso cadastrado.</div>'}</div></div><div><div class="panel"><h3>Resumo operacional</h3><ul class="mini-list"><li>Alertas de saúde <strong>${healthAlert}</strong></li><li>Itens com estoque baixo <strong>${low}</strong></li><li>Itens vencidos / próximos de vencer (30 dias) <strong>${db.stock.filter(s=>s.expiry&&s.expiry<=new Date(Date.now()+30*86400000).toISOString().slice(0,10)).length}</strong></li><li>Despesas pagas no mês <strong>${brl(exp)}</strong></li><li>Atividades agendadas hoje <strong>${db.events.filter(e=>e.date===today()).length}</strong></li></ul></div><div class="notice info">Indicadores calculados somente a partir dos dados cadastrados. O sistema não confirma situação legal perante órgãos oficiais.</div></div></div>`}
-function birdIdentity(b){
+</section>${operationalAlerts()}${tournamentUpcoming()}<div class="grid">${nums.map(n=>`<div class="stat"><div class="symbol">${n[2]}</div><div class="number">${n[1]}</div><div class="label">${n[0]}</div></div>`).join('')}</div><div class="panels"><div><section class="panel" id="dailyTasks" tabindex="-1"><h3>Atividades pendentes até hoje</h3>${due.length?`<ul class="mini-list">${due.map(t=>`<li><span>${esc(t.name)} <span class="muted">· ${fmtDate(t.date)}</span></span><button class="btn small secondary" data-complete="${t.id}">Concluir</button></li>`).join('')}</ul>`:'<div class="empty">Nenhuma tarefa pendente para hoje.</div>'}</section><div class="panel"><h3>Próximos compromissos</h3>${soon.length?`<ul class="mini-list">${soon.map(e=>`<li>${esc(e.title)} <span class="muted">${fmtDate(e.date)}</span></li>`).join('')}</ul>`:'<div class="empty">Nenhum compromisso cadastrado.</div>'}</div></div><div><div class="panel"><h3>Resumo operacional</h3><ul class="mini-list"><li>Alertas de saúde <strong>${healthAlert}</strong></li><li>Itens com estoque baixo <strong>${low}</strong></li><li>Itens vencidos / próximos de vencer (30 dias) <strong>${db.stock.filter(s=>s.expiry&&s.expiry<=new Date(Date.now()+30*86400000).toISOString().slice(0,10)).length}</strong></li><li>Despesas pagas no mês <strong>${brl(exp)}</strong></li><li>Atividades agendadas hoje <strong>${db.events.filter(e=>e.date===today()).length}</strong></li></ul></div><div class="notice info">Indicadores calculados somente a partir dos dados cadastrados. O sistema não confirma situação legal perante órgãos oficiais.</div></div></div>`}
+function birdIdentity(b,showAction=false){
  return `<button type="button" class="plantel-photo-name bird-profile-open" data-profile-bird="${esc(b.id)}">${birdPhotoImg(b,'plantel-species-photo')}<span class="bird-info"><strong>${esc(birdName(b))}</strong><span class="muted">${esc(birdSpeciesLabel(b)||b.scientific)}</span>
- ${activeBirdMolt(b)?'<span class="tag">Em muda</span>':''}${b.exit?`<span class="tag">${esc(b.exit.reason)}</span>`:birdOutside(b.id)?`<span class="tag">${birdOutside(b.id).returnPending?'Aguardando devolução':'Vendida'}</span>`:activeBirdSale(b.id)?'<span class="tag">Aguardando entrega</span>':''}</span></button>`;
+ ${activeBirdMolt(b)?'<span class="tag">Em muda</span>':''}${b.exit?`<span class="tag">${esc(b.exit.reason)}</span>`:birdOutside(b.id)?`<span class="tag">${birdOutside(b.id).returnPending?'Aguardando devolução':'Vendida'}</span>`:activeBirdSale(b.id)?'<span class="tag">Aguardando entrega</span>':''}${showAction?'<span class="bird-caption">Abrir ficha</span>':''}</span></button>`;
 }
 function birdDetails(b){
  return `<div class="helper">${birdExtraFields.map(([key,label])=>esc(label+': '+(key==='birthDate'?(b[key]?fmtDate(b[key]):'—'):(b[key]||'—')))).join(' · ')}</div>`;
@@ -733,22 +801,36 @@ function birds(){
  const rows=found.map(b=>[`${birdIdentity(b)}${birdDetails(b)}`,esc(b.ring||'—'),esc(b.sex),
   `${esc(birdName(findAncestor(b.father)))} / ${esc(birdName(findAncestor(b.mother)))}`,`<span class="tag">${esc(b.status)}</span>`,esc([b.condition,birdCage(b.id)?.name].filter(Boolean).join(' · ')),birdActions(b)]);
  return `${header('Plantel de aves','Identificação individual com parentesco validado.','Cadastrar ave','new:birds')}
+ <div class="panel plantel-controls"> <div class="plantel-search"><label for="search">Buscar ave</label><input class="field" id="search" aria-label="Buscar por nome, espécie ou anilha" placeholder="Buscar por nome, espécie ou anilha" value="${esc(query)}"></div>
  <div class="toolbar"><button class="btn secondary" type="button" data-open-badges>Crachás</button>
  <button class="btn ${sold||out?'secondary':''}" data-sub="birdsActive" aria-pressed="${!sold&&!out}">Aves ativas</button>
  <button class="btn ${sold?'':'secondary'}" data-sub="birdsSold" aria-pressed="${sold}">Vendidas</button>
  <button class="btn ${out?'':'secondary'}" data-sub="birdsOut" aria-pressed="${out}">Outras saídas</button>
  </div>
- <div class="toolbar"><label for="search">Buscar ave</label><input class="field" id="search" aria-label="Buscar por nome, espécie ou anilha" placeholder="Buscar por nome, espécie ou anilha" value="${esc(query)}"></div>
+
  <div class="toolbar" role="group" aria-label="Filtrar aves">${plantelFilters.map(([key,label])=>
   `<button class="btn small ${plantelFilter===key?'':'secondary'}" data-plantel-filter="${key}" aria-pressed="${plantelFilter===key}">${label}</button>`).join('')}</div>
+ </div>
+ <div class="toolbar plantel-layout" role="group" aria-label="Visualização do plantel">
+  <button type="button" class="btn small ${birdView==='cards'?'':'secondary'}" data-bird-view-choice="cards" aria-pressed="${birdView==='cards'}">Cartões</button>
+  <button type="button" class="btn small ${birdView==='table'?'':'secondary'}" data-bird-view-choice="table" aria-pressed="${birdView==='table'}">Tabela</button>
+ </div>
  ${provisional}
+ <div class="plantel-display" data-bird-view="${birdView}">
  <div class="plantel-table">${table(['Ave','Anilha','Sexo','Pai / Mãe','Situação','Manejo','Ações'],rows)}</div>
- <div class="bird-cards">${found.map(b=>`<article class="panel bird-card">${birdIdentity(b)}
+ <div class="bird-cards">${found.map(b=>`<article class="panel bird-card">${birdIdentity(b,true)}
  <p><strong>Anilha</strong> ${esc(b.ring||'—')} · ${esc(b.sex||'—')}${birdCage(b.id)?' · '+esc(birdCage(b.id).name):''}</p>
- <div class="actions"><button class="btn secondary" type="button" data-audio-bird="${esc(b.id)}">Analisar canto</button><button class="btn secondary" type="button" data-song-history="${esc(b.id)}">Histórico de gravações</button></div><details><summary>Dados da ave</summary>${birdDetails(b)}
+ <div class="actions"><button class="btn secondary" type="button" data-audio-bird="${esc(b.id)}">Analisar canto</button><button class="btn secondary" type="button" data-song-history="${esc(b.id)}">Histórico de gravações</button></div><details><summary>Dados e ações da ave</summary>${birdDetails(b)}
  <p>Pai: ${esc(birdName(findAncestor(b.father)))} · Mãe: ${esc(birdName(findAncestor(b.mother)))}</p>
- <p>Situação: ${esc(b.status||'—')} · Manejo: ${esc(b.condition||'—')}</p></details></article>`).join('')||(provisional?'':'<p class="empty">Nenhuma ave encontrada.</p>')}</div>`;
+ <p>Situação: ${esc(b.status||'—')} · Manejo: ${esc(b.condition||'—')}</p>${birdActions(b)}</details></article>`).join('')||(provisional?'':'<p class="empty">Nenhuma ave encontrada.</p>')}</div></div>`;
 }
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-bird-view-choice]');
+ if(!button)return;
+ birdView=button.dataset.birdViewChoice;
+ render();
+ document.querySelector(`[data-bird-view-choice="${birdView}"]`)?.focus({preventScroll:true});
+});
 function ancestors(b,level=0,side=''){if(!b)return `<div class="tree-card unknown">DESCONHECIDO<div class="sub">${side}</div></div>`;return `<button class="tree-card ${level===0?'primary':''}" data-tree="${b.id}">${birdPhotoImg(b,'tree-species-photo')}<strong>${esc(birdName(b))}</strong><div class="sub">${esc(b.ring||'SEM ANILHA')} · ${esc(b.sex||'')}</div>${b.externalAncestor?`<span class="tag">Outro criadouro</span>${b.breeder?`<div class="sub">${esc(b.breeder)}</div>`:''}`:''}</button>`}
 function descendants(root,depth=0,seen=new Set()){
  if(depth>=3)return '';
@@ -2343,7 +2425,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v90 · Cartões de acompanhamento</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v91 · Novo visual</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -2469,7 +2551,7 @@ function applyMobileSectionLayout(content,view){
   body.append(...rest);panel.append(button,body);
  }
 }
-function render(){applyAppPalette();document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel()+mobileMenuPanel():''); applyMobileSectionLayout(document.getElementById('content'),page);}
+function render(){applyAppPalette();document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').dataset.view=page;document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel()+mobileMenuPanel():''); applyMobileSectionLayout(document.getElementById('content'),page);}
 function makeSelect(kind,value=''){let entries=[];if(kind==='bird'||kind==='male'||kind==='female')entries=db.birds.filter(b=>kind==='bird'||sexValue(b.sex)===(kind==='male'?'MACHO':'FÊMEA')).map(b=>[b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA')]);else{const mapping={food:'food',season:'seasons',couple:'couples',attempt:'attempts',nest:'nests',egg:'eggs',stock:'stock',facility:'facilities'};entries=db[mapping[kind]].filter(r=>kind!=='facility'||!cageUnavailable(r)||r.id===value).map(r=>[r.id,kind==='couple'?birdName(findAncestor(r.male))+' + '+birdName(findAncestor(r.female)):kind==='attempt'?'TENTATIVA '+(r.start||r.id.slice(0,5)):r.name||'SEM IDENTIFICAÇÃO'])}return `<select name="${kind}" ${['bird','male','female'].includes(kind)?'':' '}><option value="">SELECIONE</option>${(kind==='attempt'?entries:byName(entries,entry=>entry[1])).map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
 function formField(f,r){const [k,title,type,extra]=f,val=r[k]??'',required=extra===true?'required':'';if(type==='textarea')return textarea(k,title,val);if(type==='stockProduct')return select(k,title,[], '',true);if(type==='choices')return select(k,title,extra,val,required==='required');if(['bird','male','female','food','season','couple','attempt','nest','egg','stock','facility'].includes(type))return `<div><label for="f_${k}">${title}${required?' *':''}</label>${makeSelect(type,val).replace(/name="[^"]*"/,`id="f_${k}" name="${k}" ${required}`)}</div>`;return input(k,title,type,val,required==='required',type==='number'?'step="any" min="0"':'')}
 let modalTrigger=null;
@@ -5278,7 +5360,8 @@ document.addEventListener('change',event=>{
  const el=event.target;
  if(el.form?.dataset.type==='couples'&&['male','female'].includes(el.name))coupleWarning(el.form);
 });
-const plantelFilters=[['all','Todos'],['male','Machos'],['female','Fêmeas'],['chick','Filhotes']];
+let birdView='cards';
+const plantelFilters=[['all','Todos'],['male','Machos'],['female','Fêmeas'],['chick','Filhotes'],['molt','Em muda']];
 let plantelFilter='all';
 const birdProfileTabs=[['data','Dados'],['pedigree','Genealogia'],['care','Manejo'],['song','Canto'],['molt','Muda de penas']];
 function birdSpeciesLabel(bird){
@@ -5296,6 +5379,7 @@ function birdMatchesSearch(bird,text){
 function plantelMatches(bird){
  if(plantelFilter==='male')return sexValue(bird.sex)==='MACHO';
  if(plantelFilter==='female')return sexValue(bird.sex)==='FÊMEA';
+ if(plantelFilter==='molt')return Boolean(activeBirdMolt(bird));
  if(plantelFilter==='chick')return Boolean(bird.sourceChick||db.chicks.some(c=>sameId(c.plantelBirdId,bird.id)));
  return true;
 }
@@ -6172,13 +6256,13 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
   care:()=>`<div class="actions"><button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="tasks">Novo manejo</button>
    <button class="btn small secondary" data-bird-care="${esc(birdId)}" data-care-type="health">Novo registro de saúde</button></div>${birdFoodAcceptanceSummary(bird.id)}${birdTimelineMarkup(birdTimelineEntries(bird))}`
  };
- modal('Ficha da ave',`<div class="bird-profile-heading">${birdPhotoImg(bird,'profile-species-photo')}<div>
+ modal('Ficha da ave',`<div class="bird-profile-intro"><div class="bird-profile-heading">${birdPhotoImg(bird,'profile-species-photo')}<div>
   <h4>${esc(birdName(bird))}</h4><p>${esc([birdSpeciesLabel(bird),bird.scientific].filter(Boolean).join(' · '))}</p></div></div>
-  <dl class="bird-profile-facts">${facts.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value||'—')}</dd></div>`).join('')}</dl>
+  <dl class="bird-profile-facts">${facts.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value||'—')}</dd></div>`).join('')}</dl></div>
   <div class="actions"><button class="btn small secondary" data-bird-pdf="${esc(birdId)}">Baixar ficha PDF</button>
   <button class="btn small secondary" type="button" data-bird-badge="${esc(birdId)}">Baixar crachá para gaiola</button>
   ${unit?`<button class="btn small secondary" data-cage-sheet="${esc(unit.id)}">Etiqueta da gaiola</button>`:''}</div>
-  <div class="toolbar section-switcher" role="group" aria-label="Seções da ficha da ave">${birdProfileTabs.map(([key,label])=>
+  <div class="toolbar section-switcher bird-profile-tabs" role="group" aria-label="Seções da ficha da ave">${birdProfileTabs.map(([key,label])=>
     `<button class="btn small ${key===tab?'':'secondary'}" type="button" data-profile-bird="${esc(birdId)}"
     data-profile-section="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}</div>
   <div>${body[tab]()}</div><div class="modal-foot"><button class="btn secondary" data-action="close">Fechar</button></div>`);
