@@ -198,6 +198,10 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .bird-profile-open{border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
 .bird-profile-open .bird-info{display:grid;gap:3px}
 .bird-profile-heading{display:flex;gap:12px;align-items:center}
+.bird-profile-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:10px 14px;margin:12px 0;padding:12px;background:var(--surface-tint);border-radius:10px}
+.bird-profile-facts div{min-width:0;overflow-wrap:anywhere}
+.bird-profile-facts dt{color:var(--muted);font-size:12px}
+.bird-profile-facts dd{margin:3px 0 0;font-weight:700}
 .profile-species-photo{width:68px;height:68px;border-radius:50%;object-fit:cover}
 .ancestry-generation{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:8px}
 .ancestry-generation li{min-width:0;overflow-wrap:anywhere}
@@ -465,7 +469,7 @@ header.topbar .cloud-status{max-width:118px}
  .hero h2{margin-block:4px;font-size:clamp(20px,6vw,25px)}
  .hero p{margin:5px 0 0}
  .hero .btn{margin-top:10px!important}
- .hero-photo{height:138px;max-height:138px;object-fit:contain;object-position:center}
+ .hero-photo{width:100%;height:auto;max-height:none}
  .home-profile{padding:14px}
  .home-profile dl{margin:8px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
  .section-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:12px}
@@ -2300,7 +2304,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v84 · Início e padrão de relatórios</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v85 · Ficha da ave e foto de destaque</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -6001,10 +6005,16 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
  const bird=findBird(birdId);
  if(!bird)return;
  const unit=birdCage(bird.id);
+ const facts=[
+  ['Anilha',bird.ring],
+  ['Sexo',sexValue(bird.sex)],
+  ['Data de nascimento',bird.birthDate?fmtDate(bird.birthDate):''],
+  ['Tipo de anilha',bird.ringType],
+  ['Diâmetro da anilha',bird.ringDiameter],
+  ['Gaiola atual',unit?.name]
+ ];
  const body={
-  data:()=>`<p>Anilha <strong>${esc(bird.ring||'Não informada')}</strong> · ${esc(sexValue(bird.sex))}</p>
-  ${birdDetails(bird)}<p>Gaiola atual ${unit?esc(unit.name):'Não informada'}</p>
-  <p>Situação ${esc(bird.status||'Não informada')}</p>
+  data:()=>`<p>Situação ${esc(bird.status||'Não informada')}</p>
   ${getRecord('chicks',bird.sourceChick)?.creatorRing?`<p>Anilha do criador: ${esc(getRecord('chicks',bird.sourceChick).creatorRing)}</p>`:''}
   ${birdActions(bird)}`,
   pedigree:()=>profilePedigree(bird)+`<div class="actions"><button class="btn small secondary" data-tree="${esc(birdId)}">Ver árvore completa</button>
@@ -6015,13 +6025,14 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
  };
  modal('Ficha da ave',`<div class="bird-profile-heading">${birdPhotoImg(bird,'profile-species-photo')}<div>
   <h4>${esc(birdName(bird))}</h4><p>${esc([birdSpeciesLabel(bird),bird.scientific].filter(Boolean).join(' · '))}</p></div></div>
+  <dl class="bird-profile-facts">${facts.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value||'—')}</dd></div>`).join('')}</dl>
   <div class="actions"><button class="btn small secondary" data-bird-pdf="${esc(birdId)}">Baixar ficha PDF</button>
   <button class="btn small secondary" type="button" data-bird-badge="${esc(birdId)}">Baixar crachá para gaiola</button>
   ${unit?`<button class="btn small secondary" data-cage-sheet="${esc(unit.id)}">Etiqueta da gaiola</button>`:''}</div>
   <div class="toolbar section-switcher" role="group" aria-label="Seções da ficha da ave">${birdProfileTabs.map(([key,label])=>
     `<button class="btn small ${key===tab?'':'secondary'}" type="button" data-profile-bird="${esc(birdId)}"
     data-profile-section="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}</div>
-  ${tab!=='care'?breederSummary(bird):''}<div>${body[tab]()}</div><div class="modal-foot"><button class="btn secondary" data-action="close">Fechar</button></div>`);
+  <div>${body[tab]()}</div><div class="modal-foot"><button class="btn secondary" data-action="close">Fechar</button></div>`);
  if(focusTab)document.querySelector(`[data-profile-section="${tab}"]`)?.focus({preventScroll:true});
 }
 
