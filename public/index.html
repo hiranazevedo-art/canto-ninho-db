@@ -199,6 +199,12 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .bird-profile-open .bird-info{display:grid;gap:3px}
 .bird-profile-heading{display:flex;gap:12px;align-items:center}
 .bird-profile-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:10px 14px;margin:12px 0;padding:12px;background:var(--surface-tint);border-radius:10px}
+.record-sections{display:grid;gap:14px;min-width:0}
+.record-sections>.panel{margin:0;min-width:0}
+.record-section{min-width:0;overflow-wrap:anywhere}
+.record-section>h3,.record-section>h4{margin:0 0 10px}
+.record-section.is-current{background:var(--surface-tint);border-color:var(--control-border)}
+.record-section .panel{padding:0;box-shadow:none}
 .bird-molt-cards{display:grid;gap:14px}
 .bird-molt-cards>.panel{margin:0;min-width:0}
 .bird-molt-current.is-active{background:var(--surface-tint);border-color:var(--control-border)}
@@ -853,15 +859,24 @@ function salesPage(){
   const difference=Number.isFinite(sale.acquisitionCost)?brl((moneyCents(sale.value)-moneyCents(sale.acquisitionCost))/100):'';
   return `<article class="panel sale-card" id="sale-${esc(sale.id)}" tabindex="-1"><h3>${esc(sale.itemName)} <span class="tag">${esc(active?sale.paymentStatus:'CANCELADA')}</span></h3>
    <p>${saleCategory(sale.kind)} · ${fmtDate(sale.date)} · <strong>${brl(sale.value)}</strong>${sale.kind==='cage'?' · '+esc(sale.quantity)+' un.':''}</p>
-   ${physicalSaleDate(sale)?`<p>Entrega: ${fmtDate(physicalSaleDate(sale))}</p>`:active?'<p>Aguardando entrega</p>':''}
-   ${sale.returnPending?'<p>Devolução pendente</p>':sale.returnedDate?`<p>Devolução: ${fmtDate(sale.returnedDate)}</p>`:''}
-   ${sale.receivedDate?`<p>Recebimento: ${fmtDate(sale.receivedDate)}</p>`:''}
-   ${sale.cancelledDate?`<p>Cancelamento: ${fmtDate(sale.cancelledDate)}</p>`:''}
-   ${difference?`<p>Diferença sobre o custo de aquisição: ${difference}</p>`:''}
+   <div class="record-sections">
+   <section class="panel record-section is-current"><h4>Situação da venda</h4>
+   <p>Pagamento: ${esc(sale.paymentStatus||'Não informado')}</p>
+   <p>${sale.returnPending?'Devolução pendente':sale.returnedDate?'Devolução registrada':physicalSaleDate(sale)?'Entrega registrada':active?'Entrega pendente':'Venda cancelada'}</p>
    ${active?`<div class="actions"><button class="btn secondary" data-sale-edit="${esc(sale.id)}">Editar venda</button>
     ${!physicalSaleDate(sale)?`<button class="btn small" data-sale-deliver="${esc(sale.id)}">Registrar entrega</button>`: ''}
     <button class="btn danger" data-sale-cancel="${esc(sale.id)}">Cancelar venda</button></div>`
-    :sale.returnPending?`<div class="actions"><button class="btn secondary" data-sale-return="${esc(sale.id)}">Registrar devolução</button></div>`:''}</article>`;
+    :sale.returnPending?`<div class="actions"><button class="btn secondary" data-sale-return="${esc(sale.id)}">Registrar devolução</button></div>`:''}
+   </section>
+   <section class="panel record-section"><h4>Movimentações da venda</h4>
+   <ul class="mini-list">${[
+    [sale.date,'Venda registrada'],[physicalSaleDate(sale),'Entrega'],
+    [sale.receivedDate,'Recebimento'],[sale.cancelledDate,'Cancelamento'],
+    [sale.returnedDate,'Devolução']
+   ].filter(([date])=>date).sort(([a],[b])=>String(b).localeCompare(String(a))).map(([date,label])=>`<li><span>${fmtDate(date)} · ${label}</span></li>`).join('')}</ul>
+   </section></div>
+   ${difference?`<p>Diferença sobre o custo de aquisição: ${difference}</p>`:''}
+</article>`;
  }).join('')||'<p class="empty">Nenhuma venda encontrada.</p>'}</div>`;
 }
 function saleItems(kind,old){
@@ -1104,7 +1119,7 @@ const configs={
  eggs:{title:'Ovos',subtitle:'Registro individual de ovos.',fields:[['name','Identificação','text',true],['nest','Ninhada','nest',true],['date','Postura','date'],['status','Situação','choices',['REGISTRADO','FÉRTIL','INFÉRTIL','ECLODIDO','NÃO ECLODIDO','DESCONHECIDO']],['notes','Observações','textarea']],cols:[['Ovo','name'],['Ninhada','nest'],['Postura','date'],['Situação','status']]},
  chicks:{title:'Filhotes',subtitle:'Registros provisórios sem regularização oficial automática.',fields:[['name','Identificação provisória','text',true],['egg','Ovo de origem','egg'],['couple','Casal','couple'],['date','Nascimento','date'],['ring','Anilha','text'],['status','Situação','text'],['notes','Histórico','textarea']],cols:[['Identificação','name'],['Ovo','egg'],['Nascimento','date'],['Anilha','ring']]},
  tasks:{title:'Rotinas de manejo',subtitle:'Tarefas programadas, pendentes e concluídas.',fields:[['name','Atividade','text',true],['bird','Ave relacionada','bird'],['facility','Instalação','facility'],['frequency','Frequência','choices',['ÚNICA','DIÁRIA','SEMANAL','QUINZENAL','MENSAL','OUTRA']],['owner','Responsável','text'],['date','Data prevista','date',true],['done','Data de conclusão','date'],['status','Situação','choices',['PENDENTE','EM ANDAMENTO','CONCLUÍDA']],['notes','Observações','textarea']],cols:[['Atividade','name'],['Ave','bird'],['Prevista','date'],['Situação','status']]},
- health:{title:'Histórico de saúde',subtitle:'Observações e tratamentos efetivamente prescritos.',fields:[['bird','Ave','bird',true],['date','Data de início','date',true],['endDate','Término previsto (opcional)','date'],['completedDate','Conclusão efetiva (opcional)','date'],['type','Tipo','choices',['SINAL OBSERVADO','CONSULTA VETERINÁRIA','EXAME','DIAGNÓSTICO VETERINÁRIO','TRATAMENTO PRESCRITO','PROCEDIMENTO','QUARENTENA','OUTRO']],['description','Descrição','textarea',true],['vet','Profissional responsável','text'],['alert','Alerta ativo?','choices',['NÃO','SIM']],['notes','Observações','textarea']],cols:[['Ave','bird'],['Início','date'],['Término previsto','endDate'],['Conclusão efetiva','completedDate'],['Tipo','type'],['Alerta','alert']]},
+ health:{title:'Registros de saúde',subtitle:'Observações e tratamentos efetivamente prescritos.',fields:[['bird','Ave','bird',true],['date','Data de início','date',true],['endDate','Término previsto (opcional)','date'],['completedDate','Conclusão efetiva (opcional)','date'],['type','Tipo','choices',['SINAL OBSERVADO','CONSULTA VETERINÁRIA','EXAME','DIAGNÓSTICO VETERINÁRIO','TRATAMENTO PRESCRITO','PROCEDIMENTO','QUARENTENA','OUTRO']],['description','Descrição','textarea',true],['vet','Profissional responsável','text'],['alert','Alerta ativo?','choices',['NÃO','SIM']],['notes','Observações','textarea']],cols:[['Ave','bird'],['Início','date'],['Término previsto','endDate'],['Conclusão efetiva','completedDate'],['Tipo','type'],['Alerta','alert']]},
  trips:{title:'Campeadas',subtitle:'Saídas registradas com prioridade ao bem-estar e às regras aplicáveis.',fields:[['bird','Aves','birdsMulti',true],['date','Data','date',true],['start','Horário de saída','time'],['end','Horário de retorno','time'],['place','Local','text'],['gps','GPS (opcional; inserção manual)','text'],['notes','Observações','textarea']],cols:[['Aves','bird'],['Data','date'],['Saída','start'],['Retorno','end'],['Local','place']]},
  events:{title:'Agenda',subtitle:'Compromissos, tarefas e lembretes registrados.',fields:[['title','Compromisso','text',true],['date','Data','date',true],['time','Horário','time'],['type','Tipo','choices',['MANEJO','SAÚDE','REPRODUÇÃO','CAMPEADA','LEMBRETE','OUTRO']],['bird','Ave','bird'],['notes','Observações','textarea']],cols:[['Compromisso','title'],['Data','date'],['Horário','time'],['Tipo','type']]},
  stock:{title:'Produtos em estoque',subtitle:'Controle de saldos e aquisições.',fields:[
@@ -1150,7 +1165,19 @@ function generic(type){
   return type==='events'?left.localeCompare(right)||String(a.time||'').localeCompare(String(b.time||'')):
    right.localeCompare(left);
  }):found;
- return `${header(cfg.title,cfg.subtitle,'Novo registro','new:'+type)}<div class="toolbar"><input id="search" class="field" aria-label="Buscar registros em ${esc(cfg.title)}" placeholder="Buscar registros..." value="${esc(query)}"></div>${table([...cfg.cols.map(c=>c[0]),'Ações'],rows.map(x=>[...cfg.cols.map(c=>cellValue(type,x,c[1])),recordActions(type,x)]))}`
+ const rowsTable=(items,status)=>table([...cfg.cols.map(c=>c[0]),...(status?['Acompanhamento']:[]),'Ações'],items.map(x=>[...cfg.cols.map(c=>cellValue(type,x,c[1])),...(status?[status(x)]:[]),recordActions(type,x)]));
+ let results;
+ if(type==='health'){
+  const hasFollowUpType=row=>['TRATAMENTO PRESCRITO','QUARENTENA'].includes(upper(row.type));
+  const isOpen=row=>!row.completedDate&&(validFinanceDate(row.endDate)||(upper(row.alert)==='SIM'&&hasFollowUpType(row)));
+  const historyStatus=row=>row.completedDate?'Concluído':hasFollowUpType(row)?'Sem acompanhamento informado':'Registro pontual';
+  const open=rows.filter(isOpen),history=rows.filter(row=>!isOpen(row));
+  results=`<div class="record-sections">
+   <section class="panel record-section is-current"><h3>Acompanhamentos em aberto</h3>${open.length?rowsTable(open,()=>'Em aberto'):'<p class="muted">Nenhum registro em aberto para esta busca.</p>'}</section>
+   <section class="panel record-section"><h3>Histórico de saúde</h3>${history.length?rowsTable(history,historyStatus):'<p class="muted">Nenhum registro no histórico para esta busca.</p>'}</section>
+  </div>`;
+ }else results=rowsTable(rows);
+ return `${header(cfg.title,cfg.subtitle,'Novo registro','new:'+type)}<div class="toolbar"><input id="search" class="field" aria-label="Buscar registros em ${esc(cfg.title)}" placeholder="Buscar registros..." value="${esc(query)}"></div>${results}`;
 }
 const reproTabs={couples:'Casais',seasons:'Temporadas',attempts:'Tentativas',nests:'Ninhadas',eggs:'Ovos',chicks:'Filhotes'};
 const quickReproActions={eggs:'Registrar postura',chicks:'Registrar nascimento',ring:'Registrar anilha',close:'Encerrar ninhada'};
@@ -1269,8 +1296,12 @@ function reproPairDetails(summary){
   <button type="button" class="btn secondary small" data-edit="couples" data-id="${esc(couple.id)}">Editar casal</button>
   ${couple.end?'':`<button type="button" class="btn secondary small" data-close-couple="${esc(couple.id)}">Encerrar casal</button>`}
   <button type="button" class="btn danger small" data-delete="couples" data-id="${esc(couple.id)}">Excluir casal</button></div>
-  ${open.map(reproNestDetails).join('')}
-  ${nests.length>open.length?`<details data-repro-details="closed:${esc(couple.id)}" ${reproOpenDetails.has('closed:'+couple.id)?'open':''}><summary>Ninhadas encerradas (${nests.length-open.length})</summary>${nests.filter(nest=>nest.closedAt).map(reproNestDetails).join('')}</details>`:''}
+  <div class="record-sections">
+  <section class="panel record-section is-current"><h4>Ninhadas em acompanhamento</h4>
+  ${open.length?open.map(reproNestDetails).join(''):'<p class="muted">Nenhuma ninhada em acompanhamento.</p>'}</section>
+  <section class="panel record-section" aria-label="Ninhadas encerradas">
+  ${nests.length>open.length?`<details data-repro-details="closed:${esc(couple.id)}" ${reproOpenDetails.has('closed:'+couple.id)?'open':''}><summary>Ninhadas encerradas (${nests.length-open.length})</summary>${nests.filter(nest=>nest.closedAt).map(reproNestDetails).join('')}</details>`:'<h4>Ninhadas encerradas</h4><p class="muted">Nenhuma ninhada encerrada.</p>'}
+  </section></div>
   ${history.length?`<details data-repro-details="legacy:${esc(couple.id)}" ${reproOpenDetails.has('legacy:'+couple.id)?'open':''}><summary>Filhotes sem ninhada vinculada (${history.length})</summary><ul class="repro-chicks">${history.map(reproChickDetails).join('')}</ul></details>`:''}
  </section>`;
 }
@@ -2312,7 +2343,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v89 · Cartões da muda de penas</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v90 · Cartões de acompanhamento</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -3220,7 +3251,39 @@ function taskReminderPanel(){
   }).join('')}</ul>`:'<p>Nenhuma atividade registrada nesta data.</p>'}
  </section>`;
 }
-const genericBeforeGroups=generic;generic=function(type){if(type!=='tasks')return genericBeforeGroups(type);const day=new Date().toLocaleDateString('en-CA',{timeZone:db.settings.timezone||'America/Fortaleza'});return header('Rotinas de manejo','Uma linha por rotina. As ocorrências ficam em Ver datas.','Nova rotina','new:tasks')+taskReminderPanel()+table(['Atividade','Aves','Intervalo','Próxima pendente','Pendentes / atrasadas','Ações'],taskGroups().map(g=>{const t=g[0],pending=g.filter(x=>!['CONCLUÍDA','CANCELADA'].includes(x.status)),next=pending[0],ref=next||t;return [esc(t.name),String(new Set(g.flatMap(x=>birdIds(x.bird))).size),t.intervalDays?`A cada ${t.intervalDays} dias`:'Individual',next?fmtDate(next.date):'Sem pendências',`${pending.length} / ${pending.filter(x=>x.date<day).length}`,`<button class="btn small secondary" data-series-view="${esc(t.id)}">Ver datas</button> ${routineExtension(g)?`<button class="btn small secondary" data-series-extend="${esc(t.id)}">Prorrogar rotina</button>`: ''} <button class="btn small secondary" data-edit="tasks" data-id="${esc(ref.id)}">Editar rotina</button> ${next?`<button class="btn small" data-series-complete="${esc(next.id)}">Concluir ${fmtDate(next.date)}</button> <button class="btn small danger" data-series-cancel="${esc(t.id)}">Cancelar próximas</button>`:''}`]}))};
+const genericBeforeGroups=generic;
+generic=function(type){
+ if(type!=='tasks')return genericBeforeGroups(type);
+ const day=today();
+ const matches=task=>upper([task.name,task.status,task.date,task.done,...birdIds(task.bird).map(ref=>birdName(findBird(ref)))].join(' ')).includes(upper(query));
+ const isClosed=task=>['CONCLUÍDA','CANCELADA'].includes(task.status)||Boolean(task.done||task.completedAt);
+ const groups=taskGroups();
+ const extendable=new Set(groups.filter(group=>routineExtension(group)).map(group=>group[0].id));
+ const history=db.tasks.filter(task=>isClosed(task)&&matches(task)).sort((a,b)=>
+  String(b.done||b.date||'').localeCompare(String(a.done||a.date||'')));
+ const activeRows=groups.filter(group=>group.some(task=>!isClosed(task)&&matches(task))).map(group=>{
+  const first=group[0],pending=group.filter(task=>!isClosed(task)),next=pending[0];
+  const birdCount=new Set(group.flatMap(task=>birdIds(task.bird))).size;
+  return [esc(first.name),String(birdCount),first.intervalDays?`A cada ${first.intervalDays} dias`:'Individual',
+   fmtDate(next.date),`${pending.length} / ${pending.filter(task=>task.date<day).length}`,
+   `<button class="btn small secondary" data-series-view="${esc(first.id)}">Ver datas</button>
+   ${extendable.has(first.id)?`<button class="btn small secondary" data-series-extend="${esc(first.id)}">Prorrogar rotina</button>`:''}
+   <button class="btn small secondary" data-edit="tasks" data-id="${esc(next.id)}">Editar rotina</button>
+   <button class="btn small" data-series-complete="${esc(next.id)}">Concluir ${fmtDate(next.date)}</button>
+   <button class="btn small danger" data-series-cancel="${esc(first.id)}">Cancelar próximas</button>`];
+ });
+ const historyRows=history.map(task=>[esc(task.name),fmtDate(task.date),task.done?fmtDate(task.done):'—',
+  task.status==='CANCELADA'?'Cancelada':'Concluída',
+  `<button class="btn small secondary" data-series-view="${esc(task.id)}">Ver datas</button>
+   ${extendable.has(task.id)?`<button class="btn small secondary" data-series-extend="${esc(task.id)}">Prorrogar rotina</button>`:''}
+   <button class="btn small secondary" data-edit="tasks" data-id="${esc(task.id)}">Editar ocorrência</button>`]);
+ return header('Rotinas de manejo','Uma linha por rotina. As ocorrências ficam em Ver datas.','Nova rotina','new:tasks')+
+  `<div class="toolbar"><input id="search" class="field" aria-label="Buscar tarefas" placeholder="Buscar tarefas..." value="${esc(query)}"></div>`+taskReminderPanel()+
+  `<div class="record-sections"><section class="panel record-section is-current"><h3>Tarefas em aberto</h3>
+  ${table(['Atividade','Aves','Intervalo','Próxima pendente','Pendentes / atrasadas','Ações'],activeRows)}</section>
+  <section class="panel record-section"><h3>Histórico de tarefas</h3>
+  ${historyRows.length?table(['Atividade','Prevista','Conclusão','Situação','Ações'],historyRows):'<p class="muted">Nenhum registro no histórico para esta busca.</p>'}</section></div>`;
+};
 function showTaskDates(idValue,month=''){const t=getRecord('tasks',idValue);if(!t)return;const all=db.tasks.filter(x=>t.seriesId?x.seriesId===t.seriesId:x.id===t.id).sort((a,b)=>a.date.localeCompare(b.date));const selected=month||all.find(x=>!['CONCLUÍDA','CANCELADA'].includes(x.status))?.date.slice(0,7)||all[0].date.slice(0,7);modal('Datas da rotina: '+t.name,`<label>Mês <input type="month" value="${esc(selected)}" data-series-month="${esc(t.id)}"></label>`+table(['Data','Situação','Ação'],all.filter(x=>x.date.startsWith(selected)).map(x=>[fmtDate(x.date),esc(x.status||'PENDENTE'),`<button class="btn small secondary" data-edit="tasks" data-id="${esc(x.id)}">Editar ocorrência</button> ${!['CONCLUÍDA','CANCELADA'].includes(x.status)?`<button class="btn small" data-series-complete="${esc(x.id)}">Concluir ${fmtDate(x.date)}</button>`:''}`])))}
 document.addEventListener('change',e=>{if(e.target.dataset.seriesMonth)showTaskDates(e.target.dataset.seriesMonth,e.target.value)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.seriesExtend)return extendRoutine(b.dataset.seriesExtend);if(b.dataset.seriesView)return showTaskDates(b.dataset.seriesView);if(b.dataset.seriesComplete){const t=getRecord('tasks',b.dataset.seriesComplete);if(!t||['CONCLUÍDA','CANCELADA'].includes(t.status)||!confirm('Confirmar execução de '+t.name+' prevista para '+fmtDate(t.date)+'?'))return;const previous=JSON.stringify(db);t.status='CONCLUÍDA';t.completedAt=new Date().toISOString();t.done=new Date().toLocaleDateString('en-CA',{timeZone:db.settings.timezone||'America/Fortaleza'});if(!persist('tasks','CONCLUIR',t)){db=JSON.parse(previous);return}closeModal();render()}if(b.dataset.seriesCancel){const t=getRecord('tasks',b.dataset.seriesCancel),day=new Date().toLocaleDateString('en-CA',{timeZone:db.settings.timezone||'America/Fortaleza'});const rows=db.tasks.filter(x=>(t.seriesId?x.seriesId===t.seriesId:x.id===t.id)&&x.date>=day&&!['CONCLUÍDA','CANCELADA'].includes(x.status));if(!rows.length)return toast('SEM OCORRÊNCIAS FUTURAS PENDENTES.');if(!confirm('Cancelar '+rows.length+' ocorrências a partir de hoje? Atrasadas e concluídas serão preservadas.'))return;const previous=JSON.stringify(db);rows.forEach(x=>{x.status='CANCELADA';x.updatedAt=new Date().toISOString()});if(!persist('tasks','CANCELAR PRÓXIMAS',t)){db=JSON.parse(previous);return}render()}});
@@ -6759,12 +6822,26 @@ function openPairPeriod(pair){
 }
 function openPairDetails(pair){
  const male=findAncestor(pair.male),female=findAncestor(pair.female),checks=pairChecks(pair,pair.periods?.at(-1)?.start||today());
+ const date=today();
+ const periods=pair.periods||[];
+ const pendingPeriods=pair.end?[]:periods.filter(period=>period.start>date).sort((a,b)=>a.start.localeCompare(b.start));
+ const current=pair.end?null:periods.find(period=>period.start<=date&&period.end>=date);
+ const past=periods.filter(period=>period!==current&&!pendingPeriods.includes(period));
+ const periodTable=items=>table(['Início','Previsão de término','Objetivo','Observação'],
+  items.map(period=>[fmtDate(period.start),fmtDate(period.end),esc(period.objective),esc(period.notes)]));
  modal('Pareamento de casal',`<h3>${esc(pairLabel(pair))}</h3><p>${esc(syncCore.pairingStatus(pair,today()))} · ${esc(female?.scientific||'')}</p>
  <p>Macho: ${esc(birdName(male))} · ${esc(male?.ring||'Sem anilha')}${male?.breeder?' · '+esc(male.breeder):''}<br>Fêmea: ${esc(birdName(female))} · ${esc(female?.ring||'Sem anilha')}${female?.breeder?' · '+esc(female.breeder):''}</p>
  ${checks.length?`<div class="notice"><strong>Pendências para iniciar a reprodução</strong><ul>${checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p>Itens de conferência preenchidos com as informações registradas pelo criador.</p>'}
- ${table(['Início','Previsão de término','Objetivo','Observação'],(pair.periods||[]).map(period=>[fmtDate(period.start),fmtDate(period.end),esc(period.objective),esc(period.notes)]))}
+ <div class="record-sections">
+ <section class="panel record-section is-current"><h4>${current?(pair.suspendedAt?'Período atual · suspenso':'Período atual'):pendingPeriods.length?'Próximos períodos programados':'Situação do período'}</h4>
+ ${current?periodTable([current]):pendingPeriods.length?'':'<p>Sem período em andamento.</p>'}
+ ${pendingPeriods.length?`${current?'<h4>Próximos períodos programados</h4>':''}${periodTable(pendingPeriods)}`:''}
+ </section>
+ <section class="panel record-section"><h4>${pair.end?'Períodos registrados':'Períodos anteriores'}</h4>
+ ${past.length?periodTable(past):'<p class="muted">Nenhum período anterior registrado.</p>'}
  ${(pair.decisions||[]).map(entry=>`<p>${fmtDate(entry.date)} · ${esc(entry.action)} · ${esc(entry.reason)}</p>`).join('')}
- ${pair.end?`<p>Encerramento: ${fmtDate(pair.end)} · ${esc(pair.endReason||'')}</p>`:''}
+ ${pair.end?`<p>Encerramento do casal: ${fmtDate(pair.end)} · ${esc(pair.endReason||'')}</p>`:''}
+ </section></div>
  <div class="notice info"><strong>Orientações de manejo</strong><ul>
  <li>Antes: confira documentação, identificação, idade, anilhas e condições de saúde, alimentação e ambiente.</li>
  <li>Durante: observe adaptação, alimentação, rejeição e agressividade.</li>

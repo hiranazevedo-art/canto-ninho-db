@@ -437,14 +437,14 @@ async function openPanel(bird,app){
   const when=d=>new Date(d).toLocaleString('pt-BR');
   q('[data-refs]').innerHTML=`<h4>Referências da espécie</h4>${key?'':'<p>Informe a espécie da ave para usar referências.</p>'}${refs.map(r=>`<div><strong>${r.main?'★ Principal':'Complementar'}: ${esc(r.desc||'sem nome')}</strong> · perfil ${esc(r.profile)} · ${esc(r.by)} · ${when(r.at)}${r.active?'':' (desativada)'}${player(r.blob)}<label><input type="${r.main?'radio':'checkbox'}" name="${r.main?'ca-main':'ca-extra'}" data-use="${r.id}" ${!r.active?'disabled':!r.main||r.id===chosenMain?'checked':''}> Usar na análise</label> <button type="button" class="btn secondary" data-toggle="${r.id}">${r.active?'Desativar':'Ativar'}</button> ${r.main?'':`<button type="button" class="btn" data-main-ref="${r.id}">Tornar principal</button>`} <button type="button" class="btn secondary" data-del-ref="${r.id}">Excluir</button></div>`).join('')}`;
   const groups=comparisonSeries(recs);
-  q('[data-list]').innerHTML=`<div data-series></div><h4>Histórico de gravações</h4>
+  q('[data-list]').innerHTML=`<div class="record-sections"><section class="panel record-section is-current" aria-label="Evolução e comparação"><div data-series></div></section><section class="panel record-section"><h4>Histórico de gravações</h4>
   <div class="form-grid">
    <label>Buscar gravação<input type="search" data-record-query placeholder="Descrição ou data"></label>
    <label>Situação<select data-record-filter><option value="all">Todas</option><option value="pending">Sem análise</option><option value="compared">Comparadas</option><option value="inconclusive">Inconclusivas</option><option value="deleted">Áudio excluído</option></select></label>
   </div><button type="button" class="btn secondary small" data-record-clear>Limpar filtros</button>
   <p role="status" data-record-count></p>
   ${recs.map((r,i)=>`<details data-record-index="${i}" style="border:1px solid #d9cfbd;border-radius:10px;padding:10px;margin:8px 0"><summary><strong>${when(r.at)}</strong> ${r.evaluations.length?VERDICT[r.evaluations.at(-1).auto.result]:''} · ${r.duration==null?'sem análise':r.duration.toFixed(1)+' s'} ${esc(r.desc)}</summary>${r.deleted?' (áudio excluído)':player(r.blob)+`<div class="actions">${r.duration==null?'':`<button type="button" class="btn" data-run="${r.id}">Analisar</button><button type="button" class="btn secondary" data-ref="${r.id}">Usar como referência</button>`}<button type="button" class="btn secondary" data-del="${r.id}">Excluir</button></div>`}
-  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${esc(v.manual)}  ${v.by?'por '+esc(v.by):''} ${esc(v.notes)}`:''}</li>`).join('')}</ul></details>`).join('')}`;
+  <ul>${r.evaluations.map(v=>`<li>${when(v.at)}: ${VERDICT[v.auto.result]} · ref. ${esc(v.refName)}${v.manual?` · manual ${esc(v.manual)}  ${v.by?'por '+esc(v.by):''} ${esc(v.notes)}`:''}</li>`).join('')}</ul></details>`).join('')}</section></div>`;
   const query=q('[data-record-query]'),filter=q('[data-record-filter]'),count=q('[data-record-count]');
   const rows=[...root.querySelectorAll('[data-record-index]')];
   query.value=historyQuery;filter.value=historyFilter;
