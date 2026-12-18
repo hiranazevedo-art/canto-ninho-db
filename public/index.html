@@ -2427,7 +2427,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v96 · Diagnóstico da zeragem</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v97 · Gaiolas e crachá clássico</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -2628,7 +2628,7 @@ function validateFacilityChange(type,record,old){
   if(old){
    const next={...db,facilities:db.facilities.map(unit=>unit.id===old.id?record:unit)};
    if(syncCore.integrityIssues(db,next).some(issue=>issue.reason==='cage-overlap'))
-    return 'Resolva as ocupações sobrepostas antes de classificar esta gaiola como individual.';
+    return 'Resolva as ocupações sobrepostas antes de classificar esta instalação como gaiola.';
   }
  }
  if(type!=='transfers')return '';
@@ -2637,9 +2637,11 @@ function validateFacilityChange(type,record,old){
  if(cageUnavailable(unit)&&(!old||!sameId(old.facility,record.facility)||old.start!==record.start||!record.end)){
   return 'Selecione uma gaiola disponível para registrar a ocupação.';
  }
- if(syncCore.cageKind(unit,getRecord('stock',unit.cageStockId)?.name)!=='INDIVIDUAL')return '';
+ if(upper(unit.type)!=='GAIOLA')return '';
+ if(old&&sameId(old.facility,record.facility)&&sameId(old.bird,record.bird)&&old.start===record.start&&
+    (old.end===record.end||record.end&&(!old.end||record.end<=old.end)))return '';
  const overlap=db.transfers.some(t=>t.id!==old?.id&&sameId(unit.id,t.facility)&&syncCore.transferOverlaps(t,record));
- if(overlap)return 'Esta gaiola individual já tem uma ocupação no período informado.';
+ if(overlap)return 'Esta gaiola já tem uma ocupação no período informado.';
  return '';
 }
 function submitRecord(form){let type=form.dataset.type;const old=editing?.id?db[type].find(x=>x.id===editing.id):null;const values=readValues(form,type);if(!values)return;delete values.previewStockBalance;const updated={...(old||{}),...values,id:old?.id||id(),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
@@ -5545,7 +5547,10 @@ function setupBirdCageField(form,bird){
   const term=normalizeSpecies(search?.value.trim());
   picker.innerHTML='<option value="">Sem gaiola vinculada</option>'+units
    .filter(unit=>unit.id===selected||normalizeSpecies(unit.name).includes(term))
-   .map(unit=>`<option value="${esc(unit.id)}"${unit.id===selected?' selected':''}>${esc(unit.name)}${cageTransfers(unit).some(t=>!sameId(t.bird,bird?.id))?' · Em uso':''}</option>`).join('');
+   .map(unit=>{
+    const occupied=unit.id!==current?.id&&cageTransfers(unit).length>0;
+    return `<option value="${esc(unit.id)}"${unit.id===selected?' selected':''}${occupied?' disabled':''}>${esc(unit.name)}${occupied?' · Em uso':''}</option>`;
+   }).join('');
  };
  redraw(current?.id||'');
  search?.addEventListener('input',()=>redraw(picker.value));
@@ -5803,13 +5808,13 @@ async function birdBadgeArtwork(bird,model,profile,cage,{whole=true,position=.5}
    text('NOME DA AVE',38.5,6,57.5,6.3,{color:muted});
    text(name,38.2,14.2,57.8,21,title);
    line(38.5,18,57.5);
-   field('PROPRIETÁRIO',profile.owner,38.5,23,57.5);
-   rect(37.7,30,59,11.2,'#e7ede2',1.3);
-   field('ANILHA',bird.ring,40,33.5,54.5,12,ring);
-   field('NASCIMENTO',fmtDate(bird.birthDate),38.5,47.5,31);
-   field('SEXO',sexValue(bird.sex),73,47.5,23,9);
-   text(profile.name||'Canto & Ninho',38.5,68,57.5,7,{color:muted});
-   if(profile.ctf)field('CTF',profile.ctf,38.5,59,57.5);
+   field('PROPRIETÁRIO',profile.owner,38.5,22,57.5);
+   field('REGISTRO AMBIENTAL',profile.environmentalRegistration,38.5,31,57.5,9);
+   rect(37.7,39,59,11.2,'#e7ede2',1.3);
+   field('ANILHA',bird.ring,40,42.5,54.5,12,ring);
+   field('NASCIMENTO',fmtDate(bird.birthDate),38.5,54.5,31);
+   field('SEXO',sexValue(bird.sex),73,54.5,23,9);
+   if(profile.ctf)field('CTF',profile.ctf,38.5,63,57.5,8);
   }else{
    rect(0,43,100,1.2,'#d5ad66');
    text(name,5,55,60,20,{...title,...white});

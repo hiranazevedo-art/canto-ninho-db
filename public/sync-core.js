@@ -295,14 +295,13 @@
 
   function cageConflicts(data) {
     const normalizeId = value => String(value || '').toLowerCase();
-    const stock = new Map((data.stock || []).map(row => [normalizeId(row.id), row.name]));
-    const single = new Set((data.facilities || [])
-      .filter(unit => cageKind(unit, stock.get(normalizeId(unit.cageStockId))) === 'INDIVIDUAL')
+    const cages = new Set((data.facilities || [])
+      .filter(unit => String(unit.type || '').trim().toUpperCase() === 'GAIOLA')
       .map(unit => normalizeId(unit.id)));
     const grouped = new Map();
     for (const row of data.transfers || []) {
       const unit = normalizeId(row.facility);
-      if (!single.has(unit)) continue;
+      if (!cages.has(unit)) continue;
       if (!grouped.has(unit)) grouped.set(unit, []);
       grouped.get(unit).push(row);
     }
@@ -389,7 +388,7 @@
     for (const [key, rows] of cageConflicts(next)) {
       if (priorOccupations.has(key)) continue;
       for (const row of rows) issues.push({collection:'transfers',id:row.id,reason:'cage-overlap',
-        label:'Esta gaiola individual já tem uma ocupação no período informado.'});
+        label:'Esta gaiola já tem uma ocupação no período informado.'});
     }
     return issues;
   }
