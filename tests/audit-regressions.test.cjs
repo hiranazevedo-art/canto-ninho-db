@@ -35,7 +35,7 @@ async function loadApp() {
  return {app:context.app,sync:context.CantoSync};
 }
 
-test('a gaiola individual bloqueia sobreposição no cadastro, na mesclagem e no servidor',async()=>{
+test('a gaiola bloqueia sobreposição no cadastro, na mesclagem e no servidor',async()=>{
  const {app,sync}=await loadApp();
  const data=app.defaults();
  data.stock=[{id:'stock',name:'GAIOLA INDIVIDUAL'}];
@@ -47,7 +47,7 @@ test('a gaiola individual bloqueia sobreposição no cadastro, na mesclagem e no
  ];
  data.transfers=data.facilities.map(({id})=>({id:'old-'+id,facility:id,bird:'a',start:'2026-11-02',end:'2026-11-04'}));
  app.prepare(data);
- for(const facility of ['manual','linked','legacy']){
+ for(const facility of ['manual','linked','legacy','transport']){
   const candidate={id:'new',facility,bird:'b',start:'2026-11-03',end:'2026-11-05'};
   assert.match(app.validateFacilityChange('transfers',candidate),/ocupação/);
   assert.equal(app.validateFacilityChange('transfers',{...candidate,start:'2026-11-04'}),'');
@@ -60,7 +60,6 @@ test('a gaiola individual bloqueia sobreposição no cadastro, na mesclagem e no
  const local={...base,transfers:[...others,entry]};
  const remote={...base,transfers:[...others,{...entry,id:'new',bird:'other'}]};
  assert.ok(sync.merge(base,local,remote).conflicts.length);
- assert.equal(app.validateFacilityChange('transfers',{facility:'transport',start:'2026-11-03',end:''}),'');
  assert.ok(sync.cageKind(data.facilities[1],data.stock[0].name)==='INDIVIDUAL');
 });
 
@@ -130,11 +129,12 @@ test('compra registrada, ocupação, venda e devolução preservam estoque e fin
 });
 
 test('o agendador tenta novamente após 503 e preserva a marca depois do sucesso',async()=>{
- const {remindersForDay,localClock}=await import('../push-worker/reminders.js');
+ const {scheduledRecords,scheduledReminders}=await import('../push-worker/reminders.js');
+ const {telegramConfigured}=await import('../push-worker/telegram.js');
  const clock=Date.parse('2026-11-26T13:00:00Z'), device={owner_id:'owner',device_id:'phone',endpoint:'https://example.invalid/'};
  const claims=new Map(), statuses=[503,201];
  const context=createContext({
-  webPush:{generateRequestDetails:()=>({})},pushEndpoint:value=>value,localClock,remindersForDay,
+  webPush:{generateRequestDetails:()=>({})},pushEndpoint:value=>value,scheduledRecords,scheduledReminders,telegramConfigured,
   AbortSignal,console:{warn(){}},fetch:async()=>({status:statuses.shift(),body:null})
  });
  const worker=read('push-worker/worker.js').replace(/^import .*;$/gm,'').replace('export default {','globalThis.worker = {');
