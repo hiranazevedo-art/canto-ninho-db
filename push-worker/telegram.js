@@ -17,7 +17,7 @@ async function deliver(env,subscription,text){
  const response=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/sendMessage',{
   method:'POST',
   headers:{'content-type':'application/json'},
-  redirect:'error',
+  redirect:'manual',
   signal:AbortSignal.timeout(8000),
   body:JSON.stringify({
    chat_id:subscription.chat_id,
