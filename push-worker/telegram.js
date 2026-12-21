@@ -14,7 +14,8 @@ export function telegramConfigured(env){
 }
 
 async function deliver(env,subscription,text){
- const response=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/sendMessage',{
+ const token = env.TELEGRAM_BOT_TOKEN.trim();
+const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
   method:'POST',
   headers:{'content-type':'application/json'},
   redirect:'manual',
