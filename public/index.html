@@ -604,6 +604,7 @@ const ACCOUNT_MARKER='canto_active_account';
 const accountChannel=globalThis.BroadcastChannel?new BroadcastChannel('canto-account'):null;
 const accountPattern=/^(owner|pilot:[a-z0-9][a-z0-9_-]{2,31})$/;
 let loadedAccount=null;
+let emailFeatures={emailReady:false,publicSignup:false};
 try{loadedAccount=JSON.parse(localStorage.getItem(ACCOUNT_MARKER)||'null')}catch{}
 function storeAccount(account){
  if(account)localStorage.setItem(ACCOUNT_MARKER,JSON.stringify({account,until:Date.now()+14*86400000}));
@@ -612,7 +613,8 @@ function storeAccount(account){
 async function sessionAccount(){
  const response=await fetch('/api/account',{cache:'no-store',signal:AbortSignal.timeout(8000)});
  if(!response.ok)throw Error('Sessão indisponível');
- const {account}=await response.json();
+ const {account,emailReady,publicSignup}=await response.json();
+ emailFeatures={emailReady,publicSignup};
  return accountPattern.test(account)?account:null;
 }
 let activeAccount=null;
@@ -2451,7 +2453,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v99 · Formulário de referência de canto</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v101 · Lembretes pelo Telegram</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -2577,7 +2579,9 @@ function applyMobileSectionLayout(content,view){
   body.append(...rest);panel.append(button,body);
  }
 }
-function render(){applyAppPalette();document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').dataset.view=page;document.getElementById('content').innerHTML=html+(page==='settings'?appPalettePanel()+mobileMenuPanel():''); applyMobileSectionLayout(document.getElementById('content'),page);}
+function render(){applyAppPalette();document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').dataset.view=page;document.getElementById('content').innerHTML=html+(page==='settings'?notificationsSettings()+appPalettePanel()+mobileMenuPanel():''); applyMobileSectionLayout(document.getElementById('content'),page);
+ if(page==='settings')updateTelegramSettings(document.querySelector('[aria-labelledby="telegramTitle"]'),'status');
+}
 function makeSelect(kind,value=''){let entries=[];if(kind==='bird'||kind==='male'||kind==='female')entries=db.birds.filter(b=>kind==='bird'||sexValue(b.sex)===(kind==='male'?'MACHO':'FÊMEA')).map(b=>[b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA')]);else{const mapping={food:'food',season:'seasons',couple:'couples',attempt:'attempts',nest:'nests',egg:'eggs',stock:'stock',facility:'facilities'};entries=db[mapping[kind]].filter(r=>kind!=='facility'||!cageUnavailable(r)||r.id===value).map(r=>[r.id,kind==='couple'?birdName(findAncestor(r.male))+' + '+birdName(findAncestor(r.female)):kind==='attempt'?'TENTATIVA '+(r.start||r.id.slice(0,5)):r.name||'SEM IDENTIFICAÇÃO'])}return `<select name="${kind}" ${['bird','male','female'].includes(kind)?'':' '}><option value="">SELECIONE</option>${(kind==='attempt'?entries:byName(entries,entry=>entry[1])).map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
 function formField(f,r){const [k,title,type,extra]=f,val=r[k]??'',required=extra===true?'required':'';if(type==='textarea')return textarea(k,title,val);if(type==='stockProduct')return select(k,title,[], '',true);if(type==='choices')return select(k,title,extra,val,required==='required');if(['bird','male','female','food','season','couple','attempt','nest','egg','stock','facility'].includes(type))return `<div><label for="f_${k}">${title}${required?' *':''}</label>${makeSelect(type,val).replace(/name="[^"]*"/,`id="f_${k}" name="${k}" ${required}`)}</div>`;return input(k,title,type,val,required==='required',type==='number'?'step="any" min="0"':'')}
 let modalTrigger=null;
@@ -3753,7 +3757,7 @@ function cloudShow(mode='login',message='',inviteToken=''){
  cloudDialog(`<h2 id="cloudTitle">${recovering?'Redefinir senha':invited?'Ativar convite':'Acesso ao Canto &amp; Ninho'}</h2>
  <p>${recovering?'Use o código que você guardou para definir uma nova senha.':invited?'Defina sua senha pessoal para entrar no seu criadouro.':'Entre para acessar os registros do seu criadouro.'}</p>
  <form id="cloudForm">
- ${(!creating||recovering)?'<label for="cloudLogin">Identificador recebido no convite (a conta proprietária deixa em branco)</label><input id="cloudLogin" name="login" maxlength="32" autocomplete="username" autocapitalize="none">':''}
+ ${(!creating||recovering)?'<label for="cloudLogin">E-mail ou identificador (a conta proprietária pode deixar em branco)</label><input id="cloudLogin" name="login" maxlength="254" autocomplete="username" autocapitalize="none">':''}
  ${recovering?'<label for="cloudRecoveryCode">Código de recuperação</label><input id="cloudRecoveryCode" name="code" autocomplete="off" autocapitalize="none" maxlength="48" required>':''}
  <label for="cloudPassword">Senha ${creating?'(mínimo 12 caracteres)':''}</label><input id="cloudPassword" name="password" type="password" ${creating?'minlength="12"':''} maxlength="128" autocomplete="${creating?'new-password':'current-password'}" required>
  <button type="button" class="btn secondary small password-visibility" id="cloudShowPassword" aria-controls="cloudPassword">Mostrar senha</button>
@@ -3763,9 +3767,15 @@ function cloudShow(mode='login',message='',inviteToken=''){
  ${activeAccount?'<button class="btn secondary" type="button" id="cloudDismiss">Voltar</button>':''}
  <button class="btn" type="submit">${recovering?'Redefinir senha':creating?'Criar acesso':'Entrar'}</button></div></form>
  <p><button type="button" class="btn secondary small" id="cloudSwitch">${creating?'Voltar para entrar':'Configurar conta proprietária'}</button></p>
- ${mode==='login'&&!activeAccount?'<p><button type="button" class="btn secondary small" id="cloudForgot">Esqueci a senha</button></p>':''}`);
+ ${mode==='login'&&!activeAccount?'<p><button type="button" class="btn secondary small" id="cloudForgot">Esqueci a senha</button></p>':''}
+ ${mode==='login'&&!activeAccount&&emailFeatures.publicSignup?'<p><button type="button" class="btn" id="cloudFreeSignup">Criar conta grátis</button></p>':''}
+ ${recovering&&emailFeatures.emailReady?'<p><button type="button" class="btn secondary" id="cloudEmailReset">Receber link por e-mail</button></p>':''}`);
  const forgot=document.getElementById('cloudForgot');
- if(forgot)forgot.onclick=()=>cloudShow('recover');
+ if(forgot)forgot.onclick=()=>emailFeatures.emailReady?cloudShowEmail('reset'):cloudShow('recover');
+ const signup=document.getElementById('cloudFreeSignup');
+ if(signup)signup.onclick=()=>cloudShowEmail('signup');
+ const emailReset=document.getElementById('cloudEmailReset');
+ if(emailReset)emailReset.onclick=()=>cloudShowEmail('reset');
  const showPassword=document.getElementById('cloudShowPassword'), password=document.getElementById('cloudPassword');
  showPassword.onclick=()=>{
   const show=password.type==='password';
@@ -3792,6 +3802,61 @@ function cloudShow(mode='login',message='',inviteToken=''){
    });
   }catch(err){error.textContent=err.message}
   finally{button.disabled=false}
+ };
+}
+function cloudShowEmail(purpose,token='',message=''){
+ const linking=purpose==='link', confirming=Boolean(token), password=confirming&&!linking;
+ const title=purpose==='signup'?(confirming?'Crie sua senha':'Criar conta grátis')
+  :purpose==='reset'?(confirming?'Defina uma nova senha':'Recuperar senha por e-mail')
+  :(confirming?'Confirmar meu e-mail':'Vincular e-mail à conta');
+ const description=confirming
+  ?(linking?'Confirme o vínculo com a conta aberta neste navegador.':'Use uma senha exclusiva de pelo menos 12 caracteres.')
+  :(linking?'Use um e-mail ao qual você tem acesso. Abra o link neste mesmo navegador, com sua conta aberta.'
+   :purpose==='signup'?'Informe seu e-mail. Você vai receber um link para criar a senha e acessar seu criadouro.'
+   :'Informe o e-mail que você já confirmou na sua conta.');
+ cloudDialog(`<h2 id="cloudTitle">${title}</h2><p>${description}</p>
+  <form id="cloudEmailForm">
+   ${confirming?'':'<label for="cloudEmail">E-mail</label><input id="cloudEmail" name="email" type="email" autocomplete="email" maxlength="254" required>'}
+   ${linking&&!confirming?'<label for="cloudCurrentPassword">Senha atual</label><input id="cloudCurrentPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>':''}
+   ${password?'<label for="cloudEmailPassword">Senha</label><input id="cloudEmailPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><label for="cloudEmailConfirm">Confirme a senha</label><input id="cloudEmailConfirm" name="confirmation" type="password" autocomplete="new-password" maxlength="128" required>':''}
+   <p id="cloudEmailMessage" role="status">${esc(message)}</p>
+   <div class="cloud-actions">
+    <button type="button" class="btn secondary" id="cloudEmailBack">Voltar</button>
+    <button type="submit" class="btn">${confirming?(linking?'Confirmar vínculo':'Salvar senha'):'Enviar link'}</button>
+   </div>
+  </form>
+  ${purpose==='reset'&&!confirming?'<p><button type="button" class="btn secondary small" id="cloudUseCode">Usar código de recuperação</button></p>':''}`);
+ document.getElementById('cloudEmailBack').onclick=()=>activeAccount?cloudShowStatus():cloudShow();
+ const useCode=document.getElementById('cloudUseCode');
+ if(useCode)useCode.onclick=()=>cloudShow('recover');
+ document.getElementById('cloudEmailForm').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget, button=form.querySelector('[type=submit]');
+  const feedback=document.getElementById('cloudEmailMessage');
+  const {confirmation,...values}=Object.fromEntries(new FormData(form));
+  if(password&&confirmation!==values.password){feedback.textContent='As senhas são diferentes.';return}
+  const payload={action:confirming?'confirmEmail':'requestEmail',purpose,token,...values};
+  let sent=false;
+  button.disabled=true;
+  try{
+   if(!confirming){
+    await cloudAPI('/api/account','POST',payload);
+    sent=true;
+    feedback.textContent='Se o e-mail puder ser usado nesta operação, o link chegará em instantes. Confira também a pasta de spam.';
+   }else if(linking){
+    await cloudAPI('/api/account','POST',payload);
+    sent=true;
+    feedback.textContent='E-mail confirmado. Você já pode usá-lo para entrar e recuperar sua senha.';
+   }else{
+    await withPushLock(async()=>{
+     const registration=await currentPushRegistration();
+     const subscription=await registration?.pushManager?.getSubscription();
+     const {account}=await cloudAPI('/api/account','POST',payload);
+     await finishAccountSwitch(registration,subscription,account);
+    });
+   }
+  }catch(error){feedback.textContent=error.message}
+  finally{button.disabled=sent}
  };
 }
 async function cloudAPI(path,method='GET',body=null){
@@ -4311,7 +4376,7 @@ function cloudShowRecovery(){
 }
 function cloudShowStatus(){
  const entry=cloudState.needsLogin?'Entrar':'Verificar sincronização';
- cloudDialog(`<h2 id="cloudTitle">Dados do criadouro</h2><p role="status" data-cloud-status>${esc(cloudButton.textContent)}</p>${new URLSearchParams(location.hash.slice(1)).has('convite')?'<p>Saia da conta ativa para usar o convite neste aparelho.</p>':''}<p>${activeAccount==='owner'?'Conta proprietária':esc(activeAccount?.slice(6))}</p>
+ cloudDialog(`<h2 id="cloudTitle">Dados do criadouro</h2><p role="status" data-cloud-status>${esc(cloudButton.textContent)}</p>${new URLSearchParams(location.hash.slice(1)).has('chave')?'<p>Saia da conta ativa para continuar com o link de cadastro ou recuperação.</p>':''}${new URLSearchParams(location.hash.slice(1)).has('convite')?'<p>Saia da conta ativa para usar o convite neste aparelho.</p>':''}<p>${activeAccount==='owner'?'Conta proprietária':/^pilot:email-[a-f0-9]{24}$/.test(activeAccount)?'Conta de criador':esc(activeAccount?.slice(6))}</p>
   ${cloudState.ready?`<p class="helper">${incrementalCloud?'Sincronização por registro':'Sincronização por cópia integral'}</p>`:''}
   ${cloudState.conflict?`<p>Há versões diferentes. Baixe um backup dos registros locais antes de carregar a versão da nuvem.</p>
   ${syncConflicts.length?`<ul>${syncConflicts.slice(0,12).map(item=>`<li>${esc(configs[item.collection]?.title||labels[item.collection]?.[0]||(item.collection==='pedigreeBirds'?'Ancestrais externos':'Configurações'))} · ${esc(item.label)}</li>`).join('')}${syncConflicts.length>12?'<li>Há outros registros afetados.</li>':''}</ul>`:''}`:''}
@@ -4320,13 +4385,16 @@ function cloudShowStatus(){
    <button type="button" class="btn secondary" id="cloudBackup">Baixar backup</button>
    ${cloudReviewRows().length?'<button type="button" class="btn" id="cloudReview">Revisar fichas em conflito</button>':''}
    ${cloudState.conflict?'<button type="button" class="btn" id="cloudRecover">Carregar versão da nuvem</button>':`<button type="button" class="btn" id="cloudCheck">${entry}</button>`}
-   ${activeAccount==='owner'?'<button type="button" class="btn secondary" id="cloudInvites">Convites do piloto</button>':''}
+   ${activeAccount==='owner'&&!emailFeatures.publicSignup?'<button type="button" class="btn secondary" id="cloudInvites">Convites do piloto</button>':''}
+   ${activeAccount&&emailFeatures.emailReady?'<button type="button" class="btn secondary" id="cloudLinkEmail">Vincular e-mail</button>':''}
    <button type="button" class="btn secondary" id="cloudRecoveryOpen">Código de recuperação</button>
    <button type="button" class="btn secondary" id="cloudLogout">Sair da conta</button>
   </div>`);
  document.getElementById('cloudDone').onclick=cloudClose;
  const invites=document.getElementById('cloudInvites');
  if(invites)invites.onclick=cloudShowInvites;
+ const linkEmail=document.getElementById('cloudLinkEmail');
+ if(linkEmail)linkEmail.onclick=()=>cloudShowEmail('link');
  document.getElementById('cloudBackup').onclick=backup;
  document.getElementById('cloudRecoveryOpen').onclick=cloudShowRecovery;
  const recover=document.getElementById('cloudRecover'), check=document.getElementById('cloudCheck'), logout=document.getElementById('cloudLogout');
@@ -4797,7 +4865,7 @@ function agendaList(items,{dashboard=false}={}){
 }
 function agendaWithCalendar(){
  const items=agendaNotices();
- return `<section class="panel" id="agendaAutomatic"><h2>Lembretes automáticos</h2>${agendaList(items)}</section>${calendarSchedule()}${pushPanel()}${generic('events')}`;
+ return `<section class="panel" id="agendaAutomatic"><h2>Lembretes automáticos</h2>${agendaList(items)}</section>${calendarSchedule()}<div class="actions"><button type="button" class="btn secondary" data-notification-settings>Configurar notificações</button></div>${pushPanel()}${generic('events')}`;
 }
 function eggCalendarCells(type,record,key){
  if(type==='eggs'&&key==='prediction'){
@@ -6808,6 +6876,76 @@ document.addEventListener('click',event=>{
  }
 });
 
+function notificationsSettings(){
+ return `<section class="panel" aria-labelledby="notificationTitle">
+  <h2 id="notificationTitle" tabindex="-1">Notificações</h2>
+  <p class="helper">Escolha os canais em que deseja receber os lembretes da Agenda.</p>
+  <div>${pushPanel()}</div>
+  <section aria-labelledby="telegramTitle">
+   <h3 id="telegramTitle">Lembretes no Telegram</h3>
+   <p class="helper">Receba em conversa privada os avisos de registros sincronizados, a partir das 6h no fuso do criadouro.</p>
+   <p role="status" data-telegram-status></p>
+   <div class="actions">
+    <button type="button" class="btn secondary" data-telegram-action="status">Consultar conexão</button>
+    <button type="button" class="btn" data-telegram-action="start">Conectar Telegram</button>
+    <button type="button" class="btn secondary" data-telegram-action="test" hidden>Enviar teste pelo Telegram</button>
+    <button type="button" class="btn secondary" data-telegram-action="disable" hidden>Desconectar Telegram</button>
+   </div>
+   <form data-telegram-confirm hidden>
+    <p>Abra a conversa, toque em <strong>Iniciar</strong> e copie o código enviado pelo bot. Depois, volte aqui para confirmar o vínculo.</p>
+    <p><a class="btn secondary" data-telegram-link hidden target="_blank" rel="noopener noreferrer">Abrir Telegram</a></p>
+    <label for="telegramProof">Código enviado pelo bot</label>
+    <input id="telegramProof" class="field" name="code" minlength="12" maxlength="12" pattern="[a-fA-F0-9]{12}" autocomplete="off" autocapitalize="none" required>
+    <div class="actions"><button class="btn" type="submit">Confirmar vínculo</button></div>
+   </form>
+  </section>
+ </section>`;
+}
+async function updateTelegramSettings(panel,action,code){
+ const status=panel.querySelector('[data-telegram-status]');
+ const form=panel.querySelector('[data-telegram-confirm]');
+ const link=panel.querySelector('[data-telegram-link]');
+ const controls=panel.querySelectorAll('button');
+ controls.forEach(control=>control.disabled=true);
+ try{
+  const data=action==='status'?await cloudAPI('/api/telegram'):await cloudAPI('/api/telegram','POST',{action,code});
+  if(data.url){
+   link.href=data.url;
+   link.hidden=false;
+   form.hidden=false;
+   form.reset();
+   status.textContent='Link pronto. Abra o Telegram e use o código em até 10 minutos.';
+   return;
+  }
+  if(action==='test'){status.textContent='Teste enviado. Confira sua conversa no Telegram.';return}
+  const pending=Boolean(data.pending)&&!data.enabled;
+  panel.querySelector('[data-telegram-action="start"]').hidden=Boolean(data.enabled);
+  panel.querySelector('[data-telegram-action="test"]').hidden=!data.enabled;
+  panel.querySelector('[data-telegram-action="disable"]').hidden=!data.enabled&&!pending;
+  form.hidden=!pending;
+  if(!pending){link.removeAttribute('href');link.hidden=true;form.reset()}
+  status.textContent=data.enabled?'Telegram conectado a esta conta.'
+   :pending?'Vínculo pendente. Cole o código do bot ou toque em Conectar Telegram para gerar outro link.':'Telegram desconectado.';
+ }catch(error){status.textContent=error.message;}
+ finally{controls.forEach(control=>control.disabled=false);}
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('[data-notification-settings]')){
+  go('settings');
+  const heading=document.getElementById('notificationTitle');
+  heading?.scrollIntoView({block:'start'});
+  heading?.focus({preventScroll:true});
+  return;
+ }
+ const button=event.target.closest('[data-telegram-action]');
+ if(button)updateTelegramSettings(button.closest('[aria-labelledby="telegramTitle"]'),button.dataset.telegramAction);
+});
+document.addEventListener('submit',event=>{
+ if(!event.target.matches('[data-telegram-confirm]'))return;
+ event.preventDefault();
+ updateTelegramSettings(event.target.closest('[aria-labelledby="telegramTitle"]'),'confirm',new FormData(event.target).get('code'));
+});
+
 function pushPanel(){
  return `<section class="panel" aria-labelledby="pushTitle"><h2 id="pushTitle">Notificações no celular</h2>
  <p class="helper">Receba lembretes de registros sincronizados a partir das 6h no fuso do criadouro, incluindo um resumo do manejo do dia quando houver atividades pendentes.
@@ -7891,14 +8029,23 @@ document.addEventListener('click',event=>{
 });
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(console.warn);
-const inviteToken=new URLSearchParams(location.hash.slice(1)).get('convite');
+const linkParams=new URLSearchParams(location.hash.slice(1));
+const inviteToken=linkParams.get('convite');
+const emailToken=linkParams.get('chave');
+const emailPurpose=linkParams.get('acao');
+const emailLink=emailToken&&['signup','reset','link'].includes(emailPurpose);
+const openEmailLink=emailLink&&(emailPurpose==='link'?activeAccount:!activeAccount);
+if(openEmailLink)history.replaceState(null,'',location.pathname+location.search);
 if(activeAccount){
  document.querySelector('.app').style.display='';
  await launchCanto();
  followReminderLink();
- if(inviteToken)cloudShowStatus();
+ if(openEmailLink)cloudShowEmail(emailPurpose,emailToken);
+ else if(emailLink||inviteToken)cloudShowStatus();
+}else if(openEmailLink){
+ cloudShowEmail(emailPurpose,emailToken);
 }else{
- cloudShow(inviteToken?'redeem':'login','',inviteToken||'');
+ cloudShow(inviteToken?'redeem':'login',emailLink?'Entre na conta em que solicitou o vínculo e reabra o link.':'',inviteToken||'');
 }
 })().catch(error=>{
  console.error(error);
