@@ -1,7 +1,8 @@
 import webPush from 'web-push';
 import {json} from '../functions/api/_security.js';
 import {pushEndpoint} from '../functions/lib/push-subscription.js';
-import {localClock,remindersForDay} from './reminders.js';
+import {scheduledRecords,scheduledReminders} from './reminders.js';
+import {sendTelegramScheduled,sendTelegramTest,telegramConfigured} from './telegram.js';
 
 const configuration=env=>env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY&&env.VAPID_SUBJECT&&env.DB;
 async function deliver(env,device,message){
@@ -38,33 +39,16 @@ async function sendScheduled(env,date){
  for(const {owner_id:owner} of owners.results){
   const [head,records,devices,sent]=await env.DB.batch([
    env.DB.prepare('SELECT revision FROM sync_heads WHERE owner_id=?').bind(owner),
-   env.DB.prepare(`SELECT collection,record_id,value FROM sync_records
-    WHERE owner_id=? AND value IS NOT NULL AND (collection IN ('nests','eggs','chicks','documents','tournaments','couples')
-    OR (collection='tasks' AND json_extract(value,'$.date') BETWEEN date(?,'-1 day') AND date(?,'+1 day'))
-    OR (collection='health' AND json_extract(value,'$.endDate') BETWEEN date(?,'-1 day') AND date(?,'+2 day'))
-    OR (collection='birds' AND json_extract(value,'$.sispassDeclaredAt') != '' AND json_extract(value,'$.sourceChick') != '')
-    OR (collection='settings' AND record_id IN ('timezone','sispassRules')))`).bind(owner,date.toISOString(),date.toISOString(),date.toISOString(),date.toISOString()),
+   scheduledRecords(env.DB,owner,date),
    env.DB.prepare('SELECT * FROM push_subscriptions WHERE owner_id=?').bind(owner),
    env.DB.prepare('SELECT device_id,reminder_key FROM push_deliveries WHERE owner_id=? AND created_at>=?')
     .bind(owner,date.getTime()-86400000)
   ]);
   const revision=head.results[0]?.revision;
   if(!revision)continue;
-  const data={nests:[],eggs:[],chicks:[],documents:[],tournaments:[],tasks:[],health:[],couples:[],birds:[],settings:{}};
-  let timezone;
-  for(const row of records.results){
-   const value=JSON.parse(row.value);
-   if(row.collection==='settings'){
-    data.settings[row.record_id]=value;
-    if(row.record_id==='timezone')timezone=value;
-   }
-   else data[row.collection].push(value);
-  }
-  const {day,hour}=localClock(date,timezone);
-  if(hour<6)continue;
   const delivered=new Set(sent.results.map(row=>JSON.stringify([row.device_id,row.reminder_key])));
   const jobs=[];
-  for(const reminder of remindersForDay(data,day)){
+  for(const reminder of scheduledReminders(records.results,date)){
    for(const device of devices.results){
     if(delivered.has(JSON.stringify([device.device_id,reminder.key])))continue;
     jobs.push({device,reminder});
@@ -95,8 +79,9 @@ async function sendScheduled(env,date){
 }
 export default {
  async fetch(request,env){
-  if(!configuration(env))return json({error:'Chaves de notificação ainda não configuradas.'},503);
   const path=new URL(request.url).pathname;
+  if(request.method==='POST'&&path==='/telegram-test')return sendTelegramTest(env,request);
+  if(!configuration(env))return json({error:'Chaves de notificação ainda não configuradas.'},503);
   if(request.method==='GET'&&path==='/key')return json({publicKey:env.VAPID_PUBLIC_KEY});
   if(request.method!=='POST'||path!=='/test')return json({error:'Rota inválida.'},404);
   try{return await sendTest(env,request);}
@@ -106,7 +91,10 @@ export default {
   }
  },
  async scheduled(event,env,ctx){
-  if(!configuration(env)){console.warn('Web Push não configurado.');return;}
-  ctx.waitUntil(sendScheduled(env,new Date(event.scheduledTime)));
+  const date=new Date(event.scheduledTime);
+  if(configuration(env))ctx.waitUntil(sendScheduled(env,date));
+  if(telegramConfigured(env))ctx.waitUntil(sendTelegramScheduled(env,date).catch(error=>{
+   console.warn('Falha no agendamento Telegram',error?.name);
+  }));
  }
 };

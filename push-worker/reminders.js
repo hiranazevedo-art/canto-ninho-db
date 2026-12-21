@@ -66,3 +66,27 @@ export function remindersForDay(data,day){
  }
  return items;
 }
+
+export function scheduledRecords(db,owner,date){
+ return db.prepare(`SELECT collection,record_id,value FROM sync_records
+    WHERE owner_id=? AND value IS NOT NULL AND (collection IN ('nests','eggs','chicks','documents','tournaments','couples')
+    OR (collection='tasks' AND json_extract(value,'$.date') BETWEEN date(?,'-1 day') AND date(?,'+1 day'))
+    OR (collection='health' AND json_extract(value,'$.endDate') BETWEEN date(?,'-1 day') AND date(?,'+2 day'))
+    OR (collection='birds' AND json_extract(value,'$.sispassDeclaredAt') != '' AND json_extract(value,'$.sourceChick') != '')
+    OR (collection='settings' AND record_id IN ('timezone','sispassRules')))`).bind(owner,date.toISOString(),date.toISOString(),date.toISOString(),date.toISOString());
+}
+
+export function scheduledReminders(records,date){
+  const data={nests:[],eggs:[],chicks:[],documents:[],tournaments:[],tasks:[],health:[],couples:[],birds:[],settings:{}};
+  let timezone;
+  for(const row of records){
+   const value=JSON.parse(row.value);
+   if(row.collection==='settings'){
+    data.settings[row.record_id]=value;
+    if(row.record_id==='timezone')timezone=value;
+   }
+   else data[row.collection].push(value);
+  }
+  const {day,hour}=localClock(date,timezone);
+  return hour<6?[]:remindersForDay(data,day);
+}
