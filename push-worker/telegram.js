@@ -25,7 +25,21 @@ async function deliver(env,subscription,text){
    reply_markup:{inline_keyboard:[[{text:'Abrir Agenda',url:agendaUrl(env)}]]}
   })
  });
+ if (response.status !== 200) {
+ const result = await response.json().catch(() => null);
+ const codes = {
+  400: 'pedido rejeitado',
+  401: 'token nao autorizado',
+  403: 'envio proibido',
+  404: 'endpoint nao encontrado',
+  429: 'limite de envio'
+ };
+ console.warn('Resposta do Telegram', response.status,
+  typeof result?.error_code === 'number' ? result.error_code : 'sem codigo do Telegram',
+  codes[response.status] || 'outro erro');
+} else {
  await response.body?.cancel();
+};
  if(response.status===403){
   await env.DB.prepare('DELETE FROM telegram_subscriptions WHERE owner_id=? AND chat_id=? AND linked_at=?')
    .bind(subscription.owner_id,subscription.chat_id,subscription.linked_at).run();
