@@ -1,3 +1,4 @@
+# Worker de teste do Telegram
 name = "canto-ninho-push-preview"
 main = "worker.js"
 compatibility_date = "2025-09-01"
