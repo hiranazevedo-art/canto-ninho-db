@@ -1,4 +1,4 @@
-# Worker de teste do Telegram
+# Worker de teste do Telegram — vínculo PUSH configurado no Preview
 name = "canto-ninho-push-preview"
 main = "worker.js"
 compatibility_date = "2025-09-01"
