@@ -1,4 +1,4 @@
-name = "canto-ninho-push"
+name = "canto-ninho-db"
 main = "worker.js"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
