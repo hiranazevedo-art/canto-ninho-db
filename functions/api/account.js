@@ -1,3 +1,4 @@
+import {accountForEmail,emailFeatures,handleEmailAction} from '../lib/account-email.js';
 import {auth,json,toHex,sign,derive,sameOrigin,sessionCookie,clearCookie,accountMatches} from './_security.js';
 import {pushEndpoint,pushDeviceId} from '../lib/push-subscription.js';
 
@@ -18,6 +19,33 @@ async function startSession(env,account,salt,status=200){
  const response=json({ok:true,account},status);
  response.headers.append('Set-Cookie',sessionCookie(await sign(env.SESSION_SECRET,account,salt)));
  return response;
+}
+
+async function verifyPassword(db,request,account,password){
+ const invalid=()=>json({error:'Credenciais inválidas'},401);
+ if(typeof password!=='string'||password.length>128)return invalid();
+ const user=await db.prepare('SELECT password_salt,password_hash FROM accounts WHERE id=?').bind(account).first();
+ if(!user)return invalid();
+ const storedHash=user.password_hash;
+ const versioned=storedHash.startsWith(passwordVersion);
+ const expected=versioned?storedHash.slice(passwordVersion.length):storedHash;
+ if(!/^[a-f0-9]{64}$/.test(expected))return invalid();
+ // Bloqueio: 10 senhas erradas em 15 min por conta e endereço. Falha no contador não impede o login.
+ const key=await tokenHash(account+'|'+(request.headers.get('cf-connecting-ip')||''));
+ const now=Math.floor(Date.now()/1000);
+ try{
+  await db.prepare('CREATE TABLE IF NOT EXISTS login_attempts(key TEXT PRIMARY KEY,count INTEGER NOT NULL,reset INTEGER NOT NULL)').run();
+  const tries=await db.prepare('SELECT count FROM login_attempts WHERE key=? AND reset>?').bind(key,now).first();
+  if(tries?.count>=10)return json({error:'Muitas tentativas. Aguarde 15 minutos.'},429);
+ }catch{console.warn('Contador de login indisponível');}
+ const hash=await derive(password,user.password_salt,versioned?currentIterations:legacyIterations);
+ let diff=0;
+ for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^hash.charCodeAt(i);
+ try{
+  if(diff)await db.prepare('INSERT INTO login_attempts(key,count,reset) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN reset>? THEN count+1 ELSE 1 END,reset=CASE WHEN reset>? THEN reset ELSE excluded.reset END').bind(key,now+900,now,now).run();
+  else await db.prepare('DELETE FROM login_attempts WHERE key=?').bind(key).run();
+ }catch{console.warn('Contador de login indisponível');}
+ return diff?invalid():user.password_salt;
 }
 
 export async function onRequest(context){
@@ -43,7 +71,7 @@ async function handleAccount({request,env},trace){
  if(!env.DB||!env.SESSION_SECRET)return json({error:'Configuração do servidor incompleta'},503);
  const db=env.DB;
  const active=await auth(request,env);
- if(request.method==='GET')return json({account:active});
+ if(request.method==='GET')return json({account:active,...await emailFeatures(env,request)});
  if(request.method!=='POST')return json({error:'Método inválido'},405);
  if(!sameOrigin(request))return json({error:'Origem inválida'},403);
  let d;
@@ -51,6 +79,15 @@ async function handleAccount({request,env},trace){
  if(!d||typeof d!=='object')return json({error:'JSON inválido'},400);
  trace.step='processar operação';
  const action=d.action;
+ if(action==='requestEmail'||action==='confirmEmail'){
+  trace.step='cadastro ou recuperação por e-mail';
+  if(action==='requestEmail'&&d.purpose==='link'){
+   if(!active||!accountMatches(request,active))return json({error:'Entre na conta que deseja vincular.'},401);
+   const verified=await verifyPassword(db,request,active,d.password);
+   if(verified instanceof Response)return verified;
+  }
+  return handleEmailAction({request,env,d,active,newCredentials,startSession});
+ }
  if(action==='logout'){
   if(active&&!accountMatches(request,active))return json({error:'A conta ativa mudou. Reabra o aplicativo.'},409);
   const endpoint=pushEndpoint(d.endpoint);
@@ -66,6 +103,8 @@ async function handleAccount({request,env},trace){
  }
  if(action==='createInvite'){
   if(active!=='owner')return json({error:'Somente a conta proprietária pode criar convites.'},403);
+  if((await emailFeatures(env,request)).publicSignup)
+   return json({error:'O cadastro gratuito por e-mail já está ativo. Convites existentes continuam válidos até o vencimento.'},410);
   const login=normalizeLogin(d.login);
   if(!validLogin(login))return json({error:'Use de 3 a 32 caracteres: letras sem acento, números, hífen ou sublinhado.'},400);
   const token=toHex(crypto.getRandomValues(new Uint8Array(32)));
@@ -91,10 +130,12 @@ async function handleAccount({request,env},trace){
   if(active)return json({error:'Saia da conta ativa para redefinir a senha.'},409);
   const invalid=()=>json({error:'Identificador ou código de recuperação inválido.'},400);
   const code=typeof d.code==='string'?d.code.trim().toLowerCase():'';
-  if((login&&!validLogin(login))||!/^[a-f0-9]{48}$/.test(code))return invalid();
+  const byEmail=login.includes('@');
+  if((login&&!byEmail&&!validLogin(login))||!/^[a-f0-9]{48}$/.test(code))return invalid();
   if(typeof d.password!=='string'||d.password.length<12||d.password.length>128)
    return json({error:'Senha deve conter de 12 a 128 caracteres.'},400);
-  const account=login?'pilot:'+login:'owner';
+  const account=byEmail?await accountForEmail(db,login):login?'pilot:'+login:'owner';
+  if(!account)return invalid();
   trace.step='validar código de recuperação';
   const digest=await tokenHash(code);
   const eligible=await db.prepare('SELECT 1 FROM account_recovery WHERE account_id=? AND code_hash=?').bind(account,digest).first();
@@ -105,10 +146,13 @@ async function handleAccount({request,env},trace){
   const response=await startSession(env,account,credentials[0]);
   trace.step='gravar senha e consumir código';
   // Batch consumes the code and updates credentials in one transaction.
+  const emailLinks=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='account_email_links'").first();
   const [updated]=await db.batch([
    db.prepare(`UPDATE accounts SET password_salt=?,password_hash=? WHERE id=?
     AND EXISTS(SELECT 1 FROM account_recovery WHERE account_id=? AND code_hash=?)`)
     .bind(...credentials,account,account,digest),
+   ...(emailLinks?[db.prepare(`DELETE FROM account_email_links WHERE purpose='reset' AND account_id=?
+    AND EXISTS(SELECT 1 FROM account_recovery WHERE account_id=? AND code_hash=?)`).bind(account,account,digest)]:[]),
    db.prepare('DELETE FROM account_recovery WHERE account_id=? AND code_hash=?').bind(account,digest)
   ]);
   if(!updated.meta?.changes)return invalid();
@@ -142,32 +186,13 @@ async function handleAccount({request,env},trace){
   return startSession(env,created.id,credentials[0],201);
  }
  if(action==='login'){
-  const account=login?'pilot:'+login:'owner';
+  const byEmail=login.includes('@');
+  const account=byEmail?await accountForEmail(db,login):login?'pilot:'+login:'owner';
   const invalid=()=>json({error:'Credenciais inválidas'},401);
-  if((login&&!validLogin(login))||typeof d.password!=='string'||d.password.length>128)return invalid();
+  if(!account||(!byEmail&&login&&!validLogin(login))||typeof d.password!=='string'||d.password.length>128)return invalid();
   if(active&&active!==account)return json({error:'Saia da conta ativa antes de entrar em outra.'},409);
-  const user=await db.prepare('SELECT password_salt,password_hash FROM accounts WHERE id=?').bind(account).first();
-  if(!user)return invalid();
-  const storedHash=user.password_hash;
-  const versioned=storedHash.startsWith(passwordVersion);
-  const expected=versioned?storedHash.slice(passwordVersion.length):storedHash;
-  if(!/^[a-f0-9]{64}$/.test(expected))return invalid();
-  // Bloqueio: 10 senhas erradas em 15 min por conta e endereço. Falha no contador não impede o login.
-  const key=await tokenHash(account+'|'+(request.headers.get('cf-connecting-ip')||''));
-  const now=Math.floor(Date.now()/1000);
-  try{
-   await db.prepare('CREATE TABLE IF NOT EXISTS login_attempts(key TEXT PRIMARY KEY,count INTEGER NOT NULL,reset INTEGER NOT NULL)').run();
-   const tries=await db.prepare('SELECT count FROM login_attempts WHERE key=? AND reset>?').bind(key,now).first();
-   if(tries?.count>=10)return json({error:'Muitas tentativas. Aguarde 15 minutos.'},429);
-  }catch{console.warn('Contador de login indisponível');}
-  const hash=await derive(d.password,user.password_salt,versioned?currentIterations:legacyIterations);
-  let diff=0;
-  for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^hash.charCodeAt(i);
-  try{
-   if(diff)await db.prepare('INSERT INTO login_attempts(key,count,reset) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN reset>? THEN count+1 ELSE 1 END,reset=CASE WHEN reset>? THEN reset ELSE excluded.reset END').bind(key,now+900,now,now).run();
-   else await db.prepare('DELETE FROM login_attempts WHERE key=?').bind(key).run();
-  }catch{console.warn('Contador de login indisponível');}
-  return diff?invalid():startSession(env,account,user.password_salt);
+  const verified=await verifyPassword(db,request,account,d.password);
+  return verified instanceof Response?verified:startSession(env,account,verified);
  }
  return json({error:'Ação desconhecida'},400);
 }
