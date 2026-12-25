@@ -597,7 +597,21 @@ header.topbar .cloud-status{max-width:118px}
  #ca [data-reference-form] form{grid-template-columns:minmax(0,1fr)}
  #ca [data-reference-form] .actions>.btn{flex:1 1 130px;min-width:0;overflow-wrap:anywhere}
 }
-</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true">♡</span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+
+.section-icon{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.2em;flex:none}
+#mobileNav .section-icon{width:22px;height:22px}
+.pairing-shortcut{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pairing-shortcut h3,.pairing-shortcut p,.backup-destination h4{margin:0}
+.backup-destination,.notification-channel{padding:14px;border:1px solid var(--line,#cbbb9f);border-radius:12px;margin-block:12px}
+.backup-import-modal .btn,.notification-channel .btn,.access-secondary .btn{min-height:44px}
+.channel-state{display:inline-block;padding:5px 9px;border-radius:999px;background:var(--surface-tint,#eee3d2);color:var(--text,#211b17);font-weight:700}
+.channel-state[data-active="true"]{outline:1px solid currentColor}
+.notification-channel [data-telegram-confirm]{margin-top:12px;padding-top:12px;border-top:1px solid var(--line,#cbbb9f)}
+.notification-channel [data-telegram-confirm] h4{margin:12px 0 4px}
+.email-review-value{display:block;overflow-wrap:anywhere}
+.access-secondary{display:grid;gap:8px;margin-top:12px}.access-form .cloud-actions .btn{min-height:44px}
+.inline-field-error{font-weight:700;border-left:3px solid currentColor;padding-left:8px;margin:5px 0 8px}
+</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -654,6 +668,13 @@ const defaultDB=()=>({version:4,settings:{name:'MEU CRIADOURO',owner:'',timezone
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.version===4){const d=defaultDB();return {...d,...v,settings:{...d.settings,...v.settings}}}}catch(e){console.error(e)}return defaultDB()}
 let db=load(),page='home',query='',treeBird='',treeDepth=2,expandedChildren=true,editing=null,reportMode='birds',filteredMode='',uiState={};
 const labels={pairing:['Pareamento de Casais','♡'],rings:['Cadastro de Anilhas','◎'],sispass:['Conformidade SisPass','✓'],home:['Início','⌂'],birds:['Plantel','♣'],tree:['Árvore genealógica','♧'],reproduction:['Reprodução','♡'],tasks:['Manejo','☷'],feedings:['Alimentação','◉'],health:['Saúde','✚'],events:['Agenda','▦'],stock:['Estoque','▤'],expenses:['Despesas','＄'],revenues:['Receitas','＋'],reports:['Relatórios','▥'],facilities:['Instalações','▣'],trips:['Campeadas','☀'],tournaments:['Torneios','🏆'],documents:['Documentação','▧'],knowledge:['Biblioteca','◈'],settings:['Configurações','⚙']};
+const sectionIcons={
+ reproduction:'<path d="M2 12c2 12 18 12 20 0-7 5-13 5-20 0Z"/><path d="M6 15C3 9 8 4 11 9l1 5m0 1 1-6c3-5 8 0 5 6M7 18c3 2 7 2 10 0"/>',
+ pairing:'<path d="M1 18c2-2 2-6 6-6 1-3 4-5 6-1l-2 1c0 4-3 6-7 5zm22 0c-2-2-2-6-6-6-1-3-4-5-6-1l2 1c0 4 3 6 7 5zM8 21h8"/>'
+};
+function sectionIcon(key){
+ return sectionIcons[key]? `<svg class="section-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${sectionIcons[key]}</svg>`:esc(labels[key]?.[1]||'');
+}
 const modules=['home','birds','tree','reproduction','pairing','rings','tasks','feedings','health','events','stock','expenses','revenues','reports','facilities','trips','tournaments','documents','knowledge','settings'];
 const id=()=>window.crypto?.randomUUID?.()||'id_'+Date.now()+'_'+Math.random().toString(36).slice(2);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -704,7 +725,7 @@ const narrowMenu=window.matchMedia('(max-width:760px)');
 function setBackgroundInert(){
  const sidebar=document.getElementById('sidebar');
  const open=narrowMenu.matches&&sidebar.classList.contains('open');
- const dialog=!!document.querySelector('#modalRoot .modal,#cloudModal .cloud-panel');
+ const dialog=!!document.querySelector('#modalRoot .modal,#cloudModal .cloud-panel,#backupImportRoot .backup-import-modal');
  document.querySelector('main').inert=open||dialog;
  document.getElementById('mobileNav').inert=open||dialog;
  sidebar.inert=dialog||(narrowMenu.matches&&!open);
@@ -730,7 +751,8 @@ const menuGroups=[
  ['Documentação e preferências',['documents','knowledge','settings']]
 ];
 function nav(){
- const link=k=>`<button class="nav-button ${page===k?'active':''}" data-page="${k}" ${page===k?'aria-current="page"':''}><span aria-hidden="true">${labels[k][1]}</span>${labels[k][0]}</button>`;
+ document.querySelector('[data-reproduction-icon]').innerHTML=sectionIcon('reproduction');
+ const link=k=>`<button class="nav-button ${page===k?'active':''}" data-page="${k}" ${page===k?'aria-current="page"':''}><span aria-hidden="true">${sectionIcon(k)}</span>${labels[k][0]}</button>`;
  const grouped=new Set(menuGroups.flatMap(([,keys])=>keys));
  document.getElementById('navigation').innerHTML=menuGroups.map(([title,keys],index)=>{
   const items=keys.filter(key=>modules.includes(key));
@@ -766,7 +788,9 @@ function showDailyTasks(){
  tasks?.scrollIntoView({block:'start'});
  tasks?.focus({preventScroll:true});
 }
-function header(title,desc,button='',cmd=''){return `<div class="section-head"><div><h2>${title}</h2><p>${desc}</p></div>${button?`<button class="btn" data-action="${cmd}">＋ ${button}</button>`:''}</div>`}
+function header(title,desc,button='',cmd=''){
+ const icon=['pairing','reproduction'].find(key=>labels[key][0]===title);
+ return `<div class="section-head"><div><h2>${icon?sectionIcon(icon)+' ':''}${title}</h2><p>${desc}</p></div>${button?`<button class="btn" data-action="${cmd}">＋ ${button}</button>`:''}</div>`}
 function table(headers,rows){const label=i=>String(headers[i]).replace(/<[^>]*>/g,'').replace(/"/g,'');return `<div class="panel"><div class="table-wrap"><table class="data-table cards"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td data-label="${label(i)}">${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}" class="empty">Nenhum registro encontrado. Utilize o botão de cadastro para começar.</td></tr>`}</tbody></table></div></div>`}
 const act=(type,item)=>type==='facilities'&&upper(item.type)==='GAIOLA'&&!item.cageStockId
  ?`<div class="actions"><button class="btn small" data-link-cage="${esc(item.id)}">Vincular ao Estoque</button>
@@ -1452,6 +1476,9 @@ function reproductionCards(){
 function reproduction(){
  const history=Object.hasOwn(reproTabs,filteredMode);
  return `${header('Reprodução','Cadastre casais do Plantel e acompanhe posturas e nascimentos. Para cruzamentos com aves de outro criadouro, comece em Pareamento de Casais.','Novo casal','new:couples')}
+  <div class="panel pairing-shortcut"><div><h3>${sectionIcon('pairing')} Pareamento de Casais</h3>
+  <p class="helper">Planeje um cruzamento entre uma ave do plantel e uma ave externa.</p></div>
+  <button type="button" class="btn secondary" data-page="pairing">Abrir pareamento</button></div>
   <div class="toolbar"><button class="btn ${history?'secondary':''}" data-sub="reproCards" aria-pressed="${!history}">Cartões dos casais</button>
   <button class="btn ${history?'':'secondary'}" data-sub="couples" aria-pressed="${history}">Histórico e detalhes</button></div>
   ${history?`<div class="toolbar">${Object.entries(reproTabs).map(([key,label])=>`<button class="btn ${key===filteredMode?'':'secondary'} small" data-sub="${key}" aria-pressed="${key===filteredMode}">${label}</button>`).join('')}</div>
@@ -2453,7 +2480,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v101 · Lembretes pelo Telegram</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v102 · Cadastro e fluxos de uso</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -2581,6 +2608,8 @@ function applyMobileSectionLayout(content,view){
 }
 function render(){applyAppPalette();document.documentElement.dataset.mobileMenuLayout=mobileMenuLayout();const html={home, birds,pairing:pairingPage,rings:ringsPage,sispass:sispassPage,tree:genealogy,reproduction,tasks:()=>generic('tasks'),feedings:feedingPage,health:()=>generic('health'),events:agendaWithCalendar,stock:stockPage,expenses:()=>generic('expenses'),revenues:salesPage,reports,facilities:facilitiesPage,trips:()=>generic('trips'),tournaments:tournamentPage,documents:()=>generic('documents'),knowledge:()=>generic('knowledge'),settings}[page]();document.getElementById('content').dataset.view=page;document.getElementById('content').innerHTML=html+(page==='settings'?notificationsSettings()+appPalettePanel()+mobileMenuPanel():''); applyMobileSectionLayout(document.getElementById('content'),page);
  if(page==='settings')updateTelegramSettings(document.querySelector('[aria-labelledby="telegramTitle"]'),'status');
+ const push=document.querySelector('[data-push-panel]');
+ if(push)refreshPushStatus(push);
 }
 function makeSelect(kind,value=''){let entries=[];if(kind==='bird'||kind==='male'||kind==='female')entries=db.birds.filter(b=>kind==='bird'||sexValue(b.sex)===(kind==='male'?'MACHO':'FÊMEA')).map(b=>[b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA')]);else{const mapping={food:'food',season:'seasons',couple:'couples',attempt:'attempts',nest:'nests',egg:'eggs',stock:'stock',facility:'facilities'};entries=db[mapping[kind]].filter(r=>kind!=='facility'||!cageUnavailable(r)||r.id===value).map(r=>[r.id,kind==='couple'?birdName(findAncestor(r.male))+' + '+birdName(findAncestor(r.female)):kind==='attempt'?'TENTATIVA '+(r.start||r.id.slice(0,5)):r.name||'SEM IDENTIFICAÇÃO'])}return `<select name="${kind}" ${['bird','male','female'].includes(kind)?'':' '}><option value="">SELECIONE</option>${(kind==='attempt'?entries:byName(entries,entry=>entry[1])).map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
 function formField(f,r){const [k,title,type,extra]=f,val=r[k]??'',required=extra===true?'required':'';if(type==='textarea')return textarea(k,title,val);if(type==='stockProduct')return select(k,title,[], '',true);if(type==='choices')return select(k,title,extra,val,required==='required');if(['bird','male','female','food','season','couple','attempt','nest','egg','stock','facility'].includes(type))return `<div><label for="f_${k}">${title}${required?' *':''}</label>${makeSelect(type,val).replace(/name="[^"]*"/,`id="f_${k}" name="${k}" ${required}`)}</div>`;return input(k,title,type,val,required==='required',type==='number'?'step="any" min="0"':'')}
@@ -2672,7 +2701,15 @@ function validateFacilityChange(type,record,old){
  if(overlap)return 'Esta gaiola já tem uma ocupação no período informado.';
  return '';
 }
-function submitRecord(form){let type=form.dataset.type;const old=editing?.id?db[type].find(x=>x.id===editing.id):null;const values=readValues(form,type);if(!values)return;delete values.previewStockBalance;const updated={...(old||{}),...values,id:old?.id||id(),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+function submitRecord(form){let type=form.dataset.type;const old=editing?.id?db[type].find(x=>x.id===editing.id):null;const values=readValues(form,type);if(!values)return;
+ if(type==='trips'&&!values.bird.length){
+  const error=form.querySelector('#tripBirdError');
+  error.hidden=false;
+  form.querySelector('#tripBirdSearch').setAttribute('aria-invalid','true');
+  form.querySelector('#tripBirdSearch').focus();
+  return;
+ }
+ delete values.previewStockBalance;const updated={...(old||{}),...values,id:old?.id||id(),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
 if(type==='nests'&&!old){
  const dates=readNewNestDates(form);
  const error=dates&&validateTiming(dates.timing);
@@ -2835,7 +2872,7 @@ if(cageError){db=JSON.parse(beforeDelete);return toast(cageError)}
 if(!persist(type,'EXCLUIR',obj)){db=JSON.parse(beforeDelete);return}render();toast('REGISTRO EXCLUÍDO.')}
 function focusAfterClose(trigger){
  queueMicrotask(()=>{
-  if(document.querySelector('#modalRoot .modal,#cloudModal .cloud-panel'))return;
+  if(document.querySelector('#modalRoot .modal,#cloudModal .cloud-panel,#backupImportRoot .backup-import-modal'))return;
   (trigger?.isConnected?trigger:document.getElementById('pageTitle')).focus({preventScroll:true});
  });
 }
@@ -2850,9 +2887,14 @@ function closeModal(){
  modalTrigger=null;
 }
 document.addEventListener('keydown',event=>{
- const dialog=document.querySelector('#cloudModal .cloud-panel')||document.querySelector('#modalRoot .modal');
+ const dialog=document.querySelector('#backupImportRoot .backup-import-modal,#cloudModal .cloud-panel')||document.querySelector('#modalRoot .modal');
  if(event.key==='Escape'){
-  if(dialog){event.preventDefault();dialog.closest('#cloudModal')?cloudClose():closeModal()}
+  if(dialog){
+   event.preventDefault();
+   if(dialog.closest('#backupImportRoot')){if(!cloudState.importing)closeBackupImport();}
+   else if(dialog.closest('#cloudModal'))cloudClose();
+   else closeModal();
+  }
   else if(document.getElementById('sidebar').classList.contains('open')){event.preventDefault();setMenu(false,true)}
  }
  if(!dialog||event.key!=='Tab')return;
@@ -3198,8 +3240,6 @@ const end=interval&&!old?routineEnd(v.date,Number(f.elements.routineYears.value)
 if(interval&&!old&&!end)return toast('SELECIONE UMA DURAÇÃO DE 1 A 5 ANOS.');const before=JSON.stringify(db),stamp=new Date().toISOString();if(old){const future=f.elements.seriesScope?.value==='future';if(future&&(v.date!==old.date||v.name!==old.name))return toast('PARA ALTERAR DATA OU ATIVIDADE DA SÉRIE, CANCELE AS PRÓXIMAS E CRIE OUTRA.');const rows=future?db.tasks.filter(t=>t.seriesId===old.seriesId&&t.date>=old.date&&!['CONCLUÍDA','CANCELADA'].includes(t.status)):[old];if(!rows.length)return toast('NÃO HÁ OCORRÊNCIAS PENDENTES PARA EDITAR.');if(!confirm(`Salvar alterações em ${rows.length} ocorrência(s)?`))return;rows.forEach(t=>{const date=t.date;const linked=new Set(birdIds(t.bird));const birds=v.bird.filter(ref=>linked.has(ref)||!unavailable(ref));Object.assign(t,v,{bird:birds,updatedAt:stamp});if(future)t.date=date;if(v.status==='CONCLUÍDA'&&!t.completedAt){t.completedAt=stamp;t.done=new Date().toLocaleDateString('en-CA',{timeZone:db.settings.timezone||'America/Fortaleza'})}})}else{const targets=interval?routineDates(v.date,interval,end):[v.date];const fresh=unusedRoutineDates(v,targets);if(!fresh.length)return toast('ESSAS OCORRÊNCIAS JÁ ESTÃO CADASTRADAS.');if(!confirm(`Criar ${fresh.length} ocorrência(s), de ${fmtDate(fresh[0])} até ${fmtDate(fresh.at(-1))}?`))return;const sid=id();fresh.forEach((date,i)=>db.tasks.push({...v,id:id(),date,seriesId:sid,seriesStart:v.date,seriesEnd:end,intervalDays:interval||null,status:i===0?v.status:'PENDENTE',...(i===0&&v.status==='CONCLUÍDA'?{completedAt:stamp,done:v.date}:{}),createdAt:stamp,updatedAt:stamp}))}if(!persist('tasks','SALVAR SÉRIE',{id:old?.id||''})){db=JSON.parse(before);return toast('NÃO FOI POSSÍVEL SALVAR.')}closeModal();render();toast('AGENDA SALVA.')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-complete]');if(!b)return;e.stopImmediatePropagation();const t=getRecord('tasks',b.dataset.complete);if(!t||['CONCLUÍDA','CANCELADA'].includes(t.status))return;const before=JSON.stringify(db);t.status='CONCLUÍDA';t.completedAt=new Date().toISOString();t.done=new Date().toLocaleDateString('en-CA',{timeZone:db.settings.timezone||'America/Fortaleza'});if(!persist('tasks','CONCLUIR',t)){db=JSON.parse(before);return}render();toast('TAREFA CONCLUÍDA.')},true);
 const birdsPrevious=birds;birds=function(){return '<div class="toolbar"><button class="btn secondary" data-action="importPDF">Inserir arquivo · PDF</button></div>'+birdsPrevious()};
-const settingsPrevious=settings;settings=function(){const r=db.settings.reminders||{};return settingsPrevious()+`<div class="panel"><h3>Lembretes no celular</h3><p class="notice">WhatsApp não conectado. Estas preferências não ativam envios. É necessário servidor, agendador, conta oficial, modelos aprovados e webhook de confirmação.</p><form id="reminderForm"><div class="form-grid">${input('phone','Celular com código do país','tel',r.phone||'')}${input('time','Horário do lembrete','time',r.time||'08:00')}${input('advance','Antecedência em dias','number',r.advance||0,false,'min="0" max="30"')}<div><label><input name="consent" type="checkbox" ${r.consent?'checked':''}> Autorizo receber lembretes no WhatsApp</label><label><input name="enabled" type="checkbox" ${r.enabled?'checked':''}> Desejo ativar após a integração</label></div></div><p class="helper">Fuso: ${esc(db.settings.timezone)}. Confirmar execução pelo WhatsApp ficará disponível após a integração; nenhum token deve ser inserido neste arquivo.</p><button class="btn">Salvar preferências</button></form></div>`};
-document.addEventListener('submit',e=>{if(e.target.id!=='reminderForm')return;e.preventDefault();const f=new FormData(e.target),before=JSON.stringify(db);db.settings.reminders={phone:String(f.get('phone')).trim(),time:f.get('time'),advance:Number(f.get('advance')),consent:f.has('consent'),enabled:f.has('enabled'),integrationStatus:'NOT_CONFIGURED',updatedAt:new Date().toISOString()};if(!save()){db=JSON.parse(before);return}toast('PREFERÊNCIAS SALVAS. WHATSAPP AINDA NÃO CONECTADO.')});
 let importRows=[];
 document.addEventListener('change',event=>{
  if(event.target.matches('[data-task-month]')){taskMonth=event.target.value;render()}
@@ -3756,7 +3796,7 @@ function cloudShow(mode='login',message='',inviteToken=''){
  const creating=isSignup||invited||recovering;
  cloudDialog(`<h2 id="cloudTitle">${recovering?'Redefinir senha':invited?'Ativar convite':'Acesso ao Canto &amp; Ninho'}</h2>
  <p>${recovering?'Use o código que você guardou para definir uma nova senha.':invited?'Defina sua senha pessoal para entrar no seu criadouro.':'Entre para acessar os registros do seu criadouro.'}</p>
- <form id="cloudForm">
+ <form id="cloudForm" class="access-form">
  ${(!creating||recovering)?'<label for="cloudLogin">E-mail ou identificador (a conta proprietária pode deixar em branco)</label><input id="cloudLogin" name="login" maxlength="254" autocomplete="username" autocapitalize="none">':''}
  ${recovering?'<label for="cloudRecoveryCode">Código de recuperação</label><input id="cloudRecoveryCode" name="code" autocomplete="off" autocapitalize="none" maxlength="48" required>':''}
  <label for="cloudPassword">Senha ${creating?'(mínimo 12 caracteres)':''}</label><input id="cloudPassword" name="password" type="password" ${creating?'minlength="12"':''} maxlength="128" autocomplete="${creating?'new-password':'current-password'}" required>
@@ -3768,12 +3808,16 @@ function cloudShow(mode='login',message='',inviteToken=''){
  <button class="btn" type="submit">${recovering?'Redefinir senha':creating?'Criar acesso':'Entrar'}</button></div></form>
  <p><button type="button" class="btn secondary small" id="cloudSwitch">${creating?'Voltar para entrar':'Configurar conta proprietária'}</button></p>
  ${mode==='login'&&!activeAccount?'<p><button type="button" class="btn secondary small" id="cloudForgot">Esqueci a senha</button></p>':''}
- ${mode==='login'&&!activeAccount&&emailFeatures.publicSignup?'<p><button type="button" class="btn" id="cloudFreeSignup">Criar conta grátis</button></p>':''}
+ ${mode==='login'&&!activeAccount?'<div class="access-secondary">'+(emailFeatures.publicSignup
+  ?'<button type="button" class="btn secondary" id="cloudFreeSignup">Criar conta grátis</button>':'')
+  +'<button type="button" class="btn secondary" id="cloudRedeemInvite">Ativar convite</button></div>':''}
  ${recovering&&emailFeatures.emailReady?'<p><button type="button" class="btn secondary" id="cloudEmailReset">Receber link por e-mail</button></p>':''}`);
  const forgot=document.getElementById('cloudForgot');
  if(forgot)forgot.onclick=()=>emailFeatures.emailReady?cloudShowEmail('reset'):cloudShow('recover');
  const signup=document.getElementById('cloudFreeSignup');
  if(signup)signup.onclick=()=>cloudShowEmail('signup');
+ const redeemInvite=document.getElementById('cloudRedeemInvite');
+ if(redeemInvite)redeemInvite.onclick=cloudShowInviteLink;
  const emailReset=document.getElementById('cloudEmailReset');
  if(emailReset)emailReset.onclick=()=>cloudShowEmail('reset');
  const showPassword=document.getElementById('cloudShowPassword'), password=document.getElementById('cloudPassword');
@@ -3804,7 +3848,49 @@ function cloudShow(mode='login',message='',inviteToken=''){
   finally{button.disabled=false}
  };
 }
-function cloudShowEmail(purpose,token='',message=''){
+function cloudShowInviteLink(){
+ cloudDialog(`<h2 id="cloudTitle">Ativar convite</h2><p>Cole o link recebido para criar sua senha.</p>
+  <form id="cloudInviteLinkForm"><label for="cloudInviteLink">Link do convite</label>
+  <input id="cloudInviteLink" name="invite" autocapitalize="none" required maxlength="2048">
+  <p role="alert" data-invite-error></p><div class="cloud-actions">
+  <button type="button" class="btn secondary" id="cloudInviteCancel">Voltar para entrar</button>
+  <button class="btn" type="submit">Continuar</button></div></form>`);
+ document.getElementById('cloudInviteCancel').onclick=()=>cloudShow();
+ document.getElementById('cloudInviteLinkForm').onsubmit=event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  try{
+   const url=new URL(form.elements.invite.value.trim());
+   const token=new URLSearchParams(url.hash.slice(1)).get('convite');
+   if(url.origin!==location.origin||!/^[a-f0-9]{64}$/.test(token||''))throw Error();
+   cloudShow('redeem','',token);
+  }catch{form.querySelector('[data-invite-error]').textContent='Cole um link de convite completo deste endereço do Canto & Ninho.';}
+ };
+}
+function cloudEmailSent(purpose,email){
+ cloudDialog(`<h2 id="cloudTitle">Confira seu e-mail</h2>
+  <p>Se este endereço puder receber um link, as instruções chegarão em instantes. Confira também o spam.</p>
+  <div class="notice">E-mail informado <strong class="email-review-value">${esc(email)}</strong></div>
+  <p role="status" data-email-retry-status></p>
+  <div class="cloud-actions access-secondary">
+   <button class="btn" type="button" id="cloudEmailCorrect">Corrigir endereço</button>
+   <button class="btn secondary" type="button" id="cloudEmailResend">Reenviar link</button>
+   <button class="btn secondary" type="button" id="cloudEmailHome">Voltar para entrar</button>
+  </div>`);
+ document.getElementById('cloudEmailCorrect').onclick=()=>cloudShowEmail(purpose,'','',email);
+ document.getElementById('cloudEmailHome').onclick=()=>cloudShow();
+ const button=document.getElementById('cloudEmailResend');
+ button.onclick=async()=>{
+  const status=cloudModal.querySelector('[data-email-retry-status]');
+  button.disabled=true;
+  try{
+   await cloudAPI('/api/account','POST',{action:'requestEmail',purpose,email});
+   status.textContent='Solicitação recebida. Confira a caixa de entrada e o spam.';
+  }catch(error){status.textContent=error.message;}
+  finally{button.disabled=false;}
+ };
+}
+function cloudShowEmail(purpose,token='',message='',initialEmail=''){
  const linking=purpose==='link', confirming=Boolean(token), password=confirming&&!linking;
  const title=purpose==='signup'?(confirming?'Crie sua senha':'Criar conta grátis')
   :purpose==='reset'?(confirming?'Defina uma nova senha':'Recuperar senha por e-mail')
@@ -3816,7 +3902,7 @@ function cloudShowEmail(purpose,token='',message=''){
    :'Informe o e-mail que você já confirmou na sua conta.');
  cloudDialog(`<h2 id="cloudTitle">${title}</h2><p>${description}</p>
   <form id="cloudEmailForm">
-   ${confirming?'':'<label for="cloudEmail">E-mail</label><input id="cloudEmail" name="email" type="email" autocomplete="email" maxlength="254" required>'}
+   ${confirming?'':`<label for="cloudEmail">E-mail</label><input id="cloudEmail" name="email" type="email" autocomplete="email" maxlength="254" value="${esc(initialEmail)}" required>`}
    ${linking&&!confirming?'<label for="cloudCurrentPassword">Senha atual</label><input id="cloudCurrentPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>':''}
    ${password?'<label for="cloudEmailPassword">Senha</label><input id="cloudEmailPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><label for="cloudEmailConfirm">Confirme a senha</label><input id="cloudEmailConfirm" name="confirmation" type="password" autocomplete="new-password" maxlength="128" required>':''}
    <p id="cloudEmailMessage" role="status">${esc(message)}</p>
@@ -3842,7 +3928,8 @@ function cloudShowEmail(purpose,token='',message=''){
    if(!confirming){
     await cloudAPI('/api/account','POST',payload);
     sent=true;
-    feedback.textContent='Se o e-mail puder ser usado nesta operação, o link chegará em instantes. Confira também a pasta de spam.';
+    if(linking){feedback.textContent='Se o endereço puder ser vinculado, confira o link na caixa de entrada ou no spam.';}
+    else cloudEmailSent(purpose,values.email);
    }else if(linking){
     await cloudAPI('/api/account','POST',payload);
     sent=true;
@@ -4450,7 +4537,8 @@ const BACKUP_IMPORT_LIMIT=10*1024*1024;
 let backupCandidate=null;
 const backupImportInput=document.createElement('input');backupImportInput.type='file';backupImportInput.accept='.json,application/json';backupImportInput.hidden=true;backupImportInput.id='backupImportGlobal';document.body.appendChild(backupImportInput);
 const backupImportRoot=document.createElement('div');backupImportRoot.id='backupImportRoot';document.body.appendChild(backupImportRoot);
-function beginBackupImport(){backupImportInput.value='';backupImportInput.click()}
+let backupTrigger=null;
+function beginBackupImport(){backupTrigger=document.activeElement;backupImportInput.value='';backupImportInput.click()}
 function validRecordCollections(data){
  return collections.every(col=>(optionalCollections.has(col)&&data[col]===undefined)||Array.isArray(data[col]));
 }
@@ -4623,46 +4711,105 @@ document.addEventListener('click',event=>{
 
 function backupSummary(data){const counts=collections.map(c=>({label:moduleNames[c],count:data[c].length}));return {total:counts.reduce((a,v)=>a+v.count,0),counts};}
 function safetyDownload(data,kind){const file='canto-ninho-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';download(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),file)}
-function closeBackupImport(){backupImportRoot.innerHTML='';backupCandidate=null;}
-function showBackupImportPreview(data,filename){const current=backupSummary(db),incoming=backupSummary(data);const fitsCloud=new Blob([JSON.stringify({revision:Number.MAX_SAFE_INTEGER,mode:"restore",data})]).size<=1500000;backupCandidate={data,filename};
- const html=`<div class="backup-import-overlay"><section class="backup-import-modal" role="dialog" aria-modal="true" aria-labelledby="backupImportTitle"><h2 id="backupImportTitle">Importar backup</h2><p>Confira os dados antes de restaurar. A importação substituirá os dados <strong>do navegador atual</strong>, nunca mesclará cadastros automaticamente.</p>
- <div class="backup-import-grid"><div><strong>${incoming.total}</strong>Registros no arquivo</div><div><strong>${current.total}</strong>Registros neste navegador</div><div><strong>${incoming.counts.find(x=>x.label==='Aves')?.count||0}</strong>Aves do arquivo</div></div>
- <div class="backup-import-details"><strong>Arquivo:</strong> ${esc(filename)}<br><strong>Criadouro no backup:</strong> ${esc(data.settings.name||'NÃO INFORMADO')}<br><strong>Conteúdo:</strong> ${incoming.counts.filter(x=>x.count).map(x=>esc(x.label)+': '+x.count).join(' · ')||'Sem registros cadastrados'}<br><strong>Estado da configuração:</strong> ${data.settings.setupComplete?'Concluída':'Não concluída'}</div>
- <p><strong>Proteção:</strong> antes de aplicar a substituição, será oferecido um backup JSON dos dados atuais e mantida uma cópia local de segurança. Confirme o arquivo baixado antes de prosseguir.</p>
- <div class="backup-import-actions"><button class="btn secondary" type="button" id="backupCancel">Cancelar</button><button class="btn" type="button" id="backupApplyLocal">Importar neste dispositivo</button>${cloudState.ready&&fitsCloud?'<button class="btn" type="button" id="backupApplyCloud">Importar e enviar à nuvem</button>':''}</div></section></div>`;
- backupImportRoot.innerHTML=html;
- document.getElementById('backupCancel').onclick=closeBackupImport;
- document.getElementById('backupApplyLocal').onclick=()=>applyBackupImport(false);
- const cloudApply=document.getElementById('backupApplyCloud');
- if(cloudApply)cloudApply.onclick=()=>applyBackupImport(true);
- if(!fitsCloud)backupImportRoot.querySelector('.backup-import-actions')?.insertAdjacentHTML('beforebegin','<p>Este arquivo pode ser importado neste dispositivo. O envio integral excede o limite da nuvem.</p>');
+function closeBackupImport(){
+ backupImportRoot.innerHTML='';
+ backupCandidate=null;
+ setBackgroundInert();
+ focusAfterClose(backupTrigger);
+ backupTrigger=null;
 }
-async function applyBackupImport(toCloud){
+function backupImportDialog(title,body){
+ backupImportRoot.innerHTML=`<div class="backup-import-overlay"><section class="backup-import-modal" role="dialog" aria-modal="true" aria-labelledby="backupImportTitle">
+ <h2 id="backupImportTitle" tabindex="-1">${title}</h2>${body}</section></div>`;
+ setBackgroundInert();
+ document.getElementById('backupImportTitle').focus({preventScroll:true});
+}
+function showBackupImportPreview(data,filename){
+ const current=backupSummary(db),incoming=backupSummary(data);
+ const fitsCloud=new Blob([JSON.stringify({revision:Number.MAX_SAFE_INTEGER,mode:'restore',data})]).size<=1500000;
+ backupTrigger||=document.activeElement;
+ backupCandidate={data,filename};
+ backupImportDialog('Importar backup',`<p><strong>Arquivo:</strong> ${esc(filename)} · ${esc(data.settings.name||'Criadouro não informado')}</p>
+ <div class="backup-import-grid"><div><strong>${incoming.total}</strong>Registros no arquivo</div>
+ <div><strong>${current.total}</strong>Registros neste navegador</div>
+ <div><strong>${incoming.counts.find(x=>x.label==='Aves')?.count||0}</strong>Aves no arquivo</div></div>
+ <p>${incoming.counts.filter(x=>x.count).map(x=>esc(x.label)+': '+x.count).join(' · ')||'Sem registros cadastrados'}</p>
+ <h3>Onde aplicar?</h3>
+ <div class="backup-destination"><h4>Neste aparelho</h4><p>Substitui os dados deste navegador e pausa a sincronização.</p>
+ <button class="btn secondary" type="button" id="backupApplyLocal">Revisar importação local</button></div>
+ ${cloudState.ready&&fitsCloud?`<div class="backup-destination"><h4>Na sua conta</h4><p>Substitui os dados da nuvem e afeta aparelhos sincronizados.</p>
+ <button class="btn secondary" type="button" id="backupApplyCloud">Revisar substituição na nuvem</button></div>`:
+ '<p class="helper">'+(fitsCloud?'Abra uma sessão sincronizada para revisar a substituição na nuvem.':'O arquivo excede o limite de envio à nuvem.')+'</p>'}
+ <p role="alert" data-backup-error></p>
+ <div class="backup-import-actions"><button class="btn secondary" type="button" id="backupCancel">Cancelar</button></div>`);
+ document.getElementById('backupCancel').onclick=closeBackupImport;
+ document.getElementById('backupApplyLocal').onclick=()=>reviewBackupImport(false);
+ document.getElementById('backupApplyCloud')?.addEventListener('click',()=>reviewBackupImport(true));
+}
+async function reviewBackupImport(toCloud){
+ const candidate=backupCandidate;
+ if(!candidate||cloudState.importing)return;
+ let remote=null;
+ if(toCloud){
+  const source=backupImportRoot.querySelector('#backupApplyCloud');
+  const error=backupImportRoot.querySelector('[data-backup-error]');
+  source.disabled=true;
+  try{
+   remote=await cloudAPI('/api/data');
+   const issue=syncCore.reproductionIssues(remote.data,candidate.data)[0];
+   if(issue)throw Error(issue.label);
+  }catch(err){error.textContent='Não foi possível preparar a substituição na nuvem. '+err.message;return;}
+  finally{source.disabled=false;}
+  if(backupCandidate!==candidate||!source.isConnected)return;
+ }
+ const review={toCloud,remote,sequence:cloudState.sequence,account:activeAccount};
+ candidate.review=review;
+ const scope=toCloud?'Os dados da conta e deste dispositivo serão substituídos. Os outros aparelhos receberão a mudança ao sincronizar.'
+  :'Os dados deste navegador serão substituídos. A sincronização ficará pausada.';
+ backupImportDialog(toCloud?'Substituir dados da conta?':'Substituir dados deste aparelho?',`
+ <p>Criadouro atual · ${esc((remote?.data||db).settings.name||'Não informado')}</p>
+ <div class="notice"><strong>${scope}</strong><p>Arquivo selecionado · ${esc(candidate.filename)}</p></div>
+ <div class="actions"><button type="button" class="btn secondary" id="backupCurrentCopy">Baixar cópia dos dados deste aparelho</button>
+ ${remote?.data?'<button type="button" class="btn secondary" id="backupCloudCopy">Baixar cópia dos dados da nuvem</button>':''}</div>
+ <form id="backupConfirmForm"><p><label><input type="checkbox" name="approve" required> ${toCloud?'Entendi que a substituição será enviada à nuvem.':'Entendi que os dados deste navegador serão substituídos.'}</label></p>
+ <div class="backup-import-actions"><button class="btn secondary" type="button" id="backupBack">Voltar</button>
+ <button class="btn ${toCloud?'danger':''}" type="submit" disabled>${toCloud?'Substituir dados na nuvem':'Importar neste dispositivo'}</button></div></form>`);
+ document.getElementById('backupBack').onclick=()=>showBackupImportPreview(candidate.data,candidate.filename);
+ document.getElementById('backupCurrentCopy').onclick=()=>safetyDownload(db,'antes-da-importacao');
+ document.getElementById('backupCloudCopy')?.addEventListener('click',()=>safetyDownload(remote.data,'nuvem-antes-da-importacao'));
+ const form=document.getElementById('backupConfirmForm'), approve=form.elements.approve;
+ const submit=form.querySelector('[type=submit]');
+ approve.onchange=()=>{submit.disabled=!approve.checked;};
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(approve.checked&&backupCandidate===candidate&&candidate.review===review)applyBackupImport(review);
+ };
+}
+async function applyBackupImport(review){
  if(!backupCandidate||cloudState.importing)return;
  if(cloudState.busy||cloudState.checking||cloudState.reading)return toast('Aguarde a verificação em andamento para importar.');
+ if(review.sequence!==cloudState.sequence||review.account!==activeAccount)return alert('Os dados mudaram. Volte e revise o backup novamente.');
+ const controls=[...backupImportRoot.querySelectorAll('button,input')].filter(control=>!control.disabled);
+ controls.forEach(control=>control.disabled=true);
  cloudState.importing=true;
- try{await importBackup(toCloud)}
- finally{cloudState.importing=false}
+ try{await importBackup(review)}
+ finally{
+  cloudState.importing=false;
+  controls.forEach(control=>control.disabled=false);
+ }
 }
-async function importBackup(toCloud){if(!backupCandidate)return;const {data:incoming,filename}=backupCandidate, old=db, initialSequence=cloudState.sequence;
+async function importBackup({toCloud,remote,sequence:initialSequence}){
+ if(!backupCandidate)return;
+ const {data:incoming,filename}=backupCandidate,old=db;
  let cloudConfirmed=false;
  const previousMeta=cloudState.meta;
- const intro='O backup selecionado substituirá os dados deste dispositivo. Essa ação não faz mesclagem. Deseja continuar?';
- if(!confirm(intro))return;
- // Download explícito e reserva local com chave distinta. Não continuar se a reserva falhar.
- let reserveKey=KEY+'_antes_importacao_'+new Date().toISOString().replace(/\D/g,'');
- try{localStorage.setItem(reserveKey,JSON.stringify(old))}catch(e){alert('Não foi possível criar a cópia local de segurança. Libere espaço ou faça backup manual antes de importar.');return}
+ const reserveKey=KEY+'_antes_importacao_'+new Date().toISOString().replace(/\D/g,'');
+ try{localStorage.setItem(reserveKey,JSON.stringify(old))}
+ catch{alert('Não foi possível criar a cópia local de segurança. Libere espaço ou faça backup manual antes de importar.');return}
+ // Preserve independent recovery copies before replacing either destination.
  safetyDownload(old,'antes-da-importacao');
- if(!confirm('Confira se o backup de segurança dos dados atuais foi baixado. Confirma a importação?'))return;
- let cloudExpected=null, cloudBefore=null;
- if(toCloud){
-  try{const remote=await cloudAPI('/api/data');cloudExpected=remote.revision;cloudBefore=remote.data;
-   const issue=syncCore.reproductionIssues(remote.data,incoming)[0];
-   if(issue){alert('Backup não importado: '+issue.label);return}
-   if(remote.data){safetyDownload(remote.data,'nuvem-antes-da-importacao');if(!confirm('ATENÇÃO: já existem dados na nuvem. Um backup da nuvem foi disponibilizado para download. Confirma SUBSTITUIR os dados da nuvem pelo arquivo importado?'))return;}
-   else if(!confirm('A nuvem está vazia. Enviar o backup importado para iniciar seus dados compartilhados?'))return;
-  }catch(e){alert('Não foi possível verificar a nuvem. Importação cancelada: '+e.message);return}
- }
+ if(remote?.data)safetyDownload(remote.data,'nuvem-antes-da-importacao');
+ const cloudExpected=remote?.revision??null;
  try{
   if(initialSequence!==cloudState.sequence){alert('Os registros locais mudaram durante a importação. Revise o backup e tente novamente.');return}
   clearTimeout(cloudState.timer);
@@ -5665,9 +5812,11 @@ function planBirdCage(bird,facility){
 function setupTripBirdSearch(form){
  const list=form.querySelector('.bird-checks');
  list.querySelector('[data-all-birds]').closest('label').remove();
+ form.querySelector('#f_bird_group').textContent='Aves (obrigatório)';
  list.insertAdjacentHTML('beforebegin',`<label for="tripBirdSearch">Buscar por nome ou anilha</label>
-  <input type="search" id="tripBirdSearch" placeholder="Nome ou anilha">
-  <p class="helper" role="status" id="tripBirdCount"></p>`);
+  <input type="search" id="tripBirdSearch" placeholder="Nome ou anilha" aria-describedby="tripBirdCount tripBirdError">
+  <p class="helper" role="status" id="tripBirdCount"></p>
+  <p class="inline-field-error" id="tripBirdError" role="alert" hidden>Selecione pelo menos uma ave para salvar.</p>`);
  const search=form.querySelector('#tripBirdSearch');
  const count=form.querySelector('#tripBirdCount');
  const boxes=[...list.querySelectorAll('input[name="bird"]')];
@@ -5679,6 +5828,10 @@ function setupTripBirdSearch(form){
   }
   const selected=boxes.filter(box=>box.checked).length;
   count.textContent=selected===1?'1 ave selecionada':selected+' aves selecionadas';
+  if(selected){
+   form.querySelector('#tripBirdError').hidden=true;
+   search.removeAttribute('aria-invalid');
+  }
  };
  search.addEventListener('input',refresh);
  list.addEventListener('change',refresh);
@@ -6881,9 +7034,10 @@ function notificationsSettings(){
   <h2 id="notificationTitle" tabindex="-1">Notificações</h2>
   <p class="helper">Escolha os canais em que deseja receber os lembretes da Agenda.</p>
   <div>${pushPanel()}</div>
-  <section aria-labelledby="telegramTitle">
-   <h3 id="telegramTitle">Lembretes no Telegram</h3>
-   <p class="helper">Receba em conversa privada os avisos de registros sincronizados, a partir das 6h no fuso do criadouro.</p>
+  <section class="notification-channel" aria-labelledby="telegramTitle">
+   <h3 id="telegramTitle">Telegram</h3>
+   <p class="helper">Receba os lembretes em uma conversa privada com o bot do Canto &amp; Ninho.</p>
+   <p class="channel-state" data-telegram-state>Consultando conexão…</p>
    <p role="status" data-telegram-status></p>
    <div class="actions">
     <button type="button" class="btn secondary" data-telegram-action="status">Consultar conexão</button>
@@ -6892,8 +7046,10 @@ function notificationsSettings(){
     <button type="button" class="btn secondary" data-telegram-action="disable" hidden>Desconectar Telegram</button>
    </div>
    <form data-telegram-confirm hidden>
-    <p>Abra a conversa, toque em <strong>Iniciar</strong> e copie o código enviado pelo bot. Depois, volte aqui para confirmar o vínculo.</p>
+    <h4>1. Abra a conversa</h4>
+    <p>Toque em <strong>Iniciar</strong> e copie o código enviado pelo bot. O link vale 10 minutos.</p>
     <p><a class="btn secondary" data-telegram-link hidden target="_blank" rel="noopener noreferrer">Abrir Telegram</a></p>
+    <h4>2. Confirme aqui</h4>
     <label for="telegramProof">Código enviado pelo bot</label>
     <input id="telegramProof" class="field" name="code" minlength="12" maxlength="12" pattern="[a-fA-F0-9]{12}" autocomplete="off" autocapitalize="none" required>
     <div class="actions"><button class="btn" type="submit">Confirmar vínculo</button></div>
@@ -6903,7 +7059,10 @@ function notificationsSettings(){
 }
 async function updateTelegramSettings(panel,action,code){
  const status=panel.querySelector('[data-telegram-status]');
+ const state=panel.querySelector('[data-telegram-state]');
  const form=panel.querySelector('[data-telegram-confirm]');
+ const start=panel.querySelector('[data-telegram-action="start"]');
+ const disable=panel.querySelector('[data-telegram-action="disable"]');
  const link=panel.querySelector('[data-telegram-link]');
  const controls=panel.querySelectorAll('button');
  controls.forEach(control=>control.disabled=true);
@@ -6914,19 +7073,31 @@ async function updateTelegramSettings(panel,action,code){
    link.hidden=false;
    form.hidden=false;
    form.reset();
+   state.textContent='Vínculo pendente';
+   state.dataset.active='false';
+   start.textContent='Gerar novo link';
+   disable.hidden=false;
+   disable.textContent='Cancelar vínculo';
    status.textContent='Link pronto. Abra o Telegram e use o código em até 10 minutos.';
    return;
   }
   if(action==='test'){status.textContent='Teste enviado. Confira sua conversa no Telegram.';return}
   const pending=Boolean(data.pending)&&!data.enabled;
-  panel.querySelector('[data-telegram-action="start"]').hidden=Boolean(data.enabled);
+  start.hidden=Boolean(data.enabled);
+  start.textContent=pending?'Gerar novo link':'Conectar Telegram';
   panel.querySelector('[data-telegram-action="test"]').hidden=!data.enabled;
-  panel.querySelector('[data-telegram-action="disable"]').hidden=!data.enabled&&!pending;
+  disable.hidden=!data.enabled&&!pending;
+  disable.textContent=pending?'Cancelar vínculo':'Desconectar Telegram';
+  state.dataset.active=String(Boolean(data.enabled));
+  state.textContent=data.enabled?'Conectado':pending?'Vínculo pendente':'Desconectado';
   form.hidden=!pending;
   if(!pending){link.removeAttribute('href');link.hidden=true;form.reset()}
   status.textContent=data.enabled?'Telegram conectado a esta conta.'
    :pending?'Vínculo pendente. Cole o código do bot ou toque em Conectar Telegram para gerar outro link.':'Telegram desconectado.';
- }catch(error){status.textContent=error.message;}
+ }catch(error){
+  if(action==='status'){state.textContent='Estado indisponível';state.dataset.active='false';}
+  status.textContent=error.message;
+ }
  finally{controls.forEach(control=>control.disabled=false);}
 }
 document.addEventListener('click',event=>{
@@ -6947,14 +7118,40 @@ document.addEventListener('submit',event=>{
 });
 
 function pushPanel(){
- return `<section class="panel" aria-labelledby="pushTitle"><h2 id="pushTitle">Notificações no celular</h2>
+ return `<section class="panel notification-channel" data-push-panel aria-labelledby="pushTitle"><h3 id="pushTitle">Neste aparelho</h3>
  <p class="helper">Receba lembretes de registros sincronizados a partir das 6h no fuso do criadouro, incluindo um resumo do manejo do dia quando houver atividades pendentes.
  No iPhone ou iPad, use Compartilhar → Adicionar à Tela de Início e abra o aplicativo pelo ícone.</p>
+ <p class="channel-state" data-push-state>Consultando inscrição…</p>
  <p id="pushFeedback" role="status"></p><div class="actions">
  <button type="button" class="btn secondary" data-push-action="enable">Ativar notificações neste aparelho</button>
  <button type="button" class="btn secondary" data-push-action="test">Enviar notificação de teste</button>
  <button type="button" class="btn secondary" data-push-action="disable">Desativar notificações</button>
  </div></section>`;
+}
+async function refreshPushStatus(panel){
+ const state=panel.querySelector('[data-push-state]');
+ const buttons=panel.querySelectorAll('[data-push-action]');
+ buttons.forEach(button=>button.disabled=true);
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+   state.textContent='Indisponível neste navegador';
+   return;
+  }
+  const registration=await currentPushRegistration();
+  const subscription=await registration?.pushManager?.getSubscription();
+  if(!subscription){
+   state.textContent='Desativado neste aparelho';
+   state.dataset.active='false';
+   return;
+  }
+  const {enabled}=await cloudAPI('/api/push','POST',{action:'status',endpoint:subscription.endpoint});
+  const active=enabled&&Notification.permission==='granted';
+  state.dataset.active=String(active);
+  state.textContent=active?'Ativo neste aparelho':enabled?'Permissão de notificações desativada':'Desativado para esta conta';
+ }catch{
+  state.textContent='Estado indisponível';
+  state.dataset.active='false';
+ }finally{buttons.forEach(button=>button.disabled=false);}
 }
 function pushApplicationKey(value){
  const base64=value.replace(/-/g,'+').replace(/_/g,'/');
@@ -7003,7 +7200,10 @@ document.addEventListener('click',async event=>{
  const feedback=document.getElementById('pushFeedback');
  const controls=[...button.parentElement.querySelectorAll('button')];
  controls.forEach(control=>control.disabled=true);
- try{feedback.textContent=await withPushLock(()=>managePush(button.dataset.pushAction));}
+ try{
+  feedback.textContent=await withPushLock(()=>managePush(button.dataset.pushAction));
+  if(button.dataset.pushAction!=='test')await refreshPushStatus(button.closest('[data-push-panel]'));
+ }
  catch(error){feedback.textContent=error.message||'Não foi possível gerenciar notificações.';}
  finally{controls.forEach(control=>control.disabled=false);}
 });
