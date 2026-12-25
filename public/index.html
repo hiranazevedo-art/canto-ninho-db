@@ -611,7 +611,7 @@ header.topbar .cloud-status{max-width:118px}
 .email-review-value{display:block;overflow-wrap:anywhere}
 .access-secondary{display:grid;gap:8px;margin-top:12px}.access-form .cloud-actions .btn{min-height:44px}
 .inline-field-error{font-weight:700;border-left:3px solid currentColor;padding-left:8px;margin:5px 0 8px}
-</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="birds"><span aria-hidden="true">♣</span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true">▦</span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -669,6 +669,24 @@ function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.versio
 let db=load(),page='home',query='',treeBird='',treeDepth=2,expandedChildren=true,editing=null,reportMode='birds',filteredMode='',uiState={};
 const labels={pairing:['Pareamento de Casais','♡'],rings:['Cadastro de Anilhas','◎'],sispass:['Conformidade SisPass','✓'],home:['Início','⌂'],birds:['Plantel','♣'],tree:['Árvore genealógica','♧'],reproduction:['Reprodução','♡'],tasks:['Manejo','☷'],feedings:['Alimentação','◉'],health:['Saúde','✚'],events:['Agenda','▦'],stock:['Estoque','▤'],expenses:['Despesas','＄'],revenues:['Receitas','＋'],reports:['Relatórios','▥'],facilities:['Instalações','▣'],trips:['Campeadas','☀'],tournaments:['Torneios','🏆'],documents:['Documentação','▧'],knowledge:['Biblioteca','◈'],settings:['Configurações','⚙']};
 const sectionIcons={
+ home:'<path d="M2 11l10-8 10 8M5 10v11h14V10M10 21v-6h4v6"/>',
+ birds:'<path d="M3 17l5-5c2-2 3-2 6-3a4 4 0 0 1 7 1l2 2h-4c-1 4-4 6-10 5H3m7 0v4m5-4v4m-8 0h12m-6-7 3-2"/>',
+ tree:'<path d="M9 3h6v5H9zM2 16h6v5H2zm14 0h6v5h-6zM12 8v4H5v4m7-4h7v4"/>',
+ rings:'<path d="M4 8c0-3 16-3 16 0v8c0 3-16 3-16 0zm0 0c0 3 16 3 16 0m-8 5h3"/>',
+ tasks:'<path d="M8 5H4v16h16V5h-4M8 3h8v4H8zm0 11 2 2 5-5"/>',
+ feedings:'<path d="M2 12h20l-4 7H6zM7 8l1-2m4 3V6m4 2 2-2"/>',
+ health:'<path d="M12 21S2 15 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 7-10 13-10 13zm0-12v7m-3-3h6"/>',
+ events:'<path d="M3 5h18v16H3zm0 5h18M7 3v4m10-4v4m-8 8 2 2 4-4"/>',
+ stock:'<path d="M3 8l3-5h12l3 5v13H3zm0 0h18m-12 5h6"/>',
+ expenses:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2zm4 6h6m-6 4h6"/>',
+ revenues:'<path d="M4 8h16v12H4zm0 3 3-2h13m-8 4v5m-3-2h6"/>',
+ reports:'<path d="M3 3v18h18M7 17v-5h3v5zm5 0V8h3v9zm5 0V4h3v13z"/>',
+ facilities:'<path d="M2 10l10-7 10 7v11H2zm5 11V11h10v10m-10-5h10m-5-5v10"/>',
+ trips:'<path d="M4 22V3m0 1h15l-2 4 2 4H4m5-8v8m5-8v8M4 8h13"/>',
+ tournaments:'<path d="M7 3h10v7a5 5 0 0 1-10 0zm0 2H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 3v5m-5 1h10"/>',
+ documents:'<path d="M5 3h9l5 5v13H5zm9 0v5h5M8 11h5m-5 4h3m4 1 2 2 3-4"/>',
+ knowledge:'<path d="M12 6C8 3 4 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-2-1-6-1-10 2zm0 0v15"/>',
+ settings:'<path d="M9 3h6l1 4 4 1v7l-4 2-1 4H9l-1-4-4-2V8l4-1zm6 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/>',
  reproduction:'<path d="M2 12c2 12 18 12 20 0-7 5-13 5-20 0Z"/><path d="M6 15C3 9 8 4 11 9l1 5m0 1 1-6c3-5 8 0 5 6M7 18c3 2 7 2 10 0"/>',
  pairing:'<path d="M1 18c2-2 2-6 6-6 1-3 4-5 6-1l-2 1c0 4-3 6-7 5zm22 0c-2-2-2-6-6-6-1-3-4-5-6-1l2 1c0 4 3 6 7 5zM8 21h8"/>'
 };
@@ -759,6 +777,8 @@ function nav(){
   return items.length?`<section class="menu-group" aria-labelledby="menu-group-${index}"><h2 class="menu-group-title" id="menu-group-${index}">${title}</h2><div class="menu-items">${items.map(link).join('')}</div></section>`:'';
  }).join('')+modules.filter(key=>!grouped.has(key)).map(link).join('');
  for(const button of document.querySelectorAll('#mobileNav [data-page]')){
+  const icon=button.querySelector('[data-topic-icon]');
+  if(icon&&!icon.firstChild)icon.innerHTML=sectionIcon(button.dataset.page);
   if(button.dataset.page===page)button.setAttribute('aria-current','page');
   else button.removeAttribute('aria-current');
  }
