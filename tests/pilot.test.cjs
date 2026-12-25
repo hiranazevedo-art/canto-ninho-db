@@ -163,7 +163,7 @@ async function main() {
   assert.deepEqual(await page.locator('.pedigree-parents h4').allTextContents(),['Ramo paterno','Ramo materno']);
   assert.equal(await page.getByRole('button',{name:'Baixar pedigree em PDF'}).count(),1);
   await page.locator('#navigation [data-page="settings"]').click();
-  assert.equal(await page.locator('input[name=appPalette]').count(),10);
+  assert.equal(await page.locator('input[name=appPalette]').count(),16);
   const paletteIds=await page.locator('input[name=appPalette]').evaluateAll(inputs=>inputs.map(input=>input.value));
   for(const paletteId of paletteIds){
    await page.locator(`input[name=appPalette][value=${paletteId}]`).check();
@@ -239,7 +239,8 @@ async function main() {
   const bird=registered.birds.find(row=>row.name==='AVE NOVA DE TESTE');
   assert.ok(bird);
   assert.ok(registered.transfers.some(row=>row.bird===bird.id&&row.facility==='carrier-one'&&!row.end));
-  await page.locator(`[data-edit="birds"][data-id="${bird.id}"]`).click();
+  await page.locator(`[data-profile-bird="${bird.id}"]:visible`).first().click();
+  await page.locator(`#modalRoot [data-edit="birds"][data-id="${bird.id}"]`).click();
   await page.getByLabel('Buscar gaiola').waitFor();
   assert.equal(await page.getByLabel('Gaiola atual (opcional)').inputValue(),'carrier-one');
   await page.locator('#modalRoot button.close').click();
@@ -328,7 +329,10 @@ async function main() {
   const invitation = await createInvite('criadouro-teste');
   const second = await createInvite('criadouro-dois');
   await createInvite('criadouro-tres');
-  assert.equal((await api('account', 'createInvite', 'owner', { login: 'criadouro-quatro' })).status, 409);
+  for(let index=4;index<=10;index++){
+   assert.equal((await api('account','createInvite','owner',{login:'criador-'+index})).status,201);
+  }
+  assert.equal((await api('account','createInvite','owner',{login:'criador-onze'})).status,409);
   assert.notEqual(invitation, second);
   const token = new URL(invitation).hash.slice('#convite='.length);
   assert.notEqual(sqlite.prepare('SELECT token_hash FROM pilot_invites WHERE login=?').get('criadouro-teste').token_hash, token);
@@ -454,7 +458,7 @@ async function main() {
   assert.ok(results.some(r => [400, 409].includes(r.status)));
   const third = sqlite.prepare('SELECT login FROM pilot_invites WHERE login=?').get('criadouro-tres').login;
   sqlite.prepare('UPDATE pilot_invites SET expires_at=0 WHERE login=?').run(third);
-  const ownerToken = await sign(secret, 'owner');
+  const ownerToken = await sign(secret, 'owner', salt);
   const renewed = await fetch(origin + '/api/account', { method: 'POST',
    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + ownerToken },
    body: JSON.stringify({ action: 'createInvite', login: third }) });
