@@ -30,3 +30,7 @@
 ## Verificação local realizada
 - `node --check` no JavaScript principal e nas três funções do servidor: aprovado.
 - Não houve teste de integração real com Cloudflare Pages/D1 nem sincronização em aparelhos físicos. Execute testes completos após configurar o projeto na nova conta.
+
+## Testes locais
+
+Com Node.js 24 ou mais novo, na raiz do projeto: `npm test` roda todos os testes locais (sem rede e sem instalar dependências). Detalhes, inclusive o estado do teste de navegador (`tests/pilot.test.cjs`), em [`tests/README.md`](tests/README.md).

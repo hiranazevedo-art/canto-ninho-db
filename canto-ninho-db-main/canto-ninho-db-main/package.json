@@ -1,0 +1,12 @@
+{
+  "description": "Canto & Ninho — site estático em public/ + Pages Functions em functions/. Este package.json existe só para o comando único de testes locais; não há build nem dependências.",
+  "engines": {
+    "node": ">=24"
+  },
+  "name": "canto-e-ninho",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/audit-regressions.test.cjs tests/public-signup.test.cjs tests/telegram-reminders.test.cjs tests/smoke.test.cjs tests/sync-v105.test.cjs tests/anilha-sispass.test.cjs tests/seguranca-gaiola-scripts.test.cjs",
+    "test:e2e": "node --test tests/pilot.test.cjs"
+  }
+}
