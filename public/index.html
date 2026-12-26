@@ -129,7 +129,7 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .repro-card{margin:0;overflow-wrap:anywhere}
 .repro-card .btn{min-height:44px}
 .repro-card .tag{display:inline-block}
-.repro-overview,.repro-cards{min-width:0;align-items:start}
+.repro-cards{min-width:0;align-items:start}
 .repro-summary{margin:0;padding:0;min-width:0}
 .repro-summary h3{margin:0;font-size:inherit}
 .repro-toggle{width:100%;min-height:58px;padding:12px 14px;border:0;border-radius:inherit;
@@ -148,7 +148,6 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .repro-detail-head h3{margin-top:5px}
 .repro-detail details{margin-top:12px}
 @media(min-width:1200px){
- .repro-overview.repro-has-detail{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr)}
  .repro-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
@@ -740,6 +739,41 @@ header.topbar .cloud-status{max-width:118px}
  .modal.bird-history-dialog{width:100%}
  .bird-history-day{grid-template-columns:minmax(0,1fr);gap:5px}
  .bird-history-heading .btn{width:100%}
+}
+
+/* Reprodução: detalhes em largura total abaixo do casal selecionado. */
+.repro-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}
+.repro-controls #search{flex:1 1 240px;min-width:0;max-width:360px;min-height:44px}
+.repro-controls .toolbar{margin:0}
+.repro-navigation .repro-pairing-link{margin-inline-start:auto}
+.repro-cards.has-selection{grid-template-columns:minmax(0,1fr)}
+.repro-cards > .repro-summary:only-child{grid-column:1/-1}
+.repro-cards > .is-selected{border-color:var(--control-border)}
+.repro-detail{padding:clamp(10px,2vw,19px)}
+.repro-detail-head h3{margin:0}
+.repro-detail-actions{display:flex;gap:7px;align-items:flex-start;flex-wrap:wrap;margin:8px 0 12px}
+.repro-detail .repro-action-menu{margin:0 0 0 auto;min-width:0}
+.repro-action-menu summary{cursor:pointer;min-height:44px;padding:10px 12px;border-radius:8px;color:var(--accent);background:var(--surface-tint);font-weight:700}
+.repro-action-menu[open]{flex-basis:100%}
+.repro-action-menu[open] .actions{margin:7px 0 0}
+.repro-detail .record-sections{gap:8px}
+.repro-detail .record-section{padding:clamp(9px,1.6vw,15px)}
+.repro-detail .record-section > details:first-child{margin-top:0}
+.repro-detail .record-section summary{cursor:pointer;color:var(--accent);font-weight:700}
+.repro-detail .repro-nest{margin-top:8px}
+.repro-detail .repro-nest > p{margin:6px 0}
+.repro-detail .repro-nest .operational-eggs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px}
+.repro-detail .repro-nest .operational-eggs > li{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+ min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-tint)
+}
+.repro-detail .operational-eggs .actions{margin:3px 0 0}
+@media(max-width:760px){
+ .repro-navigation .repro-pairing-link{margin-inline-start:0}
+ .repro-controls #search{max-width:none;flex-basis:100%}
+ .repro-detail .repro-action-menu{margin-inline-start:0}
+ .repro-detail .repro-nest .operational-eggs{grid-template-columns:minmax(0,1fr)}
+ .repro-detail .repro-nest .operational-eggs > li{flex-direction:row;flex-wrap:wrap;align-items:center}
 }
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
@@ -1589,7 +1623,6 @@ function reproNestDetails(nest){
   ${renderNestTiming(nest)}
  </section>`;
 }
-const reproductionWide=window.matchMedia('(min-width: 1200px)');
 const reproFilters=[
  ['all','Todos'],['breeding','Em reprodução'],['active','Ativos'],['closed','Encerrados']
 ];
@@ -1616,7 +1649,7 @@ function reproPairCard(summary,selected){
  const reminderText=reminder
   ? reminder.label+' · '+(reminder.date<date?'até '+fmtDate(reminder.end):fmtDate(reminder.date))
   : '';
- return `<article class="panel repro-summary">
+ return `<article class="panel repro-summary${selected?' is-selected':''}">
   <h3><button class="repro-toggle" type="button" data-repro-select="${esc(couple.id)}"
    aria-expanded="${selected}" ${selected?'aria-controls="reproPairDetails"':''}>
    <span class="repro-summary-name">${esc(pairLabel(couple))}</span>
@@ -1650,18 +1683,25 @@ function reproPairDetails(summary){
  return `<section class="panel repro-card repro-detail" id="reproPairDetails" aria-labelledby="reproDetailsTitle">
   <div class="repro-detail-head"><h3 id="reproDetailsTitle" tabindex="-1">${esc(pairLabel(couple))}</h3>
   <button type="button" class="btn secondary small" data-repro-select="${esc(couple.id)}">Recolher</button></div>
-  <div class="actions">${couple.end?'':reproButton('eggs',couple.id,suggested,!open.length)+reproButton('chicks',couple.id,suggested,!!open.length)}
-  ${pairRingCandidates(nests,history).length?reproButton('ring',couple.id):''}
-  ${open.length?reproButton('close',couple.id,open.length===1?open[0].id:''):''}
-  ${couple.periods?.length||externalPair(couple)?`<button type="button" class="btn secondary small" data-management="pairDetails" data-id="${esc(couple.id)}">Consultar períodos</button>`:''}
-  <button type="button" class="btn secondary small" data-edit="couples" data-id="${esc(couple.id)}">Editar casal</button>
-  ${couple.end?'':`<button type="button" class="btn secondary small" data-close-couple="${esc(couple.id)}">Encerrar casal</button>`}
-  <button type="button" class="btn danger small" data-delete="couples" data-id="${esc(couple.id)}">Excluir casal</button></div>
+  <div class="repro-detail-actions">
+   ${couple.end?'':reproButton('eggs',couple.id,suggested,!open.length)+reproButton('chicks',couple.id,suggested,!!open.length)}
+   ${pairRingCandidates(nests,history).length?reproButton('ring',couple.id):''}
+   <details class="repro-action-menu">
+    <summary>Ações do casal</summary>
+    <div class="actions">
+     ${open.length?reproButton('close',couple.id,open.length===1?open[0].id:''):''}
+     ${couple.periods?.length||externalPair(couple)?`<button type="button" class="btn secondary small" data-management="pairDetails" data-id="${esc(couple.id)}">Consultar períodos</button>`:''}
+     <button type="button" class="btn secondary small" data-edit="couples" data-id="${esc(couple.id)}">Editar casal</button>
+     ${couple.end?'':`<button type="button" class="btn secondary small" data-close-couple="${esc(couple.id)}">Encerrar casal</button>`}
+     <button type="button" class="btn danger small" data-delete="couples" data-id="${esc(couple.id)}">Excluir casal</button>
+    </div>
+   </details>
+  </div>
   <div class="record-sections">
   <section class="panel record-section is-current"><h4>Ninhadas em acompanhamento</h4>
   ${open.length?open.map(reproNestDetails).join(''):'<p class="muted">Nenhuma ninhada em acompanhamento.</p>'}</section>
   <section class="panel record-section" aria-label="Ninhadas encerradas">
-  ${nests.length>open.length?`<details data-repro-details="closed:${esc(couple.id)}" ${reproOpenDetails.has('closed:'+couple.id)?'open':''}><summary>Ninhadas encerradas (${nests.length-open.length})</summary>${nests.filter(nest=>nest.closedAt).map(reproNestDetails).join('')}</details>`:'<h4>Ninhadas encerradas</h4><p class="muted">Nenhuma ninhada encerrada.</p>'}
+  ${nests.length>open.length?`<details data-repro-details="closed:${esc(couple.id)}" ${reproOpenDetails.has('closed:'+couple.id)?'open':''}><summary>Ninhadas encerradas (${nests.length-open.length})</summary>${nests.filter(nest=>nest.closedAt).map(reproNestDetails).join('')}</details>`:'<details><summary>Ninhadas encerradas (0)</summary><p class="muted">Nenhuma ninhada encerrada.</p></details>'}
   </section></div>
   ${history.length?`<details data-repro-details="legacy:${esc(couple.id)}" ${reproOpenDetails.has('legacy:'+couple.id)?'open':''}><summary>Filhotes sem ninhada vinculada (${history.length})</summary><ul class="repro-chicks">${history.map(reproChickDetails).join('')}</ul></details>`:''}
  </section>`;
@@ -1689,36 +1729,25 @@ function reproductionCards(){
  const detail=current?reproPairDetails(current):'';
  const cards=couples.map(summary=>{
   const selected=summary===current;
-  return reproPairCard(summary,selected)+(selected&&!reproductionWide.matches?detail:'');
+  return reproPairCard(summary,selected)+(selected?detail:'');
  }).join('');
  const empty=db.couples.length?'Nenhum casal corresponde aos filtros.':'Cadastre um casal para acompanhar a reprodução.';
- return `<div class="toolbar"><input class="field" id="search" aria-label="Buscar casal por nome ou anilha" placeholder="Buscar casal por nome ou anilha" value="${esc(query)}"></div>
+ return `<div class="repro-controls"><input class="field" id="search" aria-label="Buscar casal por nome ou anilha" placeholder="Buscar casal por nome ou anilha" value="${esc(query)}">
   <div class="toolbar repro-filters" role="group" aria-label="Filtrar casais">
    ${reproFilters.map(([key,label])=>`<button type="button" class="btn small ${reproFilter===key?'':'secondary'}"
     data-repro-filter="${key}" aria-pressed="${reproFilter===key}">${label}</button>`).join('')}
-  </div>
-  ${cards?`<div class="repro-overview${current?' repro-has-detail':''}"><div class="repro-cards">${cards}</div>
-   ${reproductionWide.matches?detail:''}</div>`:`<p class="empty">${empty}</p>`}`;
+  </div></div>
+  ${cards?`<div class="repro-cards${current?' has-selection':''}">${cards}</div>`:`<p class="empty">${empty}</p>`}`;
 }
 function reproduction(){
  const history=Object.hasOwn(reproTabs,filteredMode);
- return `${header('Reprodução','Cadastre casais do Plantel e acompanhe posturas e nascimentos. Para cruzamentos com aves de outro criadouro, comece em Pareamento de Casais.','Novo casal','new:couples')}
-  <div class="panel pairing-shortcut"><div><h3>${sectionIcon('pairing')} Pareamento de Casais</h3>
-  <p class="helper">Planeje um cruzamento entre uma ave do plantel e uma ave externa.</p></div>
-  <button type="button" class="btn secondary" data-page="pairing">Abrir pareamento</button></div>
-  <div class="toolbar"><button class="btn ${history?'secondary':''}" data-sub="reproCards" aria-pressed="${!history}">Cartões dos casais</button>
-  <button class="btn ${history?'':'secondary'}" data-sub="couples" aria-pressed="${history}">Histórico e detalhes</button></div>
+ return `${header('Reprodução','Casais do Plantel, posturas e nascimentos.','Novo casal','new:couples')}
+  <div class="toolbar repro-navigation"><button class="btn ${history?'secondary':''}" data-sub="reproCards" aria-pressed="${!history}">Cartões dos casais</button>
+  <button class="btn ${history?'':'secondary'}" data-sub="couples" aria-pressed="${history}">Histórico e detalhes</button>
+  <button type="button" class="btn secondary repro-pairing-link" data-page="pairing" aria-label="Pareamento de Casais com aves externas">${sectionIcon('pairing')} Pareamento de Casais</button></div>
   ${history?`<div class="toolbar">${Object.entries(reproTabs).map(([key,label])=>`<button class="btn ${key===filteredMode?'':'secondary'} small" data-sub="${key}" aria-pressed="${key===filteredMode}">${label}</button>`).join('')}</div>
   ${generic(filteredMode)}`:reproductionCards()}`;
 }
-reproductionWide.addEventListener('change',()=>{
- if(page!=='reproduction'||Object.hasOwn(reproTabs,filteredMode)||!reproSelection)return;
- const focus=document.activeElement;
- const context=focus?.closest('#reproPairDetails');
- render();
- if(context)document.getElementById('reproDetailsTitle')?.focus();
- else if(focus?.dataset.reproSelect)focusReproCard(focus.dataset.reproSelect);
-});
 function focusReproCard(coupleId){
  [...document.querySelectorAll('.repro-toggle')].find(button=>button.dataset.reproSelect===coupleId)?.focus();
 }
@@ -1735,7 +1764,7 @@ document.addEventListener('click',event=>{
  const selected=button.dataset.reproSelect;
  reproSelection=reproSelection===selected?'':selected;
  render();
- if(reproSelection&&reproductionWide.matches)document.getElementById('reproDetailsTitle')?.focus();
+ if(reproSelection)document.getElementById('reproDetailsTitle')?.focus({preventScroll:true});
  else focusReproCard(selected);
 });
 
