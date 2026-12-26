@@ -345,8 +345,10 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .song-counts strong,.song-summary dd{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
 .song-summary dd{margin:0}
 .song-marker .helper{margin:0;text-align:center}
-.menu-group,.menu-items{display:contents}
-.menu-group-title,.mobile-menu-preference{display:none}
+.menu-group{display:block;margin-bottom:14px}
+.menu-items{display:block}
+.menu-group-title{display:block;margin:0 0 6px;padding:0 16px;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;opacity:.72}
+.mobile-menu-preference{display:none}
 @media screen and (max-width:760px){
  body.menu-open{overflow:hidden}
  .sidebar{
@@ -1022,7 +1024,7 @@ const sectionIcons={
 function sectionIcon(key){
  return sectionIcons[key]? `<svg class="section-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${sectionIcons[key]}</svg>`:esc(labels[key]?.[1]||'');
 }
-const modules=['home','birds','tree','reproduction','pairing','rings','tasks','feedings','health','events','stock','expenses','revenues','reports','facilities','trips','tournaments','documents','knowledge','settings'];
+const modules=['home','birds','tree','reproduction','pairing','rings','sispass','tasks','feedings','health','events','stock','expenses','revenues','reports','facilities','trips','tournaments','documents','knowledge','settings'];
 const id=()=>window.crypto?.randomUUID?.()||'id_'+Date.now()+'_'+Math.random().toString(36).slice(2);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const upper=s=>String(s??'').toLocaleUpperCase('pt-BR');
@@ -1091,11 +1093,14 @@ function setMenu(open,restoreFocus=false){
 }
 const menuGroups=[
  ['Geral',['home']],
- ['Aves e reprodução',['birds','tree','reproduction','pairing','rings']],
+ ['Aves',['birds','tree']],
+ ['Reprodução',['reproduction','pairing']],
+ ['Anilhas e SisPass',['rings','sispass']],
  ['Rotina',['tasks','feedings','health','events']],
  ['Administração',['stock','expenses','revenues','reports']],
  ['Instalações e atividades',['facilities','trips','tournaments']],
- ['Documentação e preferências',['documents','knowledge','settings']]
+ ['Documentação',['documents','knowledge']],
+ ['Preferências',['settings']]
 ];
 function nav(){
  document.querySelector('[data-reproduction-icon]').innerHTML=sectionIcon('reproduction');
