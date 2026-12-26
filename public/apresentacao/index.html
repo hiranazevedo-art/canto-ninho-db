@@ -123,7 +123,7 @@
   .recurso p{font-size:.95rem;color:var(--texto-suave)}
 
 
-  .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:passo}
+  .passos{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:passo}
   .passo{padding:24px 20px;border-radius:var(--raio);background:var(--verde-50)}
   .passo::before{
     counter-increment:passo;content:counter(passo);
@@ -149,12 +149,13 @@
     .hero-grade{grid-template-columns:1fr;gap:36px}
     .hero h1{font-size:2.05rem}
     .recursos{grid-template-columns:repeat(2,1fr)}
-    .passos{grid-template-columns:1fr}
+    .passos{grid-template-columns:repeat(2,1fr)}
     section{padding:48px 0}
     .marca .slogan{font-size:.82rem}
   }
   @media (max-width:520px){
     .recursos{grid-template-columns:1fr}
+    .passos{grid-template-columns:1fr}
     .hero-acoes .btn{flex:1}
     .topo{gap:8px;padding:10px 14px;flex-wrap:wrap}
     .topo-acoes{gap:6px}
@@ -324,8 +325,12 @@
           <p>Abra o link recebido e crie sua senha.</p>
         </div>
         <div class="passo">
-          <h3>Cadastre sua primeira ave</h3>
-          <p>Entre na sua conta e abra o Plantel para criar a ficha.</p>
+          <h3>Cadastre seu criadouro</h3>
+          <p>Informe os dados do criadouro e escolha as espécies que você cria.</p>
+        </div>
+        <div class="passo">
+          <h3>Cadastre aves e instalações</h3>
+          <p>Adicione suas aves no Plantel e organize gaiolas e viveiros.</p>
         </div>
       </div>
     </div>
