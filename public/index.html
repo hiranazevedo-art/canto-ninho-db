@@ -829,6 +829,33 @@ header.topbar .cloud-status{max-width:118px}
  .access-entry-content{padding:0 4px 4px}
  .access-entry-form input{font-size:16px}
 }
+
+.operational-eggs > li.egg-card{
+ display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px;
+ min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--white);
+}
+.repro-detail .repro-nest .operational-eggs{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.repro-detail .repro-nest .operational-eggs > li.egg-card{flex-direction:column;align-items:stretch;flex-wrap:nowrap;background:var(--white);padding:12px}
+.egg-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.egg-card-head strong{font-size:1.15rem;overflow-wrap:anywhere}
+.egg-card .egg-card-status{background:var(--surface-tint);color:var(--accent);font-weight:700}
+.egg-card-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:6px;margin:0}
+.egg-card-dates > div{min-width:0;padding:7px 8px;border-radius:8px}
+.egg-card-dates dt{font-size:.95rem;font-weight:650;color:var(--muted)}
+.egg-card-dates dd{margin:2px 0 0;font-weight:750;font-size:1.15rem}
+.egg-card-dates .egg-date-featured{background:var(--surface-tint);color:var(--accent)}
+.egg-card-dates .egg-date-featured dt{color:inherit}
+.egg-card-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:7px}
+.egg-card-actions .btn{min-height:44px}
+.egg-card .egg-card-menu{margin:0;min-width:0}
+.egg-card .egg-card-menu[open]{flex-basis:100%}
+.egg-card .egg-card-menu summary{
+ cursor:pointer;padding:10px 12px;min-height:44px;border-radius:8px;
+ background:var(--surface-tint);color:var(--accent);font-weight:700
+}
+@media(max-width:760px){
+ .repro-detail .repro-nest .operational-eggs,.egg-card-dates{grid-template-columns:minmax(0,1fr)}
+}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -6194,11 +6221,23 @@ function nestEggRows(nest){
  if(!eggs.length)return '';
  return `<ul class="mini-list operational-eggs">${eggs.map(egg=>{
   const expected=!egg.hatchedAt&&!['INFÉRTIL','NÃO ECLODIDO','ECLODIDO'].includes(egg.status)?expectedEggHatch(nest):'';
-  return `<li><span><strong>${esc(egg.name||'Ovo')}</strong> · ${esc(egg.status||'Registrado')}
-   <br><small>Postura ${fmtDate(egg.date)}${egg.hatchedAt?' · Eclosão '+fmtDate(egg.hatchedAt):expected?' · Previsão '+fmtDate(expected):''}</small></span>
-   <div class="actions">${!nest.closedAt&&eggCanHatch(egg)?`<button type="button" class="btn small secondary" data-hatch-egg="${esc(egg.id)}">Registrar eclosão</button>`:''}
-   ${!nest.closedAt&&eggCanMarkUnhatched(egg)?`<button type="button" class="btn small secondary" data-unhatched-egg="${esc(egg.id)}">Marcar como não eclodido</button>`:''}
-   <button type="button" class="btn small secondary" data-edit="eggs" data-id="${esc(egg.id)}">Editar ovo</button></div></li>`;
+  const name=esc(egg.name||'Ovo');
+  const dateField=(label,date,featured=false)=>`<div${featured?' class="egg-date-featured"':''}>
+   <dt>${label}</dt><dd>${date?`<time datetime="${esc(date)}">${esc(fmtDate(date))}</time>`:'Não informada'}</dd></div>`;
+  return `<li class="egg-card">
+   <div class="egg-card-head"><strong>${name}</strong><span class="tag egg-card-status">${esc(egg.status||'Registrado')}</span></div>
+   <dl class="egg-card-dates">${dateField('Data da postura',egg.date)}
+   ${egg.hatchedAt?dateField('Data da eclosão',egg.hatchedAt,true):expected?dateField('Previsão de nascimento',expected,true):''}</dl>
+   <div class="egg-card-actions">
+    ${!nest.closedAt&&eggCanHatch(egg)?`<button type="button" class="btn small" data-hatch-egg="${esc(egg.id)}">Registrar eclosão</button>`:''}
+    <details class="egg-card-menu">
+     <summary aria-label="Mais ações · ${name}">Mais ações</summary>
+     <div class="actions">
+      <button type="button" class="btn small secondary" data-edit="eggs" data-id="${esc(egg.id)}">Editar ovo</button>
+      ${!nest.closedAt&&eggCanMarkUnhatched(egg)?`<button type="button" class="btn small secondary" data-unhatched-egg="${esc(egg.id)}">Marcar como não eclodido</button>`:''}
+     </div>
+    </details>
+   </div></li>`;
  }).join('')}</ul>`;
 }
 function saveEggHatch(eggId,date,chickId=''){
