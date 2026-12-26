@@ -856,6 +856,58 @@ header.topbar .cloud-status{max-width:118px}
 @media(max-width:760px){
  .repro-detail .repro-nest .operational-eggs,.egg-card-dates{grid-template-columns:minmax(0,1fr)}
 }
+
+/* v104: fusão da tela da ninhada (visual novo, fluxos existentes). */
+.repro-detail-head h3{font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.02em}
+.repro-detail-actions .btn,.repro-action-menu summary{min-height:48px}
+.repro-detail-actions .btn{padding:12px 16px;font-size:13px}
+.nest-fusion{border-top:0;margin-top:16px;padding:clamp(14px,2vw,20px);border:1px solid var(--line);border-radius:18px;background:var(--white)}
+.nest-fusion-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.nest-fusion-head h4{font-size:clamp(20px,2.4vw,27px);line-height:1.15;margin:0}
+.nest-fusion-head .tag{vertical-align:middle;margin-left:8px;background:#dcefe2;color:#27633a;font-weight:800}
+.nest-fusion-summary{color:var(--muted);margin:7px 0 0!important;font-size:15px}
+.nest-timing{display:grid;gap:8px;justify-items:end;min-width:min(100%,300px)}
+.nest-timing p{margin:0!important;color:var(--muted);text-align:right}
+.nest-timing .actions{justify-content:flex-end}
+.nest-timing .btn{min-height:48px;padding:12px 16px;font-size:13px}
+.nest-fusion-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;list-style:none;margin:0;padding:0}
+.nest-fusion-cards>li.egg-card,.nest-fusion-cards>li.chick-card{display:flex;flex-direction:column;align-items:stretch;gap:13px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:0 8px 24px rgb(23 68 92 / 6%)}
+.egg-card-head strong,.chick-card-head strong{font-size:1.45rem;line-height:1.15}
+.egg-card .egg-card-status,.chick-card .egg-card-status{background:#dcefe2;color:#27633a;font-weight:800;padding:6px 12px;font-size:13px}
+.chick-card .egg-card-status{background:var(--surface-tint);color:var(--accent)}
+.egg-card-dates{gap:10px}
+.egg-card-dates>div{padding:14px;border-radius:15px;background:var(--surface-tint)}
+.egg-card-dates dt{font-size:.92rem}
+.egg-card-dates dd{font-size:1.35rem;margin-top:5px;letter-spacing:-.02em}
+.egg-card-dates .egg-date-featured{background:#fff0d2;color:var(--text)}
+.egg-progress-text{font-size:15px}
+.egg-progress{height:9px;border-radius:999px;background:var(--surface-tint);overflow:hidden}
+.egg-progress i{display:block;height:100%;border-radius:999px;background:#2d7a4b}
+.egg-card-note{background:#eef6f1;color:#27633a;border-radius:13px;padding:12px 14px;font-weight:700;line-height:1.4}
+.egg-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;margin-top:auto}
+.egg-card-actions>.btn,.egg-card-actions>.egg-card-menu{width:100%}
+.egg-card-actions .btn{min-height:50px;padding:13px 14px;font-size:13px;white-space:normal}
+.egg-card-primary{grid-column:1/-1}
+.egg-card .egg-card-menu summary{display:flex;align-items:center;justify-content:center;min-height:50px;padding:12px 14px;border-radius:9px;text-align:center}
+.egg-card .egg-card-menu[open]{grid-column:1/-1}
+.egg-card .egg-card-menu .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:8px}
+.nest-fusion>details>summary{min-height:48px;display:flex;align-items:center;font-weight:800;color:var(--accent)}
+@media(max-width:760px){
+ .nest-fusion{padding:14px;border-radius:16px}
+ .nest-timing{justify-items:stretch;width:100%}
+ .nest-timing p{text-align:left}
+ .nest-timing .actions{display:grid;grid-template-columns:1fr 1fr}
+ .nest-timing .btn{width:100%}
+ .nest-fusion-cards{grid-template-columns:minmax(0,1fr)}
+ .nest-fusion-cards>li.egg-card,.nest-fusion-cards>li.chick-card{padding:17px}
+ .egg-card-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .egg-card-dates dd{font-size:1.08rem}
+ .repro-detail-actions{display:grid;grid-template-columns:1fr 1fr}
+ .repro-detail-actions .btn{width:100%}
+ .repro-detail .repro-action-menu{grid-column:1/-1;margin:0}
+ .repro-action-menu summary{text-align:center}
+}
+@media(max-width:420px){.egg-card-dates{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -1719,21 +1771,30 @@ function nestSummary(nest){
 function reproButton(action,coupleId,nestId='',primary=false){
  return `<button type="button" class="btn ${primary?'':'secondary'} small" data-repro-action="${action}" data-repro-pair="${esc(coupleId)}" data-repro-nest="${esc(nestId)}">${quickReproActions[action]}</button>`;
 }
-function reproChickDetails(chick){
- return `<li><div><strong>${esc(chick.name)}</strong><div class="muted">Nascimento: ${fmtDate(chick.date)} · ${chick.ring?'Anilha: '+esc(chick.ring):'Sem anilha'}${chick.creatorRing?' · Anilha do criador: '+esc(chick.creatorRing)+' em '+fmtDate(chick.creatorRingedAt):db.settings.dualRings?' · Anilha do criador pendente':''}${chick.separatedAt?' · Separação: '+fmtDate(chick.separatedAt):''}</div></div>
- <div class="actions">${!chick.plantelBirdId?`<button type="button" class="btn secondary small" data-repro-chick="${esc(chick.id)}" data-repro-field="ring">${chick.ring?'Consultar anilha':'Registrar anilha'}</button>`:''}
+function reproDisplayName(value){
+ const text=String(value||'');
+ if(text!==upper(text))return text;
+ return text.toLocaleLowerCase('pt-BR').replace(/(^|[\s×/()-])([a-zà-ÿ])/g,(_,prefix,letter)=>prefix+letter.toLocaleUpperCase('pt-BR'));
+}
+function reproChickActions(chick,includeRing=true){
+ return `${includeRing&&!chick.plantelBirdId?`<button type="button" class="btn secondary small" data-repro-chick="${esc(chick.id)}" data-repro-field="ring">${chick.ring?'Consultar anilha':'Registrar anilha'}</button>`:''}
  ${db.settings.dualRings||chick.creatorStockRingId||db.rings.some(ring=>ring.kind===`Própria do criador`)?`<button type="button" class="btn secondary small" data-management="creatorRing" data-id="${esc(chick.id)}">${chick.creatorStockRingId?'Consultar anilha do criador':'Registrar anilha do criador'}</button>`:''}
- <button type="button" class="btn secondary small" data-repro-chick="${esc(chick.id)}" data-repro-field="separatedAt">${chick.separatedAt?'Editar separação':'Registrar separação'}</button>${chickPlantelAction(chick)}</div></li>`;
+ <button type="button" class="btn secondary small" data-repro-chick="${esc(chick.id)}" data-repro-field="separatedAt">${chick.separatedAt?'Editar separação':'Registrar separação'}</button>${chickPlantelAction(chick)}`;
+}
+function reproChickDetails(chick){
+ return `<li><div><strong>${esc(reproDisplayName(chick.name))}</strong><div class="muted">Nascimento: ${fmtDate(chick.date)} · ${chick.ring?'Anilha: '+esc(chick.ring):'Sem anilha'}${chick.creatorRing?' · Anilha do criador: '+esc(chick.creatorRing)+' em '+fmtDate(chick.creatorRingedAt):db.settings.dualRings?' · Anilha do criador pendente':''}${chick.separatedAt?' · Separação: '+fmtDate(chick.separatedAt):''}</div></div>
+ <div class="actions">${reproChickActions(chick)}</div></li>`;
 }
 function reproNestDetails(nest){
  const chicks=nestChicks(nest.id);
- return `<section class="repro-nest" data-nest-section="${esc(nest.id)}" tabindex="-1">
-  <h4>${esc(nest.name||'Ninhada')} <span class="tag">${nest.closedAt?'Encerrada':'Em acompanhamento'}</span></h4>
-  <p>${esc(nestSummary(nest))}</p>
-  ${nestEggRows(nest)}
+ return `<section class="repro-nest nest-fusion" data-nest-section="${esc(nest.id)}" tabindex="-1">
+  <div class="nest-fusion-head"><div>
+   <h4>${esc(reproDisplayName(nest.name||'Ninhada'))} <span class="tag">${nest.closedAt?'Encerrada':'Em acompanhamento'}</span></h4>
+   <p class="nest-fusion-summary">${esc(nestSummary(nest))}</p>
+  </div>${renderNestTiming(nest)}</div>
+  ${nestFusionCards(nest,chicks)}
   ${nest.closedAt?`<p class="muted">Encerrada em ${fmtDate(nest.closedAt)} · ${esc(nest.closeResult||'Resultado não informado')}</p>`:''}
-  ${chicks.length?`<details data-repro-details="chicks:${esc(nest.id)}" ${reproOpenDetails.has('chicks:'+nest.id)?'open':''}><summary>Filhotes (${chicks.length})</summary><ul class="repro-chicks">${chicks.map(reproChickDetails).join('')}</ul></details>`:''}
-  ${renderNestTiming(nest)}
+  ${chicks.length?`<details data-repro-details="chicks:${esc(nest.id)}" ${reproOpenDetails.has('chicks:'+nest.id)?'open':''}><summary>Detalhes dos filhotes (${chicks.length})</summary><ul class="repro-chicks">${chicks.map(reproChickDetails).join('')}</ul></details>`:''}
  </section>`;
 }
 const reproFilters=[
@@ -1765,7 +1826,7 @@ function reproPairCard(summary,selected){
  return `<article class="panel repro-summary${selected?' is-selected':''}">
   <h3><button class="repro-toggle" type="button" data-repro-select="${esc(couple.id)}"
    aria-expanded="${selected}" ${selected?'aria-controls="reproPairDetails"':''}>
-   <span class="repro-summary-name">${esc(pairLabel(couple))}</span>
+   <span class="repro-summary-name">${esc(reproDisplayName(pairLabel(couple)))}</span>
    <span class="tag" data-pair-state="${summary.breeding?'breeding':couple.end?'closed':'active'}">${reproStatus(summary)}</span>
    <span class="repro-summary-count">${count}${open.length?' · '+plural(eggs,'ovo','ovos'):''}</span>
    ${reminderText?`<span class="repro-summary-reminder">${esc(reminderText)}</span>`:''}
@@ -1794,7 +1855,7 @@ function reproPairDetails(summary){
  const history=pairChicksWithoutNest(couple.id);
  const suggested=open.length===1&&open[0].quickRepro?open[0].id:'';
  return `<section class="panel repro-card repro-detail" id="reproPairDetails" aria-labelledby="reproDetailsTitle">
-  <div class="repro-detail-head"><h3 id="reproDetailsTitle" tabindex="-1">${esc(pairLabel(couple))}</h3>
+  <div class="repro-detail-head"><h3 id="reproDetailsTitle" tabindex="-1">${esc(reproDisplayName(pairLabel(couple)))}</h3>
   <button type="button" class="btn secondary small" data-repro-select="${esc(couple.id)}">Recolher</button></div>
   <div class="repro-detail-actions">
    ${couple.end?'':reproButton('eggs',couple.id,suggested,!open.length)+reproButton('chicks',couple.id,suggested,!!open.length)}
@@ -2849,7 +2910,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v103 · Apresentação e acesso</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v104 · Tela da ninhada</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -5512,8 +5573,8 @@ validate=function(type,record,current,pendingParents){
 function renderNestTiming(nest){
  const ctx=lineage('nests',nest), facility=getRecord('facilities',ctx.attempt?.facility);
  const status=nest.incubationStart?'Incubação iniciada em '+fmtDate(nest.incubationStart):'Início da incubação a confirmar';
- return `<p class="muted">${esc(status)}${facility?' · '+esc(facility.name):''}</p>
- <button type="button" class="btn secondary small" data-nest-timing="${esc(nest.id)}">Acompanhar datas</button> <button type="button" class="btn small secondary" data-management="ovoscopy" data-id="${esc(nest.id)}">Ovoscopia</button>`;
+ return `<div class="nest-timing"><p>${esc(status)}${facility?' · '+esc(reproDisplayName(facility.name)):''}</p>
+ <div class="actions"><button type="button" class="btn secondary" data-nest-timing="${esc(nest.id)}">Acompanhar datas</button><button type="button" class="btn secondary" data-management="ovoscopy" data-id="${esc(nest.id)}">Ovoscopia</button></div></div>`;
 }
 function chickToBird(chickId,name,sex,ring){
  const chick=getRecord('chicks',chickId);
@@ -6229,30 +6290,86 @@ function eggCanHatch(egg){
  return !['INFÉRTIL','NÃO ECLODIDO'].includes(egg.status)&&
   !eggLinkedChick(egg);
 }
+function daysBetweenDates(start,end){
+ if(!validFinanceDate(start)||!validFinanceDate(end))return null;
+ return Math.round((Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000);
+}
+function eggIncubationProgress(nest,egg,expected){
+ const total=nest?.timing?.hatch;
+ if(!expected||!validFinanceDate(nest?.incubationStart)||!Number.isInteger(total)||total<1)return null;
+ const remaining=daysBetweenDates(today(),expected);
+ const elapsedRaw=daysBetweenDates(nest.incubationStart,today());
+ if(remaining===null||elapsedRaw===null)return null;
+ const elapsed=Math.min(total,Math.max(0,elapsedRaw));
+ const percent=Math.min(100,Math.max(0,Math.round(elapsed/total*100)));
+ const countdown=remaining>1?`Faltam ${remaining} dias`:remaining===1?'Falta 1 dia':
+  remaining===0?'Eclosão prevista para hoje':`Eclosão prevista há ${Math.abs(remaining)} ${Math.abs(remaining)===1?'dia':'dias'} — confira o ovo`;
+ return {remaining,elapsed,total,percent,text:`${countdown} · dia ${elapsed} de ${total}`};
+}
+function nestDateField(label,date,featured=false){
+ return `<div${featured?' class="egg-date-featured"':''}>
+   <dt>${label}</dt><dd>${date?`<time datetime="${esc(date)}">${esc(fmtDate(date))}</time>`:'Não informada'}</dd></div>`;
+}
+function nestEggCard(nest,egg){
+  const waiting=!egg.hatchedAt&&!['INFÉRTIL','NÃO ECLODIDO','ECLODIDO'].includes(egg.status);
+  const expected=waiting?expectedEggHatch(nest):'';
+  const progress=waiting?eggIncubationProgress(nest,egg,expected):null;
+  const name=esc(reproDisplayName(egg.name||'Ovo'));
+  const canHatch=!nest.closedAt&&eggCanHatch(egg);
+  // Destaque a partir de 2 dias antes da previsão (inclui hoje e atraso).
+  // Sem previsão calculável, mantém o destaque atual para não esconder o fluxo.
+  const hatchPrimary=canHatch&&(!progress||progress.remaining<=2);
+  const hatchButton=canHatch?`<button type="button" class="btn ${hatchPrimary?'egg-card-primary':'secondary'}" data-hatch-egg="${esc(egg.id)}">Registrar eclosão</button>`:'';
+  return `<li class="egg-card">
+   <div class="egg-card-head"><strong>${name}</strong><span class="tag egg-card-status">${esc(reproDisplayName(egg.status||'Registrado'))}</span></div>
+   <dl class="egg-card-dates">${nestDateField('Data da postura',egg.date)}
+   ${egg.hatchedAt?nestDateField('Data da eclosão',egg.hatchedAt,true):expected?nestDateField('Previsão de eclosão',expected,true):''}</dl>
+   ${progress?`<div class="egg-progress-text">${esc(progress.text)}</div>
+   <div class="egg-progress" role="progressbar" aria-label="Progresso da incubação" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${progress.elapsed}"><i style="width:${progress.percent}%"></i></div>`:''}
+   ${canHatch&&progress&&progress.remaining>2?'<div class="egg-card-note">Eclosão ainda distante — registrar só perto da data prevista. Se eclodir antes, use “Mais ações”.</div>':''}
+   ${waiting&&!expected?'<div class="egg-card-note">Previsão de eclosão a confirmar em “Acompanhar datas”.</div>':''}
+   <div class="egg-card-actions">
+    ${hatchPrimary?hatchButton:''}
+    <button type="button" class="btn secondary" data-edit="eggs" data-id="${esc(egg.id)}">Editar ovo</button>
+    ${(canHatch&&!hatchPrimary)||(!nest.closedAt&&eggCanMarkUnhatched(egg))?`<details class="egg-card-menu">
+     <summary aria-label="Mais ações · ${name}">Mais ações ▾</summary>
+     <div class="actions">
+      ${canHatch&&!hatchPrimary?hatchButton:''}
+      ${!nest.closedAt&&eggCanMarkUnhatched(egg)?`<button type="button" class="btn secondary" data-unhatched-egg="${esc(egg.id)}">Marcar como não eclodido</button>`:''}
+     </div>
+    </details>`:''}
+   </div></li>`;
+}
+function nestChickCard(nest,chick){
+ const egg=chick.egg?getRecord('eggs',chick.egg):null;
+ const name=esc(reproDisplayName(chick.name||'Filhote'));
+ const status=chick.plantelBirdId?'No Plantel':chick.ring?'Anilhado':'Eclodido';
+ const needsRing=!nest.closedAt&&!chick.plantelBirdId&&!String(chick.ring||'').trim();
+ return `<li class="chick-card">
+   <div class="egg-card-head chick-card-head"><strong>${name}</strong><span class="tag egg-card-status">${status}</span></div>
+   <dl class="egg-card-dates">${nestDateField('Data da postura',egg?.date||'')}
+   ${nestDateField('Data da eclosão',chick.date,true)}</dl>
+   <div class="egg-card-note">${chick.ring?'Anilha: '+esc(chick.ring):'Aguardando registro da anilha'}${chick.separatedAt?' · Separação: '+fmtDate(chick.separatedAt):''}</div>
+   <div class="egg-card-actions">
+    ${needsRing?`<button type="button" class="btn egg-card-primary" data-repro-chick="${esc(chick.id)}" data-repro-field="ring">Registrar anilha</button>`:''}
+    <button type="button" class="btn secondary" data-edit="chicks" data-id="${esc(chick.id)}">Editar filhote</button>
+    <details class="egg-card-menu">
+     <summary aria-label="Mais ações · ${name}">Mais ações ▾</summary>
+     <div class="actions">${reproChickActions(chick,!needsRing)}${egg?`<button type="button" class="btn secondary small" data-edit="eggs" data-id="${esc(egg.id)}">Editar ovo de origem</button>`:''}</div>
+    </details>
+   </div></li>`;
+}
+function nestFusionCards(nest,chicks){
+ const eggs=db.eggs.filter(egg=>sameId(egg.nest,nest.id)&&!eggLinkedChick(egg))
+  .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ if(!eggs.length&&!chicks.length)return '';
+ return `<ul class="nest-fusion-cards">${eggs.map(egg=>nestEggCard(nest,egg)).join('')}${chicks.map(chick=>nestChickCard(nest,chick)).join('')}</ul>`;
+}
 function nestEggRows(nest){
  const eggs=db.eggs.filter(egg=>sameId(egg.nest,nest.id))
   .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  if(!eggs.length)return '';
- return `<ul class="mini-list operational-eggs">${eggs.map(egg=>{
-  const expected=!egg.hatchedAt&&!['INFÉRTIL','NÃO ECLODIDO','ECLODIDO'].includes(egg.status)?expectedEggHatch(nest):'';
-  const name=esc(egg.name||'Ovo');
-  const dateField=(label,date,featured=false)=>`<div${featured?' class="egg-date-featured"':''}>
-   <dt>${label}</dt><dd>${date?`<time datetime="${esc(date)}">${esc(fmtDate(date))}</time>`:'Não informada'}</dd></div>`;
-  return `<li class="egg-card">
-   <div class="egg-card-head"><strong>${name}</strong><span class="tag egg-card-status">${esc(egg.status||'Registrado')}</span></div>
-   <dl class="egg-card-dates">${dateField('Data da postura',egg.date)}
-   ${egg.hatchedAt?dateField('Data da eclosão',egg.hatchedAt,true):expected?dateField('Previsão de nascimento',expected,true):''}</dl>
-   <div class="egg-card-actions">
-    ${!nest.closedAt&&eggCanHatch(egg)?`<button type="button" class="btn small" data-hatch-egg="${esc(egg.id)}">Registrar eclosão</button>`:''}
-    <details class="egg-card-menu">
-     <summary aria-label="Mais ações · ${name}">Mais ações</summary>
-     <div class="actions">
-      <button type="button" class="btn small secondary" data-edit="eggs" data-id="${esc(egg.id)}">Editar ovo</button>
-      ${!nest.closedAt&&eggCanMarkUnhatched(egg)?`<button type="button" class="btn small secondary" data-unhatched-egg="${esc(egg.id)}">Marcar como não eclodido</button>`:''}
-     </div>
-    </details>
-   </div></li>`;
- }).join('')}</ul>`;
+ return `<ul class="mini-list operational-eggs">${eggs.map(egg=>nestEggCard(nest,egg)).join('')}</ul>`;
 }
 function saveEggHatch(eggId,date,chickId=''){
  const egg=getRecord('eggs',eggId), nest=egg&&getRecord('nests',egg.nest);
