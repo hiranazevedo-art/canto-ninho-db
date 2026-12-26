@@ -10,7 +10,7 @@ const revisionGuard='EXISTS(SELECT 1 FROM sync_heads WHERE owner_id=? AND revisi
 const unsafeKey=key=>['__proto__','prototype','constructor'].includes(key);
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const size=text=>encoder.encode(text).length;
-const conflict=revision=>json({error:'Os dados da nuvem mudaram. Atualize a revisão antes de enviar.',revision},409);
+const conflict=revision=>json({error:'Os dados da nuvem mudaram. Atualize a revisão antes de enviar.',revision,code:'revision-conflict'},409);
 
 function exportRecords(data){
  const rows=[];
@@ -119,14 +119,14 @@ function advanceHead(db,owner,revision){
 async function writeDelta(db,owner,req){
  const {revision,operationId,changes}=req;
  if(revision<1||typeof operationId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(operationId)||!validChanges(changes))
-  return json({error:'Alterações inválidas'},400);
+  return json({error:'Alterações inválidas',code:'invalid-changes'},400);
  const keys=new Set(changes.map(change=>JSON.stringify([change.collection,change.id])));
- if(keys.size!==changes.length)return json({error:'Registros duplicados no lote'},400);
+ if(keys.size!==changes.length)return json({error:'Registros duplicados no lote',code:'invalid-changes'},400);
  const payload=JSON.stringify(changes);
- if(size(payload)>maxDelta)return json({error:'Lote acima de 1,4 MB'},413);
+ if(size(payload)>maxDelta)return json({error:'Lote acima de 1,4 MB',code:'too-large',limit:maxDelta},413);
  const digest=toHex(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify([revision,changes])))));
  const operation=()=>db.prepare('SELECT revision,digest FROM sync_operations WHERE owner_id=? AND operation_id=?').bind(owner,operationId).first();
- const responseForReplay=previous=>previous.digest===digest?json({revision:previous.revision}):json({error:'Identificador de operação já utilizado'},409);
+ const responseForReplay=previous=>previous.digest===digest?json({revision:previous.revision}):json({error:'Identificador de operação já utilizado',code:'operation-reused'},409);
  const previous=await operation();
  if(previous)return responseForReplay(previous);
  const head=await db.prepare(headSQL).bind(owner).first();
@@ -146,7 +146,7 @@ async function writeDelta(db,owner,req){
   }
   const issue=integrityIssues(original.data,apply(original.data,changes))
    .find(item=>guarded||['couple-link','reproduction-link','management-integrity'].includes(item.reason));
-  if(issue)return json({error:issue.label,reason:issue.reason},422);
+  if(issue)return json({error:issue.label,reason:issue.reason,collection:issue.collection,id:issue.id},422);
  }
  const results=await db.batch([
   appendOperation(db,owner,revision,operationId,digest,payload),
@@ -183,10 +183,10 @@ async function replaceData(db,owner,req){
   const original=await fullData(db,owner);
   if(original.revision!==revision)return conflict(original.revision);
   const issues=integrityIssues(original.data,data);
-  if(issues.length)return json({error:issues[0].label,reason:issues[0].reason},422);
+  if(issues.length)return json({error:issues[0].label,reason:issues[0].reason,collection:issues[0].collection,id:issues[0].id},422);
  }else{
   const issue=integrityIssues(null,data).find(issue=>['egg-outcome','feeding-period','couple-link','reproduction-link','management-integrity'].includes(issue.reason));
-  if(issue)return json({error:issue.label,reason:issue.reason},422);
+  if(issue)return json({error:issue.label,reason:issue.reason,collection:issue.collection,id:issue.id},422);
  }
  const [, , , updated]=await db.batch([
   appendOperation(db,owner,revision,crypto.randomUUID(),'replacement',null),
@@ -236,7 +236,7 @@ export async function onRequest({request,env}){
   }catch{return json({error:'JSON inválido'},400)}
   if(!req||!Number.isSafeInteger(req.revision)||req.revision<0)return json({error:'Revisão inválida'},400);
   if(method==='PUT'&&req.mode!=='reset'&&req.mode!==(req.revision===0?'initialize':'restore'))
-   return json({error:'Atualize o aplicativo. A gravação integral requer inicialização ou restauração explícita.'},409);
+   return json({error:'Atualize o aplicativo. A gravação integral requer inicialização ou restauração explícita.',code:'mode-conflict'},409);
   await initialize(db,owner);
   return method==='PATCH'?await writeDelta(db,owner,req):await replaceData(db,owner,req);
  }catch(error){
