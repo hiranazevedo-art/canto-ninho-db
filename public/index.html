@@ -813,6 +813,7 @@ header.topbar .cloud-status{max-width:118px}
 .access-entry-signup{text-align:center;margin-top:10px}
 .access-entry-signup p{margin-bottom:5px}
 .access-entry-options{margin-top:13px;border-top:1px solid var(--entry-border)}
+.access-entry-about{display:inline-block;padding:8px 0;color:var(--entry-brand);font-size:13px;text-underline-offset:3px}
 .access-entry-options summary{min-height:44px;padding:12px 0;color:var(--entry-brand);font-size:13px;font-weight:700;cursor:pointer}
 #cloudModal .access-entry-panel :focus-visible{outline-color:var(--entry-brand)}
 @media(max-width:760px){
@@ -858,6 +859,26 @@ try{
 }
 if(sessionVerified&&(loadedAccount?.account!==activeAccount||(activeAccount&&loadedAccount.until<Date.now()))){
  try{storeAccount(activeAccount)}catch(error){console.warn('Sessão local indisponível',error.name)}
+}
+const welcomeSeenKey='canto-ninho:entrada-visitada';
+function firstPublicVisit({url,seen,account,verified,installed}){
+ return verified&&!account&&!seen&&!installed&&url.pathname==='/'&&!url.search&&!url.hash;
+}
+const entryUrl=new URL(location.href);
+const entryIntent=entryUrl.searchParams.get('acesso');
+const installedApp=window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches||navigator.standalone===true;
+let welcomeSeen=false;
+try{
+ welcomeSeen=localStorage.getItem(welcomeSeenKey)==='1';
+ if(sessionVerified||activeAccount||entryIntent||installedApp)localStorage.setItem(welcomeSeenKey,'1');
+}catch{}
+if(firstPublicVisit({url:entryUrl,seen:welcomeSeen,account:activeAccount,verified:sessionVerified,installed:installedApp})){
+ location.replace('/apresentacao/');
+ return;
+}
+if(entryIntent==='entrar'||entryIntent==='cadastro'){
+ entryUrl.searchParams.delete('acesso');
+ history.replaceState(history.state,'',entryUrl.pathname+entryUrl.search+entryUrl.hash);
 }
 function reloadAccount(){
  document.querySelector('.app').style.display='none';
@@ -4134,6 +4155,7 @@ function cloudDesktopEntryMarkup(message){
      <button type="button" class="btn secondary small" id="cloudRedeemInvite">Ativar convite</button>
     </div>
    </details>
+   <a class="access-entry-about" href="/apresentacao/">Conheça o Canto &amp; Ninho</a>
   </div>
  </div>`;
 }
@@ -4172,6 +4194,7 @@ function cloudEntryMarkup(message,specialAccess){
      <button type="button" class="btn secondary small" id="cloudRedeemInvite">Ativar convite</button>
     </div>
    </details>` }
+   <a class="access-entry-about" href="/apresentacao/">Conheça o Canto &amp; Ninho</a>
   </div>
  </div>`;
 }
@@ -8777,6 +8800,8 @@ if(activeAccount){
  else if(emailLink||inviteToken)cloudShowStatus();
 }else if(openEmailLink){
  cloudShowEmail(emailPurpose,emailToken);
+}else if(entryIntent==='cadastro'&&emailFeatures.publicSignup&&!inviteToken&&!emailLink){
+ cloudShowEmail('signup');
 }else{
  cloudShow(inviteToken?'redeem':'login',emailLink?'Entre na conta em que solicitou o vínculo e reabra o link.':'',inviteToken||'');
 }
