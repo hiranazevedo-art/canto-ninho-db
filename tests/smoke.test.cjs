@@ -77,7 +77,7 @@ test('paridade: ícones do manifesto e arquivos do cache offline existem', () =>
   for (const icon of manifest.icons) {
     assert.ok(existsSync(join(root, 'public', icon.src.replace(/^\.\//, ''))), icon.src);
   }
-  const assets = read('public/sw.js').match(/const ASSETS=\[([\s\S]*?)\];/)[1]
+  const assets = read('public/sw.js').match(/const CORE=\[([\s\S]*?)\];/)[1]
     .match(/'([^']+)'/g).map(quoted => quoted.slice(1, -1));
   for (const asset of assets) {
     const path = asset.replace(/^\.\//, '').split('?')[0];

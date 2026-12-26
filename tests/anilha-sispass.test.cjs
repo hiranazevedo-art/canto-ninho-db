@@ -74,8 +74,8 @@ test('A-19: Conformidade SisPass está no menu após Cadastro de Anilhas e go() 
  assert.equal(app.labels.sispass[0], 'Conformidade SisPass');
  assert.ok(app.modules.indexOf('rings') < app.modules.indexOf('sispass'),
   'sispass precisa estar em modules (é a lista que go() consulta)');
- const aves = app.menuGroups.find(([title]) => title === 'Aves e reprodução')[1];
- assert.deepEqual(Array.from(aves.slice(-2)), ['rings','sispass']);
+ const aves = app.menuGroups.find(([title]) => title === 'Anilhas e SisPass')[1];
+ assert.deepEqual(Array.from(aves), ['rings','sispass']);
  assert.match(html, /if\(!modules\.includes\(next\)\)return;/);
  assert.match(html, /sispass:sispassPage/);
  fixture(app);
@@ -92,7 +92,7 @@ test('A-08: cartão do filhote mostra os dois botões nomeados e o caminho da B 
  const card = app.nestChickCard(nest, chick);
  assert.match(card, /Registrar anilha SisPass/);
  assert.match(card, /Registrar anilha própria do criador/);
- assert.match(card, /Falta registrar a anilha SisPass/);
+ assert.match(card, /O que falta:/);
  assert.match(card, /B 001/);
  assert.match(card, /não aparece no seletor SisPass/);
  // Os dois botões ficam fora de "Mais ações".

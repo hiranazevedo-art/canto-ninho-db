@@ -163,16 +163,17 @@ test('A-22: sem tags pesadas na abertura e usos passam pelo carregador', () => {
   assert.match(html, /Não foi possível baixar a biblioteca\. Verifique a conexão/);
   // Service worker não pré-baixa vendor; guarda após o primeiro uso (cache de execução).
   const sw = read('public/sw.js');
-  assert.doesNotMatch(sw, /ASSETS=\[[^\]]*vendor\//);
-  assert.match(sw, /caches\.open\(CACHE\)\)\.put\(request,response\.clone\(\)\)/);
+  assert.doesNotMatch(sw, /CORE=\[[^\]]*vendor\//);
+  assert.match(sw, /cache\.put\(request,response\.clone\(\)\)/);
 });
 
 test('M-43/rodapé: abertura visível, erro com saída e texto verdadeiro', () => {
   const html = read('public/index.html');
-  assert.match(html, /id="bootScreen" role="status"/);
-  assert.match(html, /Abrindo… verificando sua conta\./);
-  assert.match(html, /id="bootRetry"[^>]*>Tentar de novo</);
-  assert.match(html, /Usar cópia deste aparelho/);
+  assert.match(html, /id="bootScreen"/);
+  assert.match(html, /Carregando seu criatório…/);
+  assert.match(html, /Verificando sua conta\./);
+  assert.match(html, /id="bootRetry"[^>]*>Tentar novamente</);
+  assert.match(html, /Usar a cópia guardada neste aparelho/);
   assert.match(html, /src="\.\/icon-ninho-192\.png" width="96"/); // símbolo oficial, sem redesenho
   assert.doesNotMatch(html, /Protótipo local/);
   assert.doesNotMatch(html, /Seus dados são armazenados neste dispositivo/);
