@@ -1,6 +1,8 @@
 {
   "name": "Canto & Ninho",
   "short_name": "Canto & Ninho",
+  "id": "./",
+  "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -18,7 +20,7 @@
       "src": "./icon-ninho-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

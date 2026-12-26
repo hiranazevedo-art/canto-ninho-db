@@ -1,27 +1,51 @@
-const CACHE='canto-ninho-v105-testes';
-const ASSETS=['./','./index.html','./apresentacao/','./images/curio-apresentacao.jpg','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
- './images/caboclinho.png','./images/azulao.png','./sync-core.js?v=24','./canto-audio.js'];
-// Bibliotecas pesadas (vendor/: PDF e QR) não entram na instalação: são
-// baixadas no primeiro uso e guardadas pelo cache de execução abaixo.
+const CACHE='canto-ninho-v105-testes-layouts';
+const CORE=['./','./apresentacao/','./icon-ninho-192.png','./manifest.webmanifest','./sync-core.js?v=24','./canto-audio.js'];
+const OPTIONAL=['./images/curio-apresentacao.jpg'];
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
+ event.waitUntil(caches.open(CACHE).then(async cache=>{
+  await cache.addAll(CORE);
+  await Promise.allSettled(OPTIONAL.map(asset=>cache.add(asset)));
+ }));
+});
+self.addEventListener('message',event=>{
+ if(event.data?.type==='SKIP_WAITING')self.skipWaiting();
 });
 self.addEventListener('activate',event=>{
  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('canto-ninho-')&&key!==CACHE)
   .map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
+async function trimRuntimeCache(cache){
+ const keys=await cache.keys();
+ if(keys.length>120)await Promise.all(keys.slice(0,keys.length-120).map(key=>cache.delete(key)));
+}
 self.addEventListener('fetch',event=>{
- const request=event.request, url=new URL(request.url);
+ const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith('/api/'))return;
- event.respondWith(fetch(request).then(async response=>{
-  if(response.ok)(await caches.open(CACHE)).put(request,response.clone()).catch(console.warn);
-  return response;
- }).catch(async()=>{
-  const cached=await caches.match(request);
-  if(cached)return cached;
-  if(request.mode==='navigate')return (await caches.match(new URL('./',self.registration.scope)))||Response.error();
-  return Response.error();
- }));
+ if(url.pathname.endsWith('/versao-canto-ninho.json')||url.pathname.endsWith('/sw.js'))return;
+ if(request.headers.has('range'))return;
+ const isImage=/\.(png|jpe?g|webp|svg|ico)$/i.test(url.pathname);
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  if(isImage){
+   const cached=await cache.match(request);
+   if(cached){
+    event.waitUntil(fetch(request).then(response=>{if(response.ok&&response.type==='basic')return cache.put(request,response.clone())}).catch(()=>{}));
+    return cached;
+   }
+  }
+  try{
+   const response=await fetch(request,{signal:AbortSignal.timeout(request.mode==='navigate'?8000:15000)});
+   if(response.ok&&response.type==='basic'){
+    event.waitUntil(cache.put(request,response.clone()).then(()=>trimRuntimeCache(cache)).catch(()=>{}));
+   }
+   return response;
+  }catch{
+   const cached=await cache.match(request);
+   if(cached)return cached;
+   if(request.mode==='navigate')return (await cache.match(new URL('./',self.registration.scope)))||Response.error();
+   return Response.error();
+  }
+ })());
 });
 function withAccountLock(operation){
  return self.navigator.locks?self.navigator.locks.request('canto-push-context',operation):operation();
