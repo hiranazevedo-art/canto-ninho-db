@@ -721,6 +721,26 @@ header.topbar .cloud-status{max-width:118px}
  .genealogy-grandparents .genealogy-node::before{content:'';position:absolute;top:50%;right:100%;width:14px;height:1px;background:var(--tree-line);pointer-events:none}
  .genealogy-node{padding:9px}
 }
+
+.modal.bird-history-dialog{width:min(900px,100%)}
+.bird-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px;background:var(--accent);color:white;border-radius:12px}
+.bird-history-heading h4{margin:0;color:inherit;font-size:clamp(24px,4vw,36px);overflow-wrap:anywhere}
+.bird-history-heading p{margin:4px 0 0;overflow-wrap:anywhere}
+.bird-history-heading .btn{min-height:44px}
+.bird-history-heading .btn:focus-visible{outline-color:white}
+.bird-history-filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bird-history-filters .btn{min-height:44px}
+.bird-history-day{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;margin:0 0 12px}
+.bird-history-day h4{margin:8px 0 0;color:var(--accent);font-size:.92rem}
+.bird-history-day ul{margin:0;padding:0;list-style:none;background:var(--surface-tint);border-radius:10px}
+.bird-history-day li{padding:9px 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.bird-history-day li+li{border-top:1px solid var(--line)}
+.bird-history-day li div{color:var(--muted)}
+@media(max-width:760px){
+ .modal.bird-history-dialog{width:100%}
+ .bird-history-day{grid-template-columns:minmax(0,1fr);gap:5px}
+ .bird-history-heading .btn{width:100%}
+}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -1292,7 +1312,14 @@ function openSale(kind,itemId='',old=null,deliver=false){
    paymentStatus:fields.paymentStatus.value,receivedDate:fields.receivedDate.disabled?'':fields.receivedDate.value,
    deliveryDate:physicalSaleDate(old)||(fields.deliverNow?.checked?fields.deliveryDate.value:'')},old?.id,!!fields.linksReviewed?.checked,cagePicker&&!cagePicker.hidden?new FormData(form).getAll('cagePick'):[]);
   if(error)return formFeedback(form,error);
-  closeModal();render();toast('Venda registrada em Receitas.');
+  const soldBird=kind==='bird'&&!old?findBird(fields.itemId.value):null;
+  closeModal();render();
+  if(soldBird){
+   modal('Venda registrada',`<p>A venda de <strong>${esc(birdName(soldBird))}</strong> foi registrada em Receitas.</p>
+    <p>Você pode baixar o histórico da ave para entregar ao comprador.</p>
+    <div class="modal-foot"><button class="btn secondary" data-action="close">Fechar</button>
+    <button class="btn" data-bird-history-pdf="${esc(soldBird.id)}">Baixar histórico em PDF</button></div>`);
+  }else toast('Venda registrada em Receitas.');
  };
 }
 function saveSale(fields,oldId,linksReviewed=false,pickedCages=[]){
@@ -5435,6 +5462,12 @@ function birdTimelineEntries(bird){
     validFinanceDate(r.endDate)?'Término previsto: '+fmtDate(r.endDate):'',
     validFinanceDate(r.completedDate)?'Conclusão efetiva: '+fmtDate(r.completedDate):''].filter(Boolean).join(' · ')})),
   ...relatedRows('trips','Campeada'),...relatedRows('events','Agenda'),...relatedRows('documents','Documentação'),
+  ...birdMolts(bird).flatMap(row=>[
+   {date:row.start,title:'Início da muda de penas',detail:row.notes||''},
+   ...(row.end?[{date:row.end,title:'Fim da muda de penas',detail:''}]:[])
+  ]),
+  ...markerSessionsInPeriod(bird.songSessions||[]).map(row=>({date:row.date,title:'Sessão de canto',
+   detail:[(Array.isArray(row.bouts)?row.bouts.length:0)+' canto(s)',row.notes].filter(Boolean).join(' · ')})),
   ...relatedRows('transfers','Ocupação'),
   ...db.tournaments.flatMap(row=>tournamentPeople(row).filter(entry=>sameId(entry.birdId,birdId))
    .map(entry=>({date:row.date,title:'Torneio',detail:row.name+' · '+(entry.result?tournamentResult(entry.result):row.status)}))),
@@ -5447,11 +5480,115 @@ function birdTimelineEntries(bird){
  ].filter(r=>validFinanceDate(r.date)).sort((a,b)=>b.date.localeCompare(a.date));
  return entries;
 }
+const historyCategories={
+ 'Alimentação':['Alimentação','Aceitação de alimento','Preferência alimentar'],
+ 'Saúde':['Saúde'],
+ 'Manejo':['Manejo','Início da muda de penas','Fim da muda de penas'],
+ 'Movimentações':['Ocupação','Venda','Saída','Retorno ao Plantel','Aquisição'],
+ 'Canto':['Sessão de canto']
+};
+function historyCategory(entry){
+ const title=entry.title.split(' · ')[0];
+ return Object.keys(historyCategories).find(category=>historyCategories[category].includes(title))||'Outros';
+}
+function historyDays(entries){
+ const days=new Map();
+ for(const entry of entries){
+  if(!days.has(entry.date))days.set(entry.date,[]);
+  days.get(entry.date).push(entry);
+ }
+ return days;
+}
+function historyDayMarkup(entries){
+ if(!entries.length)return '<p class="empty">Nenhum evento encontrado no histórico.</p>';
+ return [...historyDays(entries)].map(([date,records])=>`
+  <section class="bird-history-day"><h4><time datetime="${esc(date)}">${fmtDate(date)}</time></h4>
+  <ul>${records.map(record=>`<li><strong>${esc(record.title)}</strong>
+  ${record.detail?`<div>${esc(record.detail)}</div>`:''}</li>`).join('')}</ul></section>`).join('');
+}
 function birdTimeline(birdId){
  const bird=findBird(birdId);
  if(!bird)return;
- modal('Histórico da ave',`<p><strong>${esc(birdName(bird))}</strong></p>${birdTimelineMarkup(birdTimelineEntries(bird))}
- <div class="modal-foot"><button class="btn secondary" data-action="close">Fechar</button></div>`);
+ const entries=birdTimelineEntries(bird);
+ const available=new Set(entries.map(historyCategory));
+ const filters=['Todos',...Object.keys(historyCategories).filter(key=>available.has(key)),...(available.has('Outros')?['Outros']:[])];
+ modal('Histórico da ave',`<div class="bird-history">
+ <div class="bird-history-heading"><div><h4>${esc(birdName(bird))}</h4>
+ <p>${esc([birdSpeciesLabel(bird),'Anilha '+(bird.ring||'não informada'),sexValue(bird.sex)].filter(Boolean).join(' · '))}</p></div>
+ <button class="btn secondary" data-bird-history-pdf="${esc(bird.id)}">Baixar histórico em PDF</button></div>
+ <div class="bird-history-filters" role="group" aria-label="Filtrar histórico">
+ ${filters.map((label,index)=>`<button type="button" class="btn small ${index?'secondary':''}" data-history-filter="${esc(label)}" aria-pressed="${!index}">${esc(label)}</button>`).join('')}
+ </div><p class="helper" data-history-count role="status">${entries.length} registro(s) · Mais recentes primeiro</p>
+ <div data-history-records>${historyDayMarkup(entries)}</div>
+ </div>`,'bird-history-dialog');
+ const history=document.querySelector('.bird-history');
+ const buttons=history.querySelectorAll('[data-history-filter]');
+ for(const button of buttons)button.onclick=()=>{
+  const filter=button.dataset.historyFilter;
+  const visible=filter==='Todos'?entries:entries.filter(entry=>historyCategory(entry)===filter);
+  for(const other of buttons){
+   other.classList.toggle('secondary',other!==button);
+   other.setAttribute('aria-pressed',String(other===button));
+  }
+  history.querySelector('[data-history-records]').innerHTML=historyDayMarkup(visible);
+  history.querySelector('[data-history-count]').textContent=visible.length+' registro(s) · Mais recentes primeiro';
+ };
+}
+function birdHistoryPDF(bird,jsPDF){
+ const pdf=new jsPDF({orientation:'portrait',format:'a4'});
+ const width=pdf.internal.pageSize.getWidth()-28;
+ const limit=pdf.internal.pageSize.getHeight()-18;
+ const details=[
+  birdName(bird)+' · '+(birdSpeciesLabel(bird)||bird.scientific||'Espécie não informada'),
+  ['Anilha: '+(bird.ring||'não informada'),sexValue(bird.sex),bird.birthDate?'Nascimento: '+fmtDate(bird.birthDate):''].filter(Boolean).join(' · ')
+ ];
+ const entries=birdTimelineEntries(bird);
+ let y=pdfDocumentHeader(pdf,'Histórico da ave',details);
+ const nextPage=()=>{
+  pdf.addPage();
+  y=pdfDocumentHeader(pdf,'Histórico da ave',[details[0],details[1]]);
+ };
+ const lines=(value,style='normal')=>{
+  pdf.setFont('helvetica',style);pdf.setFontSize(10);
+  return pdf.splitTextToSize(String(value),width-4);
+ };
+ const writeLines=(rows,style='normal')=>{
+  for(const row of rows){
+   if(y+5>limit)nextPage();
+   pdf.setFont('helvetica',style);pdf.setFontSize(10);pdf.setTextColor('#15253d');
+   pdf.text(row,16,y);y+=5;
+  }
+ };
+ if(!entries.length)writeLines(['Nenhum evento datado no histórico.']);
+ for(const [date,records] of historyDays(entries)){
+  if(y+18>limit)nextPage();
+  pdf.setFillColor('#eaf0f2');pdf.rect(14,y-4,width,8,'F');
+  writeLines(lines(fmtDate(date),'bold'),'bold');y+=4;
+  for(const record of records){
+   const heading=lines(record.title,'bold');
+   if(y+(heading.length+1)*5>limit){
+    nextPage();
+    writeLines(lines(fmtDate(date)+' (continuação)','bold'),'bold');
+   }
+   writeLines(heading,'bold');
+   if(record.detail)writeLines(lines(record.detail));
+   y+=3;
+  }
+  y+=2;
+ }
+ pdfDocumentFooter(pdf);
+ return pdf;
+}
+async function downloadBirdHistory(button){
+ const bird=findBird(button.dataset.birdHistoryPdf);
+ if(!bird)return;
+ button.disabled=true;
+ try{
+  await loadLib('./vendor/jspdf.umd.min.js',()=>window.jspdf);
+  const name=birdName(bird).replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,80)||'ave';
+  birdHistoryPDF(bird,window.jspdf.jsPDF).save('historico-'+name+'-'+today()+'.pdf');
+ }catch(error){toast('Não foi possível gerar o PDF: '+error.message);}
+ finally{button.disabled=false;}
 }
 
 function cageSheetURL(unitId){
@@ -5630,6 +5767,7 @@ document.addEventListener('click',event=>{
  if(button.dataset.promoteChick)openChickPromotion(button.dataset.promoteChick);
  if(button.dataset.birdExit)openBirdExit(button.dataset.birdExit);
  if(button.dataset.birdTimeline)birdTimeline(button.dataset.birdTimeline);
+ if(button.dataset.birdHistoryPdf)void downloadBirdHistory(button);
  if(button.dataset.cageSheet)openCageSheet(button.dataset.cageSheet);
  if(button.dataset.retryCage){
   const cage=button.dataset.retryCage;
