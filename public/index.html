@@ -816,6 +816,7 @@ header.topbar .cloud-status{max-width:118px}
 .access-entry-options summary{min-height:44px;padding:12px 0;color:var(--entry-brand);font-size:13px;font-weight:700;cursor:pointer}
 #cloudModal .access-entry-panel :focus-visible{outline-color:var(--entry-brand)}
 @media(max-width:760px){
+ #cloudModal .access-entry-panel #cloudTitle:focus{outline:none}
  .cloud-overlay.access-entry-overlay{padding:8px}
  .cloud-panel.access-entry-panel{max-height:calc(100dvh - 16px);padding:10px}
  .access-entry{grid-template-columns:minmax(0,1fr);gap:12px}
@@ -4099,7 +4100,7 @@ async function finishAccountSwitch(registration,subscription,account){
  }catch(error){console.warn('Não foi possível limpar a inscrição de notificações',error.name)}
  reloadAccount();
 }
-function cloudEntryMarkup(message){
+function cloudDesktopEntryMarkup(message){
  return `<div class="access-entry">
   <aside class="access-entry-brand" aria-label="Canto &amp; Ninho">
    <div class="access-entry-wordmark"><img src="./icon-ninho-192.png" width="54" height="54" alt=""><strong>Canto &amp; Ninho</strong></div>
@@ -4136,11 +4137,52 @@ function cloudEntryMarkup(message){
   </div>
  </div>`;
 }
-function cloudShow(mode='login',message='',inviteToken=''){
+function cloudEntryMarkup(message,specialAccess){
+ return `<div class="access-entry">
+  <aside class="access-entry-brand" aria-label="Canto &amp; Ninho">
+   <div class="access-entry-wordmark"><img src="./icon-ninho-192.png" width="54" height="54" alt=""><strong>Canto &amp; Ninho</strong></div>
+   <p class="access-entry-headline">Seu criadouro em um só lugar</p>
+   <p class="access-entry-description">Organize o plantel, acompanhe a reprodução e planeje o manejo.</p>
+   <p class="access-entry-mobile-caption">Controle plantel, casais, ninhadas e anilhas em um só lugar.</p>
+  </aside>
+  <div class="access-entry-content">
+   <h2 id="cloudTitle" tabindex="-1">${specialAccess?'Entrar com identificador':'Entrar na sua conta'}</h2>
+   <p>Acesse os registros do seu criadouro.</p>
+   <form id="cloudForm" class="access-entry-form">
+    <label for="cloudLogin">${specialAccess?'Identificador':'E-mail'}</label>
+    <input id="cloudLogin" name="login" maxlength="254" autocomplete="username" autocapitalize="none"
+     ${specialAccess?'aria-describedby="cloudLoginHint" placeholder="Digite seu identificador"':'type="email" required placeholder="Digite seu e-mail"'}>
+    ${specialAccess?'<p id="cloudLoginHint">Se você usa a conta proprietária, deixe o identificador em branco.</p>':''}
+    <label for="cloudPassword">Senha</label>
+    <div class="access-entry-password">
+     <input id="cloudPassword" name="password" type="password" maxlength="128" autocomplete="current-password" placeholder="Digite sua senha" required>
+     <button type="button" class="btn secondary small password-visibility" id="cloudShowPassword" aria-controls="cloudPassword">Mostrar senha</button>
+    </div>
+    <button type="button" class="access-entry-recover" id="cloudForgot">Esqueci a senha</button>
+    <div class="error" id="cloudError" role="alert">${esc(message)}</div>
+    <button class="btn access-entry-submit" type="submit">Entrar</button>
+   </form>
+   ${emailFeatures.publicSignup?`<div class="access-entry-signup"><p>Ainda não tem conta?</p>
+    <button type="button" class="btn secondary" id="cloudFreeSignup">Criar conta grátis</button></div>`:''}
+   ${specialAccess?`<button type="button" class="access-entry-recover" id="cloudEmailAccess">Voltar para entrar com e-mail</button>`:`<details class="access-entry-options">
+    <summary>Outras opções de acesso</summary>
+    <div class="actions">
+     <button type="button" class="btn secondary small" id="cloudSpecialAccess">Entrar com identificador ou conta proprietária</button>
+     <button type="button" class="btn secondary small" id="cloudSwitch">Configurar conta proprietária</button>
+     <button type="button" class="btn secondary small" id="cloudRedeemInvite">Ativar convite</button>
+    </div>
+   </details>` }
+  </div>
+ </div>`;
+}
+function cloudShow(mode='login',message='',inviteToken='',specialAccess=false){
  const isSignup=mode==='register', invited=mode==='redeem', recovering=mode==='recover';
  const creating=isSignup||invited||recovering;
  const loginPage=mode==='login'&&!activeAccount;
- if(loginPage)cloudDialog(cloudEntryMarkup(message),true);
+ if(loginPage){
+  const mobile=window.matchMedia('(max-width:760px)').matches;
+  cloudDialog(mobile?cloudEntryMarkup(message,specialAccess):cloudDesktopEntryMarkup(message),true);
+ }
  else cloudDialog(`<h2 id="cloudTitle">${recovering?'Redefinir senha':invited?'Ativar convite':'Acesso ao Canto &amp; Ninho'}</h2>
  <p>${recovering?'Use o código que você guardou para definir uma nova senha.':invited?'Defina sua senha pessoal para entrar no seu criadouro.':'Entre para acessar os registros do seu criadouro.'}</p>
  <form id="cloudForm" class="access-form">
@@ -4171,7 +4213,12 @@ function cloudShow(mode='login',message='',inviteToken=''){
  };
  const dismiss=document.getElementById('cloudDismiss');
  if(dismiss)dismiss.onclick=cloudShowStatus;
- document.getElementById('cloudSwitch').onclick=()=>cloudShow(creating?'login':'register');
+ const switchMode=document.getElementById('cloudSwitch');
+ if(switchMode)switchMode.onclick=()=>cloudShow(creating?'login':'register');
+ const special=document.getElementById('cloudSpecialAccess');
+ if(special)special.onclick=()=>cloudShow('login','','',true);
+ const emailAccess=document.getElementById('cloudEmailAccess');
+ if(emailAccess)emailAccess.onclick=()=>cloudShow();
  document.getElementById('cloudForm').onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget, button=form.querySelector('[type=submit]');
