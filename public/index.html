@@ -660,6 +660,67 @@ header.topbar .cloud-status{max-width:118px}
  .bird-profile-documents .bird-profile-desktop-label{display:none}
  .bird-profile-delete{margin-top:8px}
 }
+
+/* Árvore genealógica responsiva */
+.genealogy-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr) auto auto;gap:12px;align-items:center;min-width:0}
+.genealogy-title .section-head{margin:0}
+.genealogy-title .section-head h2{font-size:clamp(20px,2vw,30px)}
+.genealogy-layout #treeSelect{width:100%;min-height:44px}
+.genealogy-tabs{display:flex;gap:4px;background:var(--surface-tint);padding:4px;border-radius:12px}
+.genealogy-tabs button{flex:1;min-height:44px}
+.genealogy-pdf{grid-row:1;grid-column:4;min-height:44px}
+.genealogy-diagram,.genealogy-descendants,.genealogy-empty{grid-column:1/-1;min-width:0}
+.genealogy-diagram{--tree-gap:clamp(14px,2.3vw,38px);--tree-line:color-mix(in srgb,var(--accent) 48%,white);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);gap:18px var(--tree-gap);align-items:center;padding:clamp(12px,2vw,24px)}
+.genealogy-columns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.075fr 1.075fr;gap:var(--tree-gap);color:var(--accent);font-weight:700}
+.genealogy-root,.genealogy-node{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:12px;background:var(--white);padding:14px}
+.genealogy-root{border-top:5px solid var(--accent);position:relative}
+.genealogy-root h3{margin:0;font-size:clamp(23px,3vw,38px);color:var(--accent)}
+.genealogy-root p{margin:6px 0}
+.genealogy-root .breeder-summary{display:grid;grid-template-columns:minmax(0,1fr);margin-bottom:0}
+.genealogy-root-mobile{display:none}
+.genealogy-branches{display:grid;gap:18px;position:relative;min-width:0}
+.genealogy-lineage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tree-gap);align-items:center;position:relative;--branch-accent:var(--accent)}
+.genealogy-lineage[data-lineage=materno]{--branch-accent:color-mix(in srgb,var(--accent) 68%,var(--cream))}
+.genealogy-grandparents{display:grid;gap:12px;position:relative;min-width:0}
+.genealogy-node{border-inline-start:4px solid var(--branch-accent);position:relative}
+.genealogy-node summary{cursor:pointer;min-height:44px;color:var(--accent)}
+.genealogy-node summary strong,.genealogy-node small{display:block}
+.genealogy-node small{color:var(--muted);margin-top:3px}
+.genealogy-missing{border-block-style:dashed;border-inline-end-style:dashed;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:76px}
+.genealogy-missing button{flex-shrink:0;min-height:44px}
+.genealogy-earlier{padding:6px 0;overflow-wrap:anywhere}
+.genealogy-earlier summary{cursor:pointer;color:var(--accent)}
+.genealogy-earlier .pedigree-pair{grid-template-columns:minmax(0,1fr)}
+@media(min-width:1051px){
+ .genealogy-diagram > .genealogy-root::after,.genealogy-lineage::before,.genealogy-lineage > .genealogy-node::after,.genealogy-grandparent > .genealogy-node::before{
+  content:'';position:absolute;top:50%;width:calc(var(--tree-gap)/2);height:1px;background:var(--tree-line);pointer-events:none
+ }
+ .genealogy-diagram > .genealogy-root::after,.genealogy-lineage > .genealogy-node::after{left:100%}
+ .genealogy-lineage::before,.genealogy-grandparent > .genealogy-node::before{right:100%}
+ .genealogy-branches,.genealogy-grandparents{grid-auto-rows:1fr}
+ .genealogy-branches::before,.genealogy-grandparents::before{content:'';position:absolute;top:25%;bottom:25%;left:calc(var(--tree-gap)/-2);width:1px;background:var(--tree-line);pointer-events:none}
+ .genealogy-grandparent{display:flex;flex-direction:column;justify-content:center;min-width:0}
+}
+@media(max-width:1050px){
+ .genealogy-layout{grid-template-columns:minmax(0,1fr)}
+ .genealogy-pdf{grid-row:auto;grid-column:1;width:100%}
+ .genealogy-diagram{display:contents}
+ .genealogy-diagram > .genealogy-root{grid-row:3;margin-bottom:0}
+ .genealogy-layout[data-genealogy-view=ancestors] .genealogy-tabs{grid-row:4}
+ .genealogy-branches{grid-row:5}
+ .genealogy-layout[data-genealogy-view=ancestors] .genealogy-pdf{grid-row:6}
+ .genealogy-columns,.genealogy-root-desktop{display:none}
+ .genealogy-root-mobile{display:block}
+ .genealogy-root-mobile details{margin-top:8px}
+ .genealogy-root{background:var(--accent);color:white;border:0;margin-bottom:12px}
+ .genealogy-root h3{color:inherit}
+ .genealogy-root :focus-visible{outline-color:white}
+ .genealogy-root .breeder-summary{color:var(--text);background:var(--surface-tint);padding:10px}
+ .genealogy-lineage{grid-template-columns:minmax(0,1fr);gap:8px}
+ .genealogy-grandparents{margin-inline-start:12px;padding-inline-start:12px;border-inline-start:2px solid var(--tree-line)}
+ .genealogy-grandparents .genealogy-node::before{content:'';position:absolute;top:50%;right:100%;width:14px;height:1px;background:var(--tree-line);pointer-events:none}
+ .genealogy-node{padding:9px}
+}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -965,30 +1026,100 @@ function descendants(root,depth=0,seen=new Set()){
  <div class="sub">${esc(chick.ring||'Sem anilha')} · ${fmtDate(chick.date)} · Filhote provisório</div></button>`).join('')}</div>`;
 }
 
+let genealogyView='ancestors';
+
 function genealogy(){
  const choices=byBirdName(db.birds.filter(bird=>!birdOutOfPlantel(bird)));
  const bird=findAncestor(treeBird)||choices[0];
  treeBird=bird?.id||'';
- return `${header('Árvore genealógica','Consulte a linhagem paterna, materna e os descendentes da ave.')}
- <div class="panel pedigree-page"><div class="toolbar">
-  <select class="field" id="treeSelect" aria-label="Ave ativa para consultar a genealogia" ${choices.length?'':'disabled'}>
-   <option value="">${choices.length?'SELECIONE UMA AVE ATIVA':'NENHUMA AVE ATIVA NO PLANTEL'}</option>
-   ${choices.map(item=>`<option value="${esc(item.id)}" ${sameId(item.id,treeBird)?'selected':''}>${esc(birdName(item))} · ${esc(item.ring||'SEM ANILHA')}</option>`).join('')}
-  </select>
-  ${bird?`<button class="btn secondary" data-pedigree-pdf="${esc(bird.id)}">Baixar pedigree em PDF</button>`:''}
+ const root=bird?genealogyRoot(bird):'';
+ return `<div class="genealogy-layout" data-genealogy-view="${genealogyView}">
+ <div class="genealogy-title">${header('Árvore genealógica','Linhagem paterna, materna e descendentes')}</div>
+ <select class="field" id="treeSelect" aria-label="Ave para consultar a genealogia" ${choices.length?'':'disabled'}>
+   <option value="">${choices.length?'Selecione uma ave':'Nenhuma ave ativa no plantel'}</option>
+   ${bird&&!choices.some(item=>sameId(item.id,bird.id))?`<option value="${esc(bird.id)}" selected>${esc(birdName(bird))} · ${esc(bird.ring||'Sem anilha')}</option>`:''}
+   ${choices.map(item=>`<option value="${esc(item.id)}" ${sameId(item.id,treeBird)?'selected':''}>${esc(birdName(item))} · ${esc(item.ring||'Sem anilha')}</option>`).join('')}
+ </select>
+ ${bird?`<div class="genealogy-tabs" role="group" aria-label="Visualização da genealogia">
+  ${[['ancestors','Ancestrais'],['descendants','Descendentes']].map(([key,label])=>`
+   <button class="btn ${key===genealogyView?'':'secondary'}" type="button" data-genealogy-view-choice="${key}" aria-pressed="${key===genealogyView}">${label}</button>`).join('')}
  </div>
- ${bird?`<div class="pedigree-visual"><div class="pedigree-root">
-  <h3>${esc(birdName(bird))}</h3>
-  ${pedigreeFacts(bird)}
-  ${bird.externalAncestor?`<button class="btn secondary small" data-edit-ancestor="${esc(bird.id)}">Editar ancestral externo</button>`:''}
-  ${breederSummary(bird)}
- </div>
- ${visualPedigree(bird)}</div>`:'<p class="empty">Nenhuma ave ativa no plantel para consultar.</p>'}
- </div>
- ${bird?`<section class="panel pedigree-descendants"><div class="toolbar"><h3>Filhos e descendentes</h3>
-  <button class="btn secondary" data-action="toggleDesc">${expandedChildren?'Recolher gerações seguintes':'Expandir até 3 gerações'}</button>
- </div>${descendants(bird)}</section>`:''}`;
+ ${genealogyView==='ancestors'?visualPedigree(bird,root):`<section class="panel pedigree-descendants genealogy-descendants">
+ ${root}<div class="toolbar"><h3>Filhos e descendentes</h3>
+ <button class="btn secondary" data-action="toggleDesc">${expandedChildren?'Recolher gerações seguintes':'Expandir até 3 gerações'}</button></div>
+ ${descendants(bird)}</section>`}
+ <button class="btn genealogy-pdf" data-pedigree-pdf="${esc(bird.id)}">Baixar pedigree em PDF</button>`:
+ '<p class="empty genealogy-empty">Nenhuma ave ativa no plantel para consultar.</p>'}
+ </div>`;
 }
+
+function genealogyRoot(bird){
+ const name=esc(birdName(bird));
+ const facts=[['Anilha',bird.ring],['Sexo',sexValue(bird.sex)],['Nascimento',bird.birthDate?fmtDate(bird.birthDate):'']];
+ const details=`<dl class="pedigree-facts">${facts.map(([label,value])=>`
+  <div><dt>${label}</dt><dd>${esc(value||'Não informado')}</dd></div>`).join('')}</dl>${breederSummary(bird)}`;
+ return `<article class="genealogy-root"><h3>${name}</h3>
+  <p>${esc(birdSpeciesLabel(bird))}${bird.scientific?` · <i>${esc(bird.scientific)}</i>`:''}</p>
+  <div class="genealogy-root-desktop">${details}</div>
+  <div class="genealogy-root-mobile">
+   <p>${esc(sexValue(bird.sex))} · Anilha ${esc(bird.ring||'não informada')}</p>
+   ${bird.birthDate?`<p>Nascimento: ${esc(fmtDate(bird.birthDate))}</p>`:''}
+   <details><summary>Detalhes da ave</summary>${breederSummary(bird)}</details>
+  </div>
+  ${bird.externalAncestor?`<button class="btn secondary small" data-edit-ancestor="${esc(bird.id)}">Editar ancestral externo</button>`:''}
+ </article>`;
+}
+
+document.addEventListener('click',event=>{
+ const view=event.target.closest('[data-genealogy-view-choice]');
+ if(view){
+  genealogyView=view.dataset.genealogyViewChoice;
+  render();
+  document.querySelector(`[data-genealogy-view-choice="${genealogyView}"]`)?.focus({preventScroll:true});
+ }
+ const add=event.target.closest('[data-genealogy-parent]');
+ if(add)openGenealogyParent(add.dataset.genealogyParent,add.dataset.parentKey);
+});
+
+function openGenealogyParent(childId,key){
+ const child=findAncestor(childId);
+ const role=parentRoles.find(item=>item.key===key);
+ if(!child||!role||findAncestor(child[key]))return;
+ const previousLink=child[key];
+ modal(`Adicionar ${role.label.toLowerCase()}`,`<p>Selecione um genitor para ${esc(birdName(child))}.</p>
+ <form id="genealogyParentForm">${parentField(role,child)}
+ <p class="form-feedback" role="alert" hidden></p>
+ <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button>
+ <button type="submit" class="btn">Salvar vínculo</button></div></form>`);
+ const form=document.getElementById('genealogyParentForm');
+ form.onsubmit=event=>{
+  event.preventDefault();
+  const current=findAncestor(childId);
+  if(!current||current[key]!==previousLink||findAncestor(current[key]))
+   return formFeedback(form,'A genealogia mudou. Reabra a árvore para continuar.');
+  const parentId=form.elements[key].value;
+  if(!parentId)return formFeedback(form,'Selecione ou cadastre um genitor.');
+  const record={...current,[key]:parentId};
+  const {pending,error}=prepareParents(record,readParentFields(form));
+  if(error)return formFeedback(form,error);
+  const parent=findAncestor(record[key],pending);
+  if(!parent||sexValue(parent.sex)!==role.sex)
+   return formFeedback(form,'Selecione uma ave com o sexo correspondente ao vínculo.');
+  if(parent.scientific&&record.scientific&&normalizeSpecies(parent.scientific)!==normalizeSpecies(record.scientific))
+   return formFeedback(form,'Selecione uma ave da mesma espécie.');
+  if(checkCycle(record.id,parent.id,ancestryBirds().concat(pending)))
+   return formFeedback(form,'Vínculo genealógico circular não permitido.');
+  const before=JSON.stringify(db);
+  current[key]=parent.id;
+  db.pedigreeBirds.push(...pending);
+  if(!persist(current.externalAncestor?'pedigreeBirds':'birds','VINCULAR GENITOR',current)){
+   db=JSON.parse(before);
+   return formFeedback(form,'Não foi possível salvar o vínculo.');
+  }
+  closeModal();render();toast('Genitor vinculado.');
+ };
+}
+
 const grainStockCategory='GRÃOS SECOS E GERMINADOS';
 const produceStockCategory='LEGUMES, INFLORESCÊNCIAS E FRUTAS';
 const paymentReceived='RECEBIDO',paymentOpen='A RECEBER';
@@ -5966,11 +6097,36 @@ function profilePedigree(bird){
   <details class="pedigree-lineage" open><summary>Ramo ${label.toLowerCase()}</summary>
   ${pedigreeBranch(rows,1,i)}</details>`).join('')}</div>`;
 }
-function visualPedigree(bird){
+function genealogyNode(bird,label,child,key){
+ if(bird)return `<details class="genealogy-node">
+ <summary><span>${label}</span><strong>${esc(birdName(bird))}</strong><small>${esc(bird.ring||'Anilha não informada')}</small></summary>
+ ${pedigreeFacts(bird)}${breederSummary(bird)}
+ <button class="btn secondary small" data-tree="${esc(bird.id)}">Ver árvore desta ave</button></details>`;
+ return `<div class="genealogy-node genealogy-missing"><div><strong>${label}</strong>
+ <small>${child?'Não informado':'Vincule o genitor primeiro'}</small></div>
+ <button type="button" class="btn secondary small" ${child?`data-genealogy-parent="${esc(child.id)}" data-parent-key="${key}"`:'disabled'} aria-label="Adicionar ${label.toLowerCase()}">+ Adicionar</button></div>`;
+}
+function visualPedigree(bird,root){
  const rows=pedigreeRows(bird);
- return `<div class="pedigree-connector" aria-hidden="true"></div>
-  <div class="pedigree-parents">${['Ramo paterno','Ramo materno'].map((label,index)=>`
-   <section class="pedigree-parent"><h4>${label}</h4>${pedigreeBranch(rows,1,index,true)}</section>`).join('')}</div>`;
+ return `<section class="panel genealogy-diagram" aria-label="Ancestrais da ave">
+ <div class="genealogy-columns" aria-hidden="true"><span>Ave</span><span>Pais</span><span>Avós</span></div>
+ ${root}
+ <div class="genealogy-branches">${['paterno','materno'].map((side,index)=>{
+  const parent=rows[1][index].bird;
+  return `<div class="genealogy-lineage" data-lineage="${side}">
+   ${genealogyNode(parent,index===0?'Pai':'Mãe',bird,index===0?'father':'mother')}
+   <div class="genealogy-grandparents">${['father','mother'].map((key,position)=>{
+    const grandparentIndex=index*2+position;
+    const grandparent=rows[2][grandparentIndex].bird;
+    return `<div class="genealogy-grandparent">
+     ${genealogyNode(grandparent,position===0?'Avô '+side:'Avó '+side.slice(0,-1)+'a',parent,key)}
+     ${rows[3]?.slice(grandparentIndex*2,grandparentIndex*2+2).some(entry=>entry.bird)?`
+      <details class="genealogy-earlier"><summary>Gerações anteriores</summary>
+      ${pedigreeBranch(rows,3,grandparentIndex*2,true)}${pedigreeBranch(rows,3,grandparentIndex*2+1,true)}</details>`:''}
+    </div>`;
+   }).join('')}</div>
+  </div>`;
+ }).join('')}</div></section>`;
 }
 function pedigreePDF(bird,jsPDF){
  const pdf=new jsPDF({orientation:'landscape',format:'a4'});
