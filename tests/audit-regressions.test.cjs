@@ -9,16 +9,26 @@ const read = path => readFileSync(join(__dirname, '..', path), 'utf8');
 
 async function loadApp() {
  const storage = new Map(), elements = new Map();
+ // A-27: o script da página usa `location`/`history` como globais (não só
+ // `window.location`/`window.history`), como no navegador. Sem estes globais
+ // a carga quebrava com "location is not defined" antes de qualquer asserção.
+ // Os mesmos objetos são expostos nos dois lugares, igual ao navegador.
+ const location = {href:'http://localhost/',origin:'http://localhost',pathname:'/',search:'',hash:'',
+  reload(){},assign(){},replace(){}};
+ const history = {state:null,length:1,replaceState(state){this.state=state},
+  pushState(state){this.state=state},back(){},forward(){},go(){}};
  const context = createContext({
   console, AbortSignal, URL, URLSearchParams, navigator:{ onLine:false }, setInterval(){},
+  location, history,
   fetch:async()=>({ok:true,json:async()=>({account:'owner'})}),
-  localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},
+  localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),
+   removeItem:key=>storage.delete(key),clear:()=>storage.clear()},
   document:{
    body:{appendChild(){}},
    getElementById(key){if(!elements.has(key))elements.set(key,{});return elements.get(key)},
    addEventListener(){},createElement:()=>({addEventListener(){}})
   },
-  window:{crypto:webcrypto,addEventListener(){},history:{replaceState(){}},location:{href:'http://localhost/'},
+  window:{crypto:webcrypto,addEventListener(){},history,location,
    matchMedia:()=>({matches:false,addEventListener(){}})}
  });
  runInContext(read('public/sync-core.js'),context);
@@ -47,14 +57,19 @@ test('a gaiola bloqueia sobreposição no cadastro, na mesclagem e no servidor',
  ];
  data.transfers=data.facilities.map(({id})=>({id:'old-'+id,facility:id,bird:'a',start:'2026-11-02',end:'2026-11-04'}));
  app.prepare(data);
- for(const facility of ['manual','linked','legacy','transport']){
+ // Regra única (servidor): só a gaiola individual limita a uma ave por período.
+ for(const facility of ['manual','linked','legacy']){
   const candidate={id:'new',facility,bird:'b',start:'2026-11-03',end:'2026-11-05'};
-  assert.match(app.validateFacilityChange('transfers',candidate),/ocupação/);
+  assert.match(app.validateFacilityChange('transfers',candidate),/gaiola individual/);
   assert.equal(app.validateFacilityChange('transfers',{...candidate,start:'2026-11-04'}),'');
   const invalid={...data,transfers:[...data.transfers,candidate]};
   assert.ok(sync.integrityIssues(data,invalid).some(issue=>issue.reason==='cage-overlap'));
   assert.equal(sync.integrityIssues(invalid,invalid).length,0);
  }
+ const collective={id:'new',facility:'transport',bird:'b',start:'2026-11-03',end:'2026-11-05'};
+ assert.equal(app.validateFacilityChange('transfers',collective),'');
+ assert.ok(!sync.integrityIssues(data,{...data,transfers:[...data.transfers,collective]})
+  .some(issue=>issue.reason==='cage-overlap'));
  const [entry,...others]=data.transfers;
  const base={...data,transfers:others};
  const local={...base,transfers:[...others,entry]};
