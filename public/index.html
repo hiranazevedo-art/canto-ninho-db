@@ -775,6 +775,58 @@ header.topbar .cloud-status{max-width:118px}
  .repro-detail .repro-nest .operational-eggs{grid-template-columns:minmax(0,1fr)}
  .repro-detail .repro-nest .operational-eggs > li{flex-direction:row;flex-wrap:wrap;align-items:center}
 }
+
+/* Tela pública de entrada. As cores ficam restritas a este diálogo. */
+.cloud-overlay.access-entry-overlay{background:#e2ece9;padding:16px}
+.cloud-panel.access-entry-panel{
+ --entry-brand:#153c37;--entry-text:#15302d;--entry-muted:#425f59;--entry-tint:#e9f3ee;--entry-border:#a9beb6;
+ width:min(1020px,100%);max-height:calc(100dvh - 32px);padding:12px;background:#fafbf8;
+ border:1px solid var(--entry-border);box-shadow:0 20px 48px #153c371a;
+ color:var(--entry-text)
+}
+.access-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(18px,4vw,54px)}
+.access-entry-brand{
+ display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(20px,3.7vw,44px);
+ background:var(--entry-brand);color:#f5f9f1;border-radius:13px
+}
+.access-entry-wordmark{display:flex;align-items:center;gap:12px;font-size:22px}
+.access-entry-wordmark img{flex:none;border-radius:10px}
+.access-entry-brand .access-entry-headline{
+ color:inherit;font:clamp(30px,4vw,50px)/1.12 Georgia,serif;margin:28px 0 12px
+}
+.access-entry-brand .access-entry-description{color:#dcefe5;font-size:16px;margin:0}
+.access-entry-brand .access-entry-mobile-caption{display:none}
+.access-entry-content{align-self:center;min-width:0;padding:clamp(14px,2.6vw,32px) clamp(14px,3vw,42px) clamp(14px,2.6vw,32px) 0}
+.access-entry-content h2{font-size:clamp(24px,3vw,33px);color:var(--entry-text);margin:0 0 5px}
+.access-entry-content p{color:var(--entry-muted);margin:0}
+.access-entry-form label{font-size:14px;margin:14px 0 5px}
+.access-entry-form input{min-height:44px;border-color:var(--entry-border);background:#fff;color:var(--entry-text)}
+.access-entry-form #cloudLoginHint{margin-top:4px;font-size:12px}
+.access-entry-password{position:relative}
+.access-entry-password input{padding-inline-end:116px}
+.access-entry-panel .btn{background:var(--entry-brand);color:white;border:1px solid transparent}
+.access-entry-panel .btn.secondary{background:var(--entry-tint);color:var(--entry-brand);border-color:var(--entry-border)}
+.access-entry-panel .access-entry-password button{position:absolute;right:2px;top:2px;bottom:2px;min-height:40px;margin:0;padding:0 7px;font-size:12px;white-space:nowrap}
+.access-entry-recover{display:block;margin-inline-start:auto;min-height:44px;padding:0 2px;border:0;background:transparent;color:var(--entry-brand);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.access-entry-panel #cloudError:empty{margin:0}
+.access-entry-submit,.access-entry-signup .btn{width:100%}
+.access-entry-signup{text-align:center;margin-top:10px}
+.access-entry-signup p{margin-bottom:5px}
+.access-entry-options{margin-top:13px;border-top:1px solid var(--entry-border)}
+.access-entry-options summary{min-height:44px;padding:12px 0;color:var(--entry-brand);font-size:13px;font-weight:700;cursor:pointer}
+#cloudModal .access-entry-panel :focus-visible{outline-color:var(--entry-brand)}
+@media(max-width:760px){
+ .cloud-overlay.access-entry-overlay{padding:8px}
+ .cloud-panel.access-entry-panel{max-height:calc(100dvh - 16px);padding:10px}
+ .access-entry{grid-template-columns:minmax(0,1fr);gap:12px}
+ .access-entry-brand{padding:12px}
+ .access-entry-brand .access-entry-headline,.access-entry-brand .access-entry-description{display:none}
+ .access-entry-brand .access-entry-mobile-caption{display:block;color:#dcefe5;margin:6px 0 0}
+ .access-entry-wordmark{font-size:20px}
+ .access-entry-wordmark img{width:42px;height:42px}
+ .access-entry-content{padding:0 4px 4px}
+ .access-entry-form input{font-size:16px}
+}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -4021,10 +4073,10 @@ function cloudClose(){
  setBackgroundInert();
  focusAfterClose(cloudButton);
 }
-function cloudDialog(html){
- cloudModal.innerHTML=`<div class="cloud-overlay"><section class="cloud-panel" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">${html}</section></div>`;
+function cloudDialog(html,loginPage=false){
+ cloudModal.innerHTML=`<div class="cloud-overlay${loginPage?' access-entry-overlay':''}"><section class="cloud-panel${loginPage?' access-entry-panel':''}" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">${html}</section></div>`;
  setBackgroundInert();
- cloudModal.querySelector('button').focus({preventScroll:true});
+ cloudModal.querySelector(loginPage?'#cloudTitle':'button').focus({preventScroll:true});
 }
 function cloudNeedsLogin(message='Salvo neste aparelho · entrar'){
  cloudState.ready=false;
@@ -4047,10 +4099,49 @@ async function finishAccountSwitch(registration,subscription,account){
  }catch(error){console.warn('Não foi possível limpar a inscrição de notificações',error.name)}
  reloadAccount();
 }
+function cloudEntryMarkup(message){
+ return `<div class="access-entry">
+  <aside class="access-entry-brand" aria-label="Canto &amp; Ninho">
+   <div class="access-entry-wordmark"><img src="./icon-ninho-192.png" width="54" height="54" alt=""><strong>Canto &amp; Ninho</strong></div>
+   <p class="access-entry-headline">Seu criadouro em um só lugar</p>
+   <p class="access-entry-description">Organize o plantel, acompanhe a reprodução e planeje o manejo.</p>
+   <p class="access-entry-mobile-caption">Gestão de criadouros de passeriformes</p>
+  </aside>
+  <div class="access-entry-content">
+   <h2 id="cloudTitle" tabindex="-1">Entrar na sua conta</h2>
+   <p>Acesse os registros do seu criadouro.</p>
+   <form id="cloudForm" class="access-entry-form">
+    <label for="cloudLogin">E-mail ou identificador</label>
+    <input id="cloudLogin" name="login" maxlength="254" autocomplete="username" autocapitalize="none"
+     aria-describedby="cloudLoginHint" placeholder="Digite seu e-mail ou identificador">
+    <p id="cloudLoginHint">Conta proprietária: o identificador é opcional.</p>
+    <label for="cloudPassword">Senha</label>
+    <div class="access-entry-password">
+     <input id="cloudPassword" name="password" type="password" maxlength="128" autocomplete="current-password" placeholder="Digite sua senha" required>
+     <button type="button" class="btn secondary small password-visibility" id="cloudShowPassword" aria-controls="cloudPassword">Mostrar senha</button>
+    </div>
+    <button type="button" class="access-entry-recover" id="cloudForgot">Esqueci a senha</button>
+    <div class="error" id="cloudError" role="alert">${esc(message)}</div>
+    <button class="btn access-entry-submit" type="submit">Entrar</button>
+   </form>
+   ${emailFeatures.publicSignup?`<div class="access-entry-signup"><p>Ainda não tem conta?</p>
+    <button type="button" class="btn secondary" id="cloudFreeSignup">Criar conta grátis</button></div>`:''}
+   <details class="access-entry-options">
+    <summary>Outras opções de acesso</summary>
+    <div class="actions">
+     <button type="button" class="btn secondary small" id="cloudSwitch">Configurar conta proprietária</button>
+     <button type="button" class="btn secondary small" id="cloudRedeemInvite">Ativar convite</button>
+    </div>
+   </details>
+  </div>
+ </div>`;
+}
 function cloudShow(mode='login',message='',inviteToken=''){
  const isSignup=mode==='register', invited=mode==='redeem', recovering=mode==='recover';
  const creating=isSignup||invited||recovering;
- cloudDialog(`<h2 id="cloudTitle">${recovering?'Redefinir senha':invited?'Ativar convite':'Acesso ao Canto &amp; Ninho'}</h2>
+ const loginPage=mode==='login'&&!activeAccount;
+ if(loginPage)cloudDialog(cloudEntryMarkup(message),true);
+ else cloudDialog(`<h2 id="cloudTitle">${recovering?'Redefinir senha':invited?'Ativar convite':'Acesso ao Canto &amp; Ninho'}</h2>
  <p>${recovering?'Use o código que você guardou para definir uma nova senha.':invited?'Defina sua senha pessoal para entrar no seu criadouro.':'Entre para acessar os registros do seu criadouro.'}</p>
  <form id="cloudForm" class="access-form">
  ${(!creating||recovering)?'<label for="cloudLogin">E-mail ou identificador (a conta proprietária pode deixar em branco)</label><input id="cloudLogin" name="login" maxlength="254" autocomplete="username" autocapitalize="none">':''}
@@ -4063,10 +4154,6 @@ function cloudShow(mode='login',message='',inviteToken=''){
  ${activeAccount?'<button class="btn secondary" type="button" id="cloudDismiss">Voltar</button>':''}
  <button class="btn" type="submit">${recovering?'Redefinir senha':creating?'Criar acesso':'Entrar'}</button></div></form>
  <p><button type="button" class="btn secondary small" id="cloudSwitch">${creating?'Voltar para entrar':'Configurar conta proprietária'}</button></p>
- ${mode==='login'&&!activeAccount?'<p><button type="button" class="btn secondary small" id="cloudForgot">Esqueci a senha</button></p>':''}
- ${mode==='login'&&!activeAccount?'<div class="access-secondary">'+(emailFeatures.publicSignup
-  ?'<button type="button" class="btn secondary" id="cloudFreeSignup">Criar conta grátis</button>':'')
-  +'<button type="button" class="btn secondary" id="cloudRedeemInvite">Ativar convite</button></div>':''}
  ${recovering&&emailFeatures.emailReady?'<p><button type="button" class="btn secondary" id="cloudEmailReset">Receber link por e-mail</button></p>':''}`);
  const forgot=document.getElementById('cloudForgot');
  if(forgot)forgot.onclick=()=>emailFeatures.emailReady?cloudShowEmail('reset'):cloudShow('recover');
