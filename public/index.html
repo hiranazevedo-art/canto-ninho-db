@@ -829,6 +829,33 @@ header.topbar .cloud-status{max-width:118px}
  .access-entry-content{padding:0 4px 4px}
  .access-entry-form input{font-size:16px}
 }
+
+.operational-eggs > li.egg-card{
+ display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px;
+ min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--white);
+}
+.repro-detail .repro-nest .operational-eggs{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.repro-detail .repro-nest .operational-eggs > li.egg-card{flex-direction:column;align-items:stretch;flex-wrap:nowrap;background:var(--white);padding:12px}
+.egg-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.egg-card-head strong{font-size:1.15rem;overflow-wrap:anywhere}
+.egg-card .egg-card-status{background:var(--surface-tint);color:var(--accent);font-weight:700}
+.egg-card-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:6px;margin:0}
+.egg-card-dates > div{min-width:0;padding:7px 8px;border-radius:8px}
+.egg-card-dates dt{font-size:.95rem;font-weight:650;color:var(--muted)}
+.egg-card-dates dd{margin:2px 0 0;font-weight:750;font-size:1.15rem}
+.egg-card-dates .egg-date-featured{background:var(--surface-tint);color:var(--accent)}
+.egg-card-dates .egg-date-featured dt{color:inherit}
+.egg-card-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:7px}
+.egg-card-actions .btn{min-height:44px}
+.egg-card .egg-card-menu{margin:0;min-width:0}
+.egg-card .egg-card-menu[open]{flex-basis:100%}
+.egg-card .egg-card-menu summary{
+ cursor:pointer;padding:10px 12px;min-height:44px;border-radius:8px;
+ background:var(--surface-tint);color:var(--accent);font-weight:700
+}
+@media(max-width:760px){
+ .repro-detail .repro-nest .operational-eggs,.egg-card-dates{grid-template-columns:minmax(0,1fr)}
+}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -860,24 +887,36 @@ try{
 if(sessionVerified&&(loadedAccount?.account!==activeAccount||(activeAccount&&loadedAccount.until<Date.now()))){
  try{storeAccount(activeAccount)}catch(error){console.warn('Sessão local indisponível',error.name)}
 }
-const welcomeSeenKey='canto-ninho:entrada-visitada';
-function firstPublicVisit({url,seen,account,verified,installed}){
- return verified&&!account&&!seen&&!installed&&url.pathname==='/'&&!url.search&&!url.hash;
+function firstPublicVisit({url,account,verified,installed}){
+ const plainRoot=url.pathname==='/'&&!url.searchParams.has('acesso')&&!url.searchParams.has('cadastro');
+ return verified&&!account&&!installed&&plainRoot&&(!url.hash||url.hash==='#conteudo');
+}
+async function showPublicPresentation(){
+ try{
+  const response=await fetch('/apresentacao/',{signal:AbortSignal.timeout(8000)});
+  if(!response.ok||new URL(response.url).origin!==location.origin)return false;
+  const page=await response.text();
+  if(!page.includes('<main id="conteudo"'))return false;
+  document.open();
+  document.write(page);
+  document.close();
+  window.addEventListener('hashchange',()=>{
+   if(location.hash&&location.hash!=='#conteudo')location.reload();
+  });
+  return true;
+ }catch(error){
+  console.warn('Apresentação indisponível',error.name);
+  return false;
+ }
 }
 const entryUrl=new URL(location.href);
-const entryIntent=entryUrl.searchParams.get('acesso');
+const entryIntent=entryUrl.pathname==='/entrar'&&entryUrl.searchParams.get('cadastro')==='1'
+ ?'cadastro':entryUrl.searchParams.get('acesso');
 const installedApp=window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches||navigator.standalone===true;
-let welcomeSeen=false;
-try{
- welcomeSeen=localStorage.getItem(welcomeSeenKey)==='1';
- if(sessionVerified||activeAccount||entryIntent||installedApp)localStorage.setItem(welcomeSeenKey,'1');
-}catch{}
-if(firstPublicVisit({url:entryUrl,seen:welcomeSeen,account:activeAccount,verified:sessionVerified,installed:installedApp})){
- location.replace('/apresentacao/');
- return;
-}
-if(entryIntent==='entrar'||entryIntent==='cadastro'){
+if(firstPublicVisit({url:entryUrl,account:activeAccount,verified:sessionVerified,installed:installedApp})&&await showPublicPresentation())return;
+if(entryUrl.searchParams.has('acesso')||entryUrl.searchParams.has('cadastro')){
  entryUrl.searchParams.delete('acesso');
+ entryUrl.searchParams.delete('cadastro');
  history.replaceState(history.state,'',entryUrl.pathname+entryUrl.search+entryUrl.hash);
 }
 function reloadAccount(){
@@ -2810,7 +2849,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v102 · Cadastro e fluxos de uso</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v103 · Apresentação e acesso</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -4119,7 +4158,9 @@ async function finishAccountSwitch(registration,subscription,account){
   if(subscription)await subscription.unsubscribe();
   for(const notification of await registration?.getNotifications()||[])notification.close();
  }catch(error){console.warn('Não foi possível limpar a inscrição de notificações',error.name)}
- reloadAccount();
+ if(!account&&location.pathname!=='/entrar')location.replace('/entrar');
+ else if(account&&location.pathname==='/entrar')location.replace('/');
+ else reloadAccount();
 }
 function cloudDesktopEntryMarkup(message){
  return `<div class="access-entry">
@@ -6194,11 +6235,23 @@ function nestEggRows(nest){
  if(!eggs.length)return '';
  return `<ul class="mini-list operational-eggs">${eggs.map(egg=>{
   const expected=!egg.hatchedAt&&!['INFÉRTIL','NÃO ECLODIDO','ECLODIDO'].includes(egg.status)?expectedEggHatch(nest):'';
-  return `<li><span><strong>${esc(egg.name||'Ovo')}</strong> · ${esc(egg.status||'Registrado')}
-   <br><small>Postura ${fmtDate(egg.date)}${egg.hatchedAt?' · Eclosão '+fmtDate(egg.hatchedAt):expected?' · Previsão '+fmtDate(expected):''}</small></span>
-   <div class="actions">${!nest.closedAt&&eggCanHatch(egg)?`<button type="button" class="btn small secondary" data-hatch-egg="${esc(egg.id)}">Registrar eclosão</button>`:''}
-   ${!nest.closedAt&&eggCanMarkUnhatched(egg)?`<button type="button" class="btn small secondary" data-unhatched-egg="${esc(egg.id)}">Marcar como não eclodido</button>`:''}
-   <button type="button" class="btn small secondary" data-edit="eggs" data-id="${esc(egg.id)}">Editar ovo</button></div></li>`;
+  const name=esc(egg.name||'Ovo');
+  const dateField=(label,date,featured=false)=>`<div${featured?' class="egg-date-featured"':''}>
+   <dt>${label}</dt><dd>${date?`<time datetime="${esc(date)}">${esc(fmtDate(date))}</time>`:'Não informada'}</dd></div>`;
+  return `<li class="egg-card">
+   <div class="egg-card-head"><strong>${name}</strong><span class="tag egg-card-status">${esc(egg.status||'Registrado')}</span></div>
+   <dl class="egg-card-dates">${dateField('Data da postura',egg.date)}
+   ${egg.hatchedAt?dateField('Data da eclosão',egg.hatchedAt,true):expected?dateField('Previsão de nascimento',expected,true):''}</dl>
+   <div class="egg-card-actions">
+    ${!nest.closedAt&&eggCanHatch(egg)?`<button type="button" class="btn small" data-hatch-egg="${esc(egg.id)}">Registrar eclosão</button>`:''}
+    <details class="egg-card-menu">
+     <summary aria-label="Mais ações · ${name}">Mais ações</summary>
+     <div class="actions">
+      <button type="button" class="btn small secondary" data-edit="eggs" data-id="${esc(egg.id)}">Editar ovo</button>
+      ${!nest.closedAt&&eggCanMarkUnhatched(egg)?`<button type="button" class="btn small secondary" data-unhatched-egg="${esc(egg.id)}">Marcar como não eclodido</button>`:''}
+     </div>
+    </details>
+   </div></li>`;
  }).join('')}</ul>`;
 }
 function saveEggHatch(eggId,date,chickId=''){
@@ -7808,7 +7861,12 @@ function followReminderLink(hash=location.hash.slice(1)){
  }
 }
 window.addEventListener('hashchange',()=>{
- const invite=new URLSearchParams(location.hash.slice(1)).get('convite');
+ const params=new URLSearchParams(location.hash.slice(1));
+ if(params.get('chave')&&['signup','reset','link'].includes(params.get('acao'))){
+  location.reload();
+  return;
+ }
+ const invite=params.get('convite');
  if(invite){
   if(activeAccount)cloudShowStatus();
   else cloudShow('redeem','',invite);
