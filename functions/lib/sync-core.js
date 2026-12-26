@@ -41,16 +41,152 @@
     return changes;
   }
 
+  // Formato dos ids gerados pelo app: UUID, id_<instante>_<base36>, ancestral_<id>,
+  // catalog-seed-<chave>, default-..., estoque:<tipo>:<id>, torneio:<id>:<id> e
+  // <seriesId>_<data>. Sem aspas, sinais de maior/menor nem espaços: um id fora
+  // disso só pode vir de backup editado e não deve entrar (XSS via backup).
+  const validRecordId = value => typeof value === 'string' &&
+    /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$/.test(value);
+
   function validChanges(changes) {
     return Array.isArray(changes) && changes.length > 0 && changes.length <= 12000 &&
       changes.every(change => {
         if (!object(change) || typeof change.id !== 'string' || !change.id || change.id.length > 256 ||
           !Object.hasOwn(change, 'value')) return false;
         if (change.collection === 'settings') return !['__proto__', 'prototype', 'constructor'].includes(change.id);
+        // Excluir (value null) aceita id antigo fora do formato, para não travar a
+        // limpeza de um registro legado; gravar exige o formato válido.
         return collections.includes(change.collection) &&
           (change.value === null ? change.collection !== 'audit' :
-            object(change.value) && change.value.id === change.id);
+            validRecordId(change.id) && object(change.value) && change.value.id === change.id);
       });
+  }
+
+  // C-02: limites do servidor (functions/api/data.js): lote de alteracoes ate
+  // 1,4 MB e validChanges ate 12.000 alteracoes. Os pacotes do cliente ficam
+  // abaixo dos dois, com margem para o envelope da requisicao.
+  const syncLimits = { maxChanges: 12000, maxBytes: 1400000, chunkChanges: 11000, chunkBytes: 1395000 };
+  const utf8Encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+  function jsonBytes(value) {
+    const text = JSON.stringify(value);
+    return utf8Encoder ? utf8Encoder.encode(text).length
+      : unescape(encodeURIComponent(text)).length;
+  }
+
+  // C-01: recusa definitiva (o servidor respondeu e nao aplicou) x transitoria
+  // (rede/5xx: o pacote pode ter sido aplicado, manter para reenvio idempotente)
+  // x conflito de revisao (409 comum: reler a nuvem e mesclar).
+  function syncErrorKind(error) {
+    if (!error || !error.status) return 'transient';
+    if (error.status === 401) return 'auth';
+    if (error.status === 409 && error.code !== 'operation-reused' && error.code !== 'mode-conflict' &&
+        !/já utilizado/.test(error.message || '')) return 'revision-conflict';
+    if (error.status >= 400 && error.status < 500) return 'definitive';
+    return 'transient';
+  }
+
+  // C-02: fatia as alteracoes em pacotes sequenciais abaixo dos limites.
+  // Ordem de dependencia: registros-pai antes dos filhos (exclusoes ao
+  // contrario) e grupos atomicos de integridade (anilha+filhote+lote,
+  // ovo+filhote, mesmo codigo de anilha, periodos da mesma ave, ocupacoes da
+  // mesma gaiola) nunca sao separados entre pacotes, salvo se o proprio grupo
+  // exceder o limite. Registro individual acima do limite volta em
+  // "oversized" com o motivo, sem travar os demais pacotes.
+  function chunkChanges(changes, options = {}) {
+    const maxCount = Math.min(options.maxChanges || syncLimits.chunkChanges, syncLimits.maxChanges);
+    const maxBytes = Math.min(options.maxBytes || syncLimits.chunkBytes, syncLimits.maxBytes);
+    const rank = { ringLots: 0, stock: 1, facilities: 2, food: 3, pedigreeBirds: 4, birds: 5,
+      couples: 6, seasons: 7, attempts: 8, nests: 9, eggs: 10, chicks: 11, rings: 12,
+      feedings: 13, feedingPreferences: 14, transfers: 15, tasks: 16, health: 17, trips: 18,
+      events: 19, movements: 20, expenses: 21, revenues: 22, documents: 23, knowledge: 24,
+      tournaments: 25, settings: 26, audit: 27 };
+    const items = (changes || []).map((change, index) => ({
+      change, index, bytes: jsonBytes(change) + 1,
+      rank: Object.hasOwn(rank, change.collection) ? rank[change.collection] : 15
+    }));
+    const oversized = items.filter(item => item.bytes + 2 > maxBytes).map(item => ({
+      collection: item.change.collection, id: item.change.id, bytes: item.bytes - 1,
+      label: item.change.value?.name || item.change.value?.title || item.change.value?.ring ||
+        item.change.value?.code || item.change.id
+    }));
+    const usable = items.filter(item => item.bytes + 2 <= maxBytes);
+    const parent = usable.map((_, index) => index);
+    const find = index => parent[index] === index ? index : (parent[index] = find(parent[index]));
+    const union = (a, b) => { if (a !== undefined && b !== undefined) parent[find(a)] = find(b); };
+    const byKey = new Map(usable.map((item, index) =>
+      [item.change.collection + ':' + String(item.change.id).toLowerCase(), index]));
+    const at = (collection, id) => id ? byKey.get(collection + ':' + String(id).toLowerCase()) : undefined;
+    const byCode = new Map(), byBirdPeriod = new Map(), byFacility = new Map();
+    usable.forEach((item, index) => {
+      const { collection, value } = item.change;
+      if (!value) return;
+      if (collection === 'rings') {
+        union(index, at('chicks', value.chick));
+        union(index, at('ringLots', value.lotId));
+      }
+      if (collection === 'chicks') {
+        union(index, at('rings', value.stockRingId));
+        union(index, at('rings', value.creatorStockRingId));
+        union(index, at('eggs', value.egg));
+        union(index, at('birds', value.plantelBirdId));
+      }
+      if (collection === 'birds') union(index, at('chicks', value.sourceChick));
+      const codes = collection === 'chicks' ? [value.ring, value.creatorRing]
+        : collection === 'rings' ? [value.code]
+        : ['birds', 'pedigreeBirds'].includes(collection) ? [value.ring] : [];
+      for (const raw of codes) {
+        const code = ringKey(raw);
+        if (!code) continue;
+        if (byCode.has(code)) union(index, byCode.get(code));
+        else byCode.set(code, index);
+      }
+      if (collection === 'feedingPreferences' && value.bird) {
+        const key = String(value.bird).toLowerCase();
+        if (byBirdPeriod.has(key)) union(index, byBirdPeriod.get(key));
+        else byBirdPeriod.set(key, index);
+      }
+      if (collection === 'transfers' && value.facility) {
+        const key = String(value.facility).toLowerCase();
+        if (byFacility.has(key)) union(index, byFacility.get(key));
+        else byFacility.set(key, index);
+      }
+    });
+    const groups = new Map();
+    usable.forEach((item, index) => {
+      const root = find(index);
+      if (!groups.has(root)) groups.set(root, []);
+      groups.get(root).push(item);
+    });
+    const ordered = [...groups.values()].map(members => {
+      const deletionOnly = members.every(item => item.change.value === null);
+      members.sort((a, b) => deletionOnly ? b.rank - a.rank || a.index - b.index
+        : a.rank - b.rank || a.index - b.index);
+      return { members, deletionOnly,
+        rank: Math.max(...members.map(item => item.rank)),
+        first: Math.min(...members.map(item => item.index)),
+        bytes: members.reduce((total, item) => total + item.bytes, 0) };
+    }).sort((a, b) => Number(a.deletionOnly) - Number(b.deletionOnly) ||
+      (a.deletionOnly ? b.rank - a.rank : a.rank - b.rank) || a.first - b.first);
+    const chunks = [];
+    let current = [], currentBytes = 2;
+    const fits = (count, bytes) => current.length + count <= maxCount && currentBytes + bytes <= maxBytes;
+    const pushItem = item => {
+      if (current.length && !fits(1, item.bytes)) { chunks.push(current); current = []; currentBytes = 2; }
+      current.push(item.change); currentBytes += item.bytes;
+    };
+    for (const group of ordered) {
+      if (group.members.length <= maxCount && group.bytes + 2 <= maxBytes) {
+        if (current.length && !fits(group.members.length, group.bytes)) {
+          chunks.push(current); current = []; currentBytes = 2;
+        }
+        for (const item of group.members) { current.push(item.change); currentBytes += item.bytes; }
+      } else {
+        // Grupo atomico maior que o limite: fatia na ordem de dependencia.
+        for (const item of group.members) pushItem(item);
+      }
+    }
+    if (current.length) chunks.push(current);
+    return { chunks, oversized };
   }
 
   function apply(base, changes) {
@@ -99,7 +235,9 @@
 
   function references(collection, row) {
     if (!row || !object(row)) return [];
-    const fields = Object.entries(links[collection] || {});
+    const fields = Object.entries(links[collection] || {}).map(([key, target]) =>
+      collection === 'rings' && key === 'female' && String(row[key] || '').startsWith('ancestral_')
+        ? [key, 'pedigreeBirds'] : [key, target]);
     if (row.couple && !links[collection]?.couple && collection !== 'audit') fields.push(['couple', 'couples']);
     if (['birds', 'pedigreeBirds', 'couples'].includes(collection)) {
       for (const key of collection === 'couples' ? ['male', 'female'] : ['father', 'mother']) {
@@ -454,9 +592,9 @@
     return pair.periods.indexOf(period) > 0 ? 'Renovado' : 'Ativo';
   }
   function compatibleRing(ring, { species, female, diameter, creator=false } = {}) {
-    return (creator ? ring.kind === 'Própria do criador' : ring.kind !== 'Própria do criador') &&
+    return Boolean(ring) && (creator ? ring.kind === 'Própria do criador' : ring.kind !== 'Própria do criador') &&
       ring.status === 'Disponível' && Boolean(species) && speciesCode(ring.species) === speciesCode(species) &&
-      (!ring.female || ring.female === female) &&
+      (!ring.female || String(ring.female).toLowerCase() === String(female || '').toLowerCase()) &&
       (!diameter || Number(String(ring.diameter).replace(',','.')) === Number(String(diameter).replace(',','.')));
   }
   function managementNotices(data, day) {
@@ -490,7 +628,7 @@
     return result;
   }
 
-  function managementIssues(previous,next) {
+  function collectManagementIssues(previous,next) {
     const issues = [];
     const oldRings = recordMap(previous?.rings), rings = recordMap(next.rings);
     const oldChicks = recordMap(previous?.chicks), chicks = recordMap(next.chicks);
@@ -622,6 +760,28 @@
     return issues;
   }
 
-  globalThis.CantoSync = { same, differences, validChanges, apply, merge, collections, integrityIssues,
-    cageKind, transferOverlaps, reviewConflicts, resolveConflicts, coupleDependents, coupleDependencyMessage, reproductionIssues, ringKey, speciesCode, dateOk, offsetDate, pairingPeriod, pairingStatus, compatibleRing, managementNotices, managementIssues };
+  // C-03: problema que ja existia no estado anterior (legado) nao bloqueia
+  // salvamento/envio sem relacao: vira aviso para saneamento. So bloqueia o
+  // problema novo ou agravado pelo pacote (anilha criada/alterada, filhote ou
+  // ave alterados quebrando o vinculo, lote excluido etc.), porque nesses
+  // casos o problema nao consta do estado anterior. Sem estado anterior
+  // (inicializacao/importacao integral) tudo bloqueia, como antes.
+  const issueKey = issue => [issue.collection, issue.id, issue.label].join('\n');
+  function managementIssues(previous, next) {
+    const issues = collectManagementIssues(previous, next);
+    if (!previous) return issues;
+    const legacy = new Set(collectManagementIssues(previous, previous).map(issueKey));
+    return issues.filter(issue => !legacy.has(issueKey(issue)));
+  }
+  function managementWarnings(previous, next) {
+    if (!previous) return [];
+    const legacy = new Set(collectManagementIssues(previous, previous).map(issueKey));
+    return collectManagementIssues(previous, next)
+      .filter(issue => legacy.has(issueKey(issue)))
+      .map(issue => ({ ...issue, legacy: true, severity: 'warning' }));
+  }
+
+  globalThis.CantoSync = { same, differences, validChanges, validRecordId, apply, merge, collections, integrityIssues,
+    cageKind, transferOverlaps, reviewConflicts, resolveConflicts, coupleDependents, coupleDependencyMessage, reproductionIssues, ringKey, speciesCode, dateOk, offsetDate, pairingPeriod, pairingStatus, compatibleRing, managementNotices, managementIssues, managementWarnings,
+    syncLimits, chunkChanges, syncErrorKind };
 })();
