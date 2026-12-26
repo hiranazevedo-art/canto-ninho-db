@@ -1,5 +1,5 @@
-const CACHE='canto-ninho-v102-fluxos-de-uso';
-const ASSETS=['./','./index.html','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
+const CACHE='canto-ninho-v103-entrada-publica';
+const ASSETS=['./','./index.html','./apresentacao/','./images/curio-apresentacao.jpg','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
  './images/caboclinho.png','./images/azulao.png','./sync-core.js?v=22','./canto-audio.js','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js','./vendor/pdfjs.min.js','./vendor/pdfjs.worker.min.js'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
