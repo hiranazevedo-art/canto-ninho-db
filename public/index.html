@@ -86,6 +86,47 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 #birdCageSearch,#tripBirdSearch{margin-bottom:8px}
 .bird-checks label[hidden]{display:none}
 .bird-checks input{accent-color:var(--accent)}
+
+.record-bird-picker{padding:14px;border:1px solid var(--border,#bdb8ae);border-radius:12px;background:var(--surface-tint)}
+.record-bird-picker #f_bird_group{font-weight:750;margin-bottom:8px}
+.record-bird-overview,.record-bird-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.record-bird-overview .btn,.record-bird-picker [data-reuse-feeding-birds],.record-bird-row .btn,.record-bird-picker [data-picker-view]{min-height:44px}
+.record-bird-row{flex-wrap:nowrap;line-height:1.35;padding:4px 0;border-top:1px solid var(--border,#bdb8ae)}
+.record-bird-row span{overflow-wrap:anywhere}
+.record-bird-row small{display:block}
+.record-bird-row .btn{min-width:44px;flex:none}
+.record-bird-options{padding-top:10px}
+.record-bird-options .bird-checks,#recordForm[data-type="feedings"] .bird-checks{max-height:none;overflow:visible}
+.record-bird-options .bird-checks label,#recordForm[data-type="feedings"] .bird-checks label{min-height:44px;align-items:center;overflow-wrap:anywhere}
+.record-bird-options [hidden]{display:none!important}
+.routine-birds-box{
+ display:grid;gap:5px;padding:9px;border:1px solid var(--line);border-radius:9px;
+}
+.routine-birds-bar{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+ min-height:44px;margin-bottom:2px;padding:4px 9px 4px 14px;border-radius:8px;
+ background:var(--accent);color:white;
+}
+.routine-birds .routine-birds-bar label{
+ display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 12px;
+ border-radius:7px;background:var(--surface-tint);color:var(--accent);cursor:pointer;
+}
+.routine-birds .routine-bird-card{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:46px;margin:0;padding:5px 18px 5px 20px;border:1px solid var(--line);
+ border-radius:8px;line-height:1.25;cursor:pointer;
+}
+.routine-bird-card:has(input:checked){background:var(--surface-tint)}
+.routine-birds .routine-bird-card strong{font-size:1rem}
+.routine-birds .routine-bird-card small{display:block;font-size:.88rem}
+.routine-birds .routine-bird-card span{min-width:0;overflow-wrap:anywhere}
+.routine-birds input[type="checkbox"]{
+ flex:none;width:17px;height:17px;margin:0;accent-color:var(--accent);
+}
+.feeding-mix-details summary{min-height:44px;cursor:pointer;padding-block:10px;font-weight:700;color:var(--accent)}
+@media(max-width:520px){
+ #recordForm[data-type="feedings"] .form-grid{grid-template-columns:minmax(0,1fr)}
+}
 </style><style id="species-photo-extra">.plantel-photo-name{display:flex;align-items:center;gap:10px;min-width:160px}.plantel-species-photo{width:46px;height:46px;object-fit:cover;border-radius:9px;background:var(--surface-tint);flex-shrink:0}.tree-species-photo{display:block;width:78px;height:66px;object-fit:cover;border-radius:9px;margin:0 auto 8px;background:var(--surface-tint)}</style><style>
 .cloud-overlay{position:fixed;inset:0;background:var(--dialog-scrim);display:flex;justify-content:center;align-items:center;padding:16px;z-index:101}
 .cloud-panel{background:#fff;border-radius:18px;padding:25px;width:min(460px,100%);max-height:95vh;overflow-y:auto;box-shadow:0 25px 70px #0005}
@@ -1676,7 +1717,7 @@ const stockCatalog=new Map([
 ]);
 const configs={
  food:{title:'Catálogo de alimentos',subtitle:'Alimentos disponíveis para registrar fornecimentos.',fields:[['name','Nome','text',true],['category','Categoria','choices',['RAÇÃO EXTRUSADA','FARINHADAS','FARINHA DE OSTRA','VERDURAS','FRUTAS','SEMENTES','OUTROS ALIMENTOS']],['notes','Observações','textarea']],cols:[['Alimento','name'],['Categoria','category']]},
- feedings:{title:'Registros de alimentação',subtitle:'Histórico do que foi oferecido a cada ave.',fields:[['bird','Ave','bird'],['group','Grupo (opcional)','text'],['food','Alimentos','foodsMulti',true],['quantity','Quantidade total do fornecimento','number'],['unit','Unidade','choices',['G','KG','ML','UNIDADE','PORÇÃO']],['frequency','Frequência','text'],['date','Data de início','date',true],['end','Data de encerramento','date'],['time','Horário','time'],['notes','Observações / alterações da dieta','textarea']],cols:[['Ave / grupo','bird'],['Alimento','food'],['Quantidade','quantity'],['Início','date'],['Frequência','frequency']]},
+ feedings:{title:'Registros de alimentação',subtitle:'Histórico do que foi oferecido a cada ave.',fields:[['bird','Ave','bird'],['food','Alimentos','foodsMulti',true],['quantity','Quantidade total do fornecimento','number'],['unit','Unidade','choices',['G','KG','ML','UNIDADE','PORÇÃO']],['frequency','Frequência','text'],['date','Data de início','date',true],['end','Data de encerramento','date'],['time','Horário','time'],['notes','Observações / alterações da dieta','textarea']],cols:[['Ave / grupo','bird'],['Alimento','food'],['Quantidade','quantity'],['Início','date'],['Frequência','frequency']]},
  couples:{title:'Casais',subtitle:'Formação e acompanhamento de casais.',fields:[['male','Macho','male',true],['female','Fêmea','female',true],['start','Data de formação','date',true],['end','Separação','date'],['notes','Observações','textarea']],cols:[['Macho','male'],['Fêmea','female'],['Formação','start'],['Situação','end']]},
  seasons:{title:'Temporadas',subtitle:'Controle das temporadas reprodutivas.',fields:[['name','Identificação','text',true],['start','Início','date',true],['end','Encerramento','date'],['notes','Observações','textarea']],cols:[['Temporada','name'],['Início','start'],['Fim','end']]},
  attempts:{title:'Tentativas reprodutivas',subtitle:'Vincule tentativa, casal e temporada.',fields:[['season','Temporada','season',true],['couple','Casal','couple',true],['start','Data de início','date',true],['result','Resultado','text'],['notes','Observações','textarea']],cols:[['Temporada','season'],['Casal','couple'],['Início','start'],['Resultado','result']]},
@@ -2239,7 +2280,7 @@ function mixCalculator(food){
  return `<div data-mix-calculator><div class="toolbar">
  <label>Peso da mistura <select class="field" data-mix-weight><option value="200">200 g</option><option value="500">500 g</option><option value="1000">1 kg</option><option value="custom">Outro peso</option></select></label>
  <label data-mix-custom hidden>Outro peso (g) <input class="field" type="text" inputmode="decimal" data-mix-grams placeholder="Ex.: 750" aria-label="Outro peso em gramas"></label>
- </div><div data-mix-result aria-live="polite">${mixList(ingredients,200)}</div></div>`;
+ </div><details class="feeding-mix-details"><summary>Composição</summary><div data-mix-result aria-live="polite">${mixList(ingredients,200)}</div></details></div>`;
 }
 function mixList(ingredients,grams){
  if(!Number.isFinite(grams)||grams<=0||!Number.isSafeInteger(Math.round(grams*100)*10000))return '<p>Informe um peso válido em gramas.</p>';
@@ -2915,7 +2956,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v104 · Tela da ninhada</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v110 · Lista de aves no manejo</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -3078,7 +3119,7 @@ function validate(type,r,current,pendingParents=[]){if(type==='birds'){if(!r.sci
 if(type==='couples'){if(!r.male||!r.female||r.male===r.female)return 'SELECIONE UM MACHO E UMA FÊMEA DIFERENTES.';if(syncCore.speciesCode(findAncestor(r.male)?.scientific)!==syncCore.speciesCode(findAncestor(r.female)?.scientific))return 'NÃO É PERMITIDO FORMAR CASAL ENTRE ESPÉCIES DIFERENTES.'}
 if(type==='chicks'&&r.ring&&db.chicks.some(x=>x.id!==current&&x.ring===r.ring))return 'ANILHA JÁ UTILIZADA EM OUTRO FILHOTE.';
 if(type==='movements'){const s=db.stock.find(s=>s.id===r.stock);if(!s)return 'SELECIONE UM PRODUTO.';const previous=db.movements.find(x=>x.id===current);const reversed=previous&&previous.stock===r.stock?(previous.type==='ENTRADA'?-Number(previous.quantity):Number(previous.quantity)):0;const delta=r.type==='ENTRADA'?Number(r.quantity):-Number(r.quantity);if(Number(s.quantity)+reversed+delta<stockReserved(s.id))return 'SALDO DISPONÍVEL INSUFICIENTE PARA ESTA MOVIMENTAÇÃO.';if(previous&&previous.stock!==r.stock){const p=db.stock.find(x=>x.id===previous.stock);if(p&&Number(p.quantity)+(previous.type==='ENTRADA'?-Number(previous.quantity):Number(previous.quantity))<stockReserved(p.id))return 'A TRANSFERÊNCIA DE MOVIMENTAÇÃO GERARIA SALDO NEGATIVO NO PRODUTO ANTERIOR.'}}
-if(type==='feedings'&&!birdIds(r.bird).length&&!r.group)return 'INFORME A AVE OU O GRUPO.';
+if(type==='feedings'&&!birdIds(r.bird).length&&!r.group)return 'SELECIONE PELO MENOS UMA AVE.';
 for(const [a,b] of [['start','end']]){if(r[a]&&r[b]&&/^\d{4}-\d{2}-\d{2}$/.test(r[a])&&/^\d{4}-\d{2}-\d{2}$/.test(r[b])&&r[b]<r[a])return 'A DATA DE TÉRMINO NÃO PODE ANTECEDER O INÍCIO.'}return ''}
 function formFeedback(form,message){
  const feedback=form.querySelector?.('.form-feedback');
@@ -3459,14 +3500,30 @@ formField=function(f,r){const [key,label,type]=f;
   const ids=birdIds(r[key]), isManejo=editing?.type==='tasks';
   const active=byBirdName(db.birds.filter(b=>!isManejo||!birdOutOfPlantel(b)));
   const historical=ids.filter(ref=>!active.some(b=>b.id===ref));
+  if(isManejo){
+   const card=(ref,name,detail,historical=false)=>`<label class="routine-bird-card">
+    <span><strong>${esc(name)}</strong><small>${esc(detail)}</small></span>
+    <input type="checkbox" name="${key}" value="${esc(ref)}" ${ids.includes(ref)?'checked':''} ${historical?'data-historical-bird':''}>
+   </label>`;
+   return `<div class="wide routine-birds" role="group" aria-labelledby="f_${key}_group">
+    <div id="f_${key}_group">Ave relacionada</div>
+    <div class="routine-birds-box">
+     <div class="routine-birds-bar"><strong data-routine-bird-count role="status"></strong>
+      ${active.length?`<label><input type="checkbox" data-all-birds aria-label="Marcar todas as aves ativas">Marcar todas</label>`:''}
+     </div>
+     ${active.map(b=>card(b.id,birdName(b),b.ring||'Sem anilha')).join('')}
+     ${historical.map(ref=>{const b=findBird(ref);return card(ref,b?birdName(b):ref,b?[b.ring,'Fora do plantel'].filter(Boolean).join(' · '):'Registro legado não localizado',true)}).join('')}
+     ${active.length?'':'<p class="helper">Nenhuma ave ativa no plantel.</p>'}
+    </div>
+   </div>`;
+  }
   const option=(ref,label,history=false)=>`<label><input type="checkbox" name="${key}" value="${esc(ref)}" ${ids.includes(ref)?'checked':''} ${history?'data-historical-bird':''}> ${esc(label)}</label>`;
   const options=active.map(b=>option(b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA'))).join('');
   const history=historical.map(ref=>{
    const bird=findBird(ref);
    return option(ref,bird?birdName(bird)+' · Fora do plantel':'Registro legado não localizado: '+ref,isManejo);
   }).join('');
-  const bulk=isManejo&&!active.length?'<p class="muted">Nenhuma ave ativa no plantel.</p>':
-   `<label><input type="checkbox" data-all-birds> ${isManejo?'Marcar todas as aves ativas':'Selecionar todas as aves'}</label>`;
+  const bulk='<label><input type="checkbox" data-all-birds> Selecionar todas as aves</label>';
   return `<div class="wide"><div id="f_${key}_group">${esc(label)}</div><div class="bird-checks" role="group" aria-labelledby="f_${key}_group">${bulk}${options}${history}</div></div>`;
  }
  if(type==='brDate')return `<div><label for="f_${key}">${label}</label><div class="date-dual"><input id="f_${key}" name="${key}" data-br-date type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" value="${r[key]?esc(fmtDate(r[key])):''}" aria-label="Data da separação dos pais em DD/MM/AAAA"><input type="date" data-date-picker="${key}" value="${esc(r[key]||'')}" aria-label="Selecionar data da separação no calendário"></div><div class="helper">Opcional. Deixe em branco enquanto estiver com os pais.</div></div>`;
@@ -3492,6 +3549,7 @@ openForm=function(type,record=null){
    for(const box of form.querySelectorAll('[name="bird"]'))box.checked=lastBirds.includes(box.value);
   });
  }
+ if(type==='feedings')setupRecordBirdPicker(form);
  if(type==='seasons'&&record&&!record.couple){form.elements.couple.required=false;form.elements.couple.insertAdjacentHTML('afterend','<div class="helper">Temporada antiga: pode manter o casal em branco para preservar os vínculos de suas tentativas.</div>')}
  if(['attempts','nests','eggs','chicks'].includes(type)){
   const ctx=lineage(type,data);const filter=document.createElement('div');filter.className='wide';filter.innerHTML=`<label for="reproCoupleFilter">Casal de origem (filtrar registros)</label>${makeSelect('couple',ctx.couple?.id||'').replace('name="couple"','id="reproCoupleFilter"')}`;form.querySelector('.form-grid').prepend(filter);
@@ -3509,6 +3567,89 @@ openForm=function(type,record=null){
  refreshForm(form,true);
  if(type==='chicks')setupChickRingField(form,record);
 };
+function setupRecordBirdPicker(form){
+ const list=form.querySelector('.bird-checks');
+ const field=list.parentElement;
+ const heading=field.querySelector('#f_bird_group');
+ heading.textContent='Aves';
+ field.classList.add('record-bird-picker');
+ list.insertAdjacentHTML('beforebegin',`<div class="record-bird-overview">
+  <span data-picker-count role="status"></span>
+  <button type="button" class="btn secondary" data-picker-toggle aria-expanded="false" aria-controls="recordBirdOptions">Selecionar aves</button>
+ </div><div data-picker-selected></div><div id="recordBirdOptions" class="record-bird-options" hidden>
+  <label for="recordBirdSearch">Buscar por nome ou anilha</label>
+  <input id="recordBirdSearch" type="search" placeholder="Nome ou anilha">
+  <p data-picker-empty class="helper" hidden>Nenhuma ave encontrada.</p>
+ </div>`);
+ const options=field.querySelector('#recordBirdOptions');
+ options.append(list);
+ const reuse=field.querySelector('[data-reuse-feeding-birds]');
+ if(reuse)field.append(reuse);
+ const search=field.querySelector('#recordBirdSearch');
+ const toggle=field.querySelector('[data-picker-toggle]');
+ const summary=field.querySelector('[data-picker-selected]');
+ const count=field.querySelector('[data-picker-count]');
+ const boxes=[...list.querySelectorAll('[name="bird"]')];
+ const fold=text=>text.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR').trim();
+ function filter(){
+  const term=fold(search.value);
+  let matches=0;
+  for(const box of boxes){
+   const row=box.closest('label');
+   row.hidden=!fold(row.textContent).includes(term);
+   if(!row.hidden)matches++;
+  }
+  field.querySelector('[data-picker-empty]').hidden=!term||matches>0;
+ }
+ function renderSelection(){
+  const selected=boxes.filter(box=>box.checked);
+  count.textContent=selected.length===0?'Nenhuma ave selecionada':
+   selected.length===1?'1 ave selecionada':selected.length+' aves selecionadas';
+  summary.innerHTML=selected.slice(0,3).map(box=>{
+   const bird=findBird(box.value);
+   const name=bird?birdName(bird):box.closest('label').textContent.trim();
+   const ring=bird?.ring||'Sem anilha';
+   return `<div class="record-bird-row"><span><strong>${esc(name)}</strong><small>${esc(ring)}</small></span>
+    <button type="button" class="btn secondary" data-picker-remove="${esc(box.value)}" aria-label="Remover ${esc(name)}">×</button></div>`;
+  }).join('')+(selected.length>3?'<button type="button" class="btn secondary" data-picker-view>Ver todas</button>':'');
+ }
+ function openPicker(open){
+  options.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.textContent=open?'Recolher seleção':'Selecionar aves';
+  if(open)search.focus();
+ }
+ toggle.addEventListener('click',()=>openPicker(options.hidden));
+ search.addEventListener('input',filter);
+ summary.addEventListener('click',event=>{
+  if(event.target.closest('[data-picker-view]')){
+   search.value='';
+   filter();
+   openPicker(true);
+  }
+  const remove=event.target.closest('[data-picker-remove]');
+  if(!remove)return;
+  const box=boxes.find(input=>input.value===remove.dataset.pickerRemove);
+  box.checked=false;
+  box.dispatchEvent(new Event('change',{bubbles:true}));
+  toggle.focus();
+ });
+ form.addEventListener('change',event=>{
+  if(event.target.name==='bird')renderSelection();
+  if(event.target.matches('[data-all-birds]'))queueMicrotask(renderSelection);
+ });
+ reuse?.addEventListener('click',()=>{
+  refreshForm(form);
+  renderSelection();
+ });
+ renderSelection();
+}
+function updateRoutineBirdCount(form){
+ const counter=form.querySelector('[data-routine-bird-count]');
+ if(!counter)return;
+ const count=form.querySelectorAll('input[name="bird"]:checked').length;
+ counter.textContent=count===1?'1 ave selecionada':count+' aves selecionadas';
+}
 function refreshForm(form,initial=false){
  const type=form.dataset.type;const val=k=>form.elements.namedItem(k)?.value||'';
  const filter=form.querySelector('#reproCoupleFilter');const cid=filter?.value||'';
@@ -3539,6 +3680,7 @@ function refreshForm(form,initial=false){
    }).join('')||'Selecione pelo menos um alimento.';
   }
  }
+ if(type==='tasks')updateRoutineBirdCount(form);
  const all=form.querySelector('[data-all-birds]');if(all){const boxes=[...form.querySelectorAll('input[name="bird"]:not([data-historical-bird])')];all.checked=boxes.length>0&&boxes.every(x=>x.checked);all.indeterminate=boxes.some(x=>x.checked)&&!all.checked}
 }
 function parseBRDate(v){if(!v)return '';if(/^\d{8}$/.test(v))v=v.replace(/^(\d{2})(\d{2})(\d{4})$/,'$1/$2/$3');const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);if(!m)return null;const iso=m[3]+'-'+m[2]+'-'+m[1],d=new Date(iso+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===iso?iso:null}
