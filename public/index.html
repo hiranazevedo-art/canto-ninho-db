@@ -86,6 +86,45 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 #birdCageSearch,#tripBirdSearch{margin-bottom:8px}
 .bird-checks label[hidden]{display:none}
 .bird-checks input{accent-color:var(--accent)}
+
+/* Manejo e alimentação: cartões de aves/alimentos, chips e passos (v106-testes) */
+.form-step{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.form-step .step-num{width:26px;height:26px;border-radius:50%;background:#0b3b32;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.form-step .step-title{font-size:15px;font-weight:800}
+.form-step .picker-count{margin-left:auto;color:#0b3b32;font-weight:800;font-size:12px;white-space:nowrap}
+.picker-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-weight:650;font-size:12px}
+.picker-head .picker-count{margin-left:auto;color:#0b3b32;font-weight:800;white-space:nowrap}
+.picker-search{margin:0 0 10px}
+.bird-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:330px;overflow:auto;border:0;padding:2px}
+.bird-picker .bird-all{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:12px;padding:12px 14px;font-weight:700;font-size:13px;cursor:pointer;position:relative}
+.bird-picker .picker-switch{margin-left:auto;width:46px;height:26px;border-radius:999px;background:#cbbda6;position:relative;flex:none;transition:background .15s}
+.bird-picker .picker-switch::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.bird-picker .bird-all:has(input:checked) .picker-switch{background:#0b3b32}
+.bird-picker .bird-all:has(input:checked) .picker-switch::after{left:23px}
+.bird-picker .bird-all:has(input:indeterminate) .picker-switch{background:#7d9b8a}
+.bird-picker .bird-all:has(input:indeterminate) .picker-switch::after{left:13px}
+.bird-card,.food-card{display:flex;align-items:center;gap:11px;border:2px solid #e0d3bf;background:#fff;border-radius:14px;padding:11px 13px;cursor:pointer;position:relative;min-height:64px;margin:0}
+.bird-card:has(input:checked),.food-card:has(input:checked){border-color:#0b3b32;background:#eef5ef}
+.bird-card .bird-initial{width:40px;height:40px;border-radius:50%;background:var(--cream);color:#0b3b32;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
+.bird-card .bird-card-text,.food-card .food-card-text{min-width:0}
+.bird-card .bird-card-name,.food-card .food-card-name{display:block;font-weight:800;font-size:14px;overflow-wrap:anywhere}
+.bird-card .bird-card-sub,.food-card .food-card-sub{display:block;color:var(--muted);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.picker-check{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid #cbbda6;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800;flex:none}
+.bird-card:has(input:checked) .picker-check,.food-card:has(input:checked) .picker-check{background:#0b3b32;border-color:#0b3b32}
+.bird-card:has(input:checked) .picker-check::after,.food-card:has(input:checked) .picker-check::after{content:"\2713"}
+.bird-picker label[hidden],.food-picker label[hidden]{display:none}
+.picker-empty{grid-column:1/-1;color:var(--muted);font-size:13px;padding:8px 2px}
+.food-picker .food-cards{display:grid;grid-template-columns:1fr;gap:10px;max-height:360px;overflow:auto;border:0;padding:2px}
+.bird-card input,.food-card input,.bird-all input,.activity-chip input,.status-option input{position:absolute!important;opacity:0;width:1px!important;height:1px;margin:0}
+.bird-card:has(input:focus-visible),.food-card:has(input:focus-visible),.bird-all:has(input:focus-visible),.activity-chip:has(input:focus-visible),.status-option:has(input:focus-visible){outline:2px solid #0b3b32;outline-offset:2px}
+.activity-chips{display:flex;flex-wrap:wrap;gap:8px}
+.activity-chip{border:1.5px solid #cbbda6;background:#fff;border-radius:999px;padding:10px 15px;font-size:13px;cursor:pointer;position:relative;margin:0;display:inline-flex;align-items:center;min-height:44px}
+.activity-chip:has(input:checked){background:#0b3b32;border-color:#0b3b32;color:#fff;font-weight:700}
+.status-segment{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid #cbbda6;border-radius:12px;overflow:hidden}
+.status-option{padding:12px 6px;text-align:center;background:#fff;cursor:pointer;position:relative;margin:0;font-size:13px;display:grid;place-items:center;min-height:44px}
+.status-option+.status-option{border-left:1px solid #e0d3bf}
+.status-option:has(input:checked){background:var(--cream);color:#0b3b32;font-weight:800}
+@media(max-width:520px){.bird-picker{grid-template-columns:1fr}}
 </style><style id="species-photo-extra">.plantel-photo-name{display:flex;align-items:center;gap:10px;min-width:160px}.plantel-species-photo{width:46px;height:46px;object-fit:cover;border-radius:9px;background:var(--surface-tint);flex-shrink:0}.tree-species-photo{display:block;width:78px;height:66px;object-fit:cover;border-radius:9px;margin:0 auto 8px;background:var(--surface-tint)}</style><style>
 .cloud-overlay{position:fixed;inset:0;background:var(--dialog-scrim);display:flex;justify-content:center;align-items:center;padding:16px;z-index:101}
 .cloud-panel{background:#fff;border-radius:18px;padding:25px;width:min(460px,100%);max-height:95vh;overflow-y:auto;box-shadow:0 25px 70px #0005}
@@ -2384,8 +2423,10 @@ function foodNames(value){
 function foodChecks(key,label,value){
  const selected=foodIds(value);
  const choices=[...db.food,...selected.filter(id=>!getRecord('food',id)).map(id=>({id,name:'Alimento indisponível: '+id}))];
- return `<fieldset class="wide food-checks"><legend>${esc(label)} *</legend>
+ if(key!=='food')return `<fieldset class="wide food-checks"><legend>${esc(label)} *</legend>
   <div class="bird-checks">${byName(choices).map(food=>`<label><input type="checkbox" name="${key}" value="${esc(food.id)}" ${selected.includes(food.id)?'checked':''}> ${esc(food.name)}</label>`).join('')}</div></fieldset>`;
+ const cards=byName(choices).map(food=>`<label class="food-card" data-search="${esc(normalizeSpecies(food.name))}"><input type="checkbox" name="${key}" value="${esc(food.id)}" ${selected.includes(food.id)?'checked':''}><span class="picker-check" aria-hidden="true"></span><span class="food-card-text"><span class="food-card-name">${esc(displaySentence(food.name))}</span></span></label>`).join('');
+ return `<div class="wide food-checks food-picker">${formStep(2,'O que foi oferecido?')}<input type="search" class="picker-search" data-food-search placeholder="Buscar alimento" aria-label="Buscar alimento"><div class="bird-checks food-cards" role="group" aria-label="${esc(label)} *">${cards}<p class="picker-empty" data-food-empty hidden>Nenhum alimento encontrado nessa busca.</p></div></div>`;
 }
 function foodSelection(formData,key){
  const selected=foodIds(formData.getAll(key));
@@ -3451,23 +3492,83 @@ function ensureCatalogSeeds(){
 }
 const oldSeedFoods=seedFoods;
 seedFoods=function(){oldSeedFoods();if(!db.food.some(f=>f.id===defaultFoodId)){db.food.push({id:defaultFoodId,name:'MISTURA BALANCEADA PARA PASSERIFORMES SILVESTRES (SPOROPHILA)',category:'OUTROS ALIMENTOS',composition:'Alpiste: 45%\nPainço comum (amarelo): 20%\nPainço verde / milheto miúdo: 10%\nPainço vermelho ou preto: 10%\nSenha: 10%\nPerila branca: 5%',notes:'Composição fornecida pelo usuário; editável no catálogo.',createdAt:new Date().toISOString()});save()}};
+const activityLabels={'LIMPEZA DAS GAIOLAS':'Limpeza das gaiolas','ALIMENTAÇÃO DE SEMENTES':'Alimentação de sementes','ALIMENTAÇÃO DE FRUTAS':'Alimentação de frutas','ALIMENTAÇÃO DE VEGETAIS':'Alimentação de vegetais','ÁGUA BEBEDOURO':'Água do bebedouro','ÁGUA BANHO':'Água do banho'};
+const statusLabels={'PENDENTE':'Pendente','CONCLUÍDA':'Concluída','CANCELADA':'Cancelada'};
+function displayName(value){
+ const text=String(value??'').trim();if(!text)return text;
+ if(text!==text.toUpperCase())return text;
+ return text.toLowerCase().replace(/(^|[\s(\-\/])([a-zà-öø-ÿ])/g,(m,pre,ch)=>pre+ch.toUpperCase());
+}
+function displaySentence(value){
+ const text=String(value??'').trim();if(!text||text!==text.toUpperCase())return text;
+ const lower=text.toLowerCase();
+ return lower.charAt(0).toUpperCase()+lower.slice(1).replace(/\(([a-zà-öø-ÿ])/g,(m,ch)=>'('+ch.toUpperCase());
+}
+function formStep(num,title,count=false){
+ return `<div class="form-step"><span class="step-num">${num}</span><span class="step-title">${esc(title)}</span>${count?'<span class="picker-count" data-bird-count role="status"></span>':''}</div>`;
+}
+function updateBirdCount(form){
+ const count=form.querySelector('[data-bird-count]');if(!count)return;
+ const boxes=[...form.querySelectorAll('input[name="bird"]')];
+ count.textContent=boxes.filter(x=>x.checked).length+' de '+boxes.length+' selecionadas';
+}
+function setupPickers(form){
+ const birdSearch=form.querySelector('[data-bird-search]');
+ if(birdSearch)birdSearch.addEventListener('input',()=>{
+  const term=normalizeSpecies(birdSearch.value);let visible=0;
+  for(const card of form.querySelectorAll('.bird-card')){
+   card.hidden=Boolean(term)&&!card.dataset.search.includes(term);
+   if(!card.hidden)visible++;
+  }
+  const empty=form.querySelector('[data-bird-empty]');if(empty)empty.hidden=visible>0;
+  updateBirdCount(form);
+ });
+ const foodSearch=form.querySelector('[data-food-search]');
+ if(foodSearch)foodSearch.addEventListener('input',()=>{
+  const term=normalizeSpecies(foodSearch.value);let visible=0;
+  for(const card of form.querySelectorAll('.food-card')){
+   card.hidden=Boolean(term)&&!card.dataset.search.includes(term);
+   if(!card.hidden)visible++;
+  }
+  const empty=form.querySelector('[data-food-empty]');if(empty)empty.hidden=visible>0;
+ });
+ updateBirdCount(form);
+}
 const baseFormField=formField;
 formField=function(f,r){const [key,label,type]=f;
- if(type==='activity'){const choices=[...activityChoices];if(r.name&&!choices.includes(r.name))choices.push(r.name);return select(key,label,choices,r.name||'',true)}
+ if(type==='activity'){
+  const choices=[...activityChoices];if(r.name&&!choices.includes(r.name))choices.push(r.name);
+  const chips=choices.map((choice,i)=>`<label class="activity-chip"><input type="radio" name="${key}" value="${esc(choice)}" ${r.name===choice?'checked':''} ${i===0?'required':''}><span>${esc(activityLabels[choice]||displaySentence(choice))}</span></label>`).join('');
+  return `<div class="wide">${formStep(1,'O que vai fazer?')}<div class="activity-chips" role="radiogroup" aria-label="${esc(label)} *">${chips}</div></div>`;
+ }
+ if(editing?.type==='tasks'&&key==='status'&&type==='choices'){
+  const choices=f[3]||['PENDENTE','CONCLUÍDA','CANCELADA'];
+  const options=choices.map(choice=>`<label class="status-option"><input type="radio" name="${key}" value="${esc(choice)}" ${r[key]===choice?'checked':''}><span>${esc(statusLabels[choice]||displaySentence(choice))}</span></label>`).join('');
+  return `<div><label>${esc(label)}</label><div class="status-segment" role="radiogroup" aria-label="${esc(label)}">${options}</div></div>`;
+ }
  if(type==='foodsMulti')return foodChecks(key,label,r[key]??defaultFoodId);
  if(type==='birdsMulti'){
-  const ids=birdIds(r[key]), isManejo=editing?.type==='tasks';
+  const ids=birdIds(r[key]), isManejo=editing?.type==='tasks', isTrips=editing?.type==='trips';
   const active=byBirdName(db.birds.filter(b=>!isManejo||!birdOutOfPlantel(b)));
   const historical=ids.filter(ref=>!active.some(b=>b.id===ref));
-  const option=(ref,label,history=false)=>`<label><input type="checkbox" name="${key}" value="${esc(ref)}" ${ids.includes(ref)?'checked':''} ${history?'data-historical-bird':''}> ${esc(label)}</label>`;
-  const options=active.map(b=>option(b.id,birdName(b)+' · '+(b.ring||'SEM ANILHA'))).join('');
+  const card=(ref,name,sub,history=false)=>`<label class="bird-card" data-search="${esc(normalizeSpecies(name+' '+sub))}"><input type="checkbox" name="${key}" value="${esc(ref)}" ${ids.includes(ref)?'checked':''} ${history?'data-historical-bird':''}><span class="bird-initial" aria-hidden="true">${esc((displayName(name).trim()[0]||'?').toUpperCase())}</span><span class="bird-card-text"><span class="bird-card-name">${esc(displayName(name))}</span><span class="bird-card-sub">${esc(sub)}</span></span><span class="picker-check" aria-hidden="true"></span></label>`;
+  const options=active.map(b=>card(b.id,birdName(b),b.ring||'Sem anilha')).join('');
   const history=historical.map(ref=>{
    const bird=findBird(ref);
-   return option(ref,bird?birdName(bird)+' · Fora do plantel':'Registro legado não localizado: '+ref,isManejo);
+   return bird?card(ref,birdName(bird),(bird.ring||'Sem anilha')+' · Fora do plantel',isManejo)
+    :card(ref,'Registro legado não localizado',String(ref),isManejo);
   }).join('');
   const bulk=isManejo&&!active.length?'<p class="muted">Nenhuma ave ativa no plantel.</p>':
-   `<label><input type="checkbox" data-all-birds> ${isManejo?'Marcar todas as aves ativas':'Selecionar todas as aves'}</label>`;
-  return `<div class="wide"><div id="f_${key}_group">${esc(label)}</div><div class="bird-checks" role="group" aria-labelledby="f_${key}_group">${bulk}${options}${history}</div></div>`;
+   `<label class="bird-all"><input type="checkbox" data-all-birds><span class="picker-all-text">${isManejo?'Todas as aves ativas':'Selecionar todas as aves'}</span><span class="picker-switch" aria-hidden="true"></span></label>`;
+  const step=isManejo?formStep(2,'Quais aves?',true):editing?.type==='feedings'?formStep(1,'Quais aves?',true):'';
+  const head=step?`<div id="f_${key}_group" hidden>${esc(label)}</div>${step}`
+   :`<div class="picker-head"><div id="f_${key}_group">${esc(label)}</div>${isTrips?'':'<span class="picker-count" data-bird-count role="status"></span>'}</div>`;
+  const search=isTrips?'':`<input type="search" class="picker-search" data-bird-search placeholder="Buscar ave pelo nome ou anilha" aria-label="Buscar ave pelo nome ou anilha">`;
+  return `<div class="wide">${head}${search}<div class="bird-checks bird-picker" role="group" aria-labelledby="f_${key}_group">${bulk}${options}${history}<p class="picker-empty" data-bird-empty hidden>Nenhuma ave encontrada nessa busca.</p></div></div>`;
+ }
+ if(key==='date'&&(editing?.type==='tasks'||editing?.type==='feedings')){
+  const step=editing.type==='tasks'?formStep(3,'Quando?'):formStep(3,'Período');
+  return `<div class="wide">${step}</div>`+baseFormField(f,{...r});
  }
  if(type==='brDate')return `<div><label for="f_${key}">${label}</label><div class="date-dual"><input id="f_${key}" name="${key}" data-br-date type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" value="${r[key]?esc(fmtDate(r[key])):''}" aria-label="Data da separação dos pais em DD/MM/AAAA"><input type="date" data-date-picker="${key}" value="${esc(r[key]||'')}" aria-label="Selecionar data da separação no calendário"></div><div class="helper">Opcional. Deixe em branco enquanto estiver com os pais.</div></div>`;
  if((key==='male'||key==='female')&&r.male&&r.female&&externalPair(r)){
@@ -3490,6 +3591,7 @@ openForm=function(type,record=null){
   if(lastBirds.length)form.querySelector('.bird-checks').insertAdjacentHTML('beforebegin','<button type="button" class="btn secondary small" data-reuse-feeding-birds>Usar aves do último registro</button>');
   form.querySelector('[data-reuse-feeding-birds]')?.addEventListener('click',()=>{
    for(const box of form.querySelectorAll('[name="bird"]'))box.checked=lastBirds.includes(box.value);
+   refreshForm(form);
   });
  }
  if(type==='seasons'&&record&&!record.couple){form.elements.couple.required=false;form.elements.couple.insertAdjacentHTML('afterend','<div class="helper">Temporada antiga: pode manter o casal em branco para preservar os vínculos de suas tentativas.</div>')}
@@ -3499,7 +3601,7 @@ openForm=function(type,record=null){
   if(type==='chicks'&&record?.couple&&!record.egg&&!record.nest){const box=document.createElement('div');box.className='wide';box.innerHTML=`<label>Casal de origem (registro legado)</label>${makeSelect('couple',record.couple)}`;form.querySelector('.form-grid').append(box)}
  }
  if(['seasons','attempts','nests','eggs','chicks'].includes(type))form.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info lineage-summary" id="lineageSummary" aria-live="polite" style="white-space:pre-line"></div>');
- if(type==='feedings')form.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info" id="foodSummary" style="white-space:pre-line"></div>');
+ if(type==='feedings'){(form.querySelector('.food-picker')||form.querySelector('.form-grid')).insertAdjacentHTML(form.querySelector('.food-picker')?'afterend':'beforeend','<div class="wide notice info" id="foodSummary" style="white-space:pre-line"></div>')}
  // Preserve a legacy invalid parent visibly so editing never silently erases it.
  if(type==='birds')for(const key of ['father','mother']){const value=record?.[key];if(value){const el=form.elements[key],b=findBird(value);if(!el.value){const opt=new Option((b?birdName(b):value)+' — REVISAR CADASTRO',b?.id||value,true,true);el.add(opt)}}}
  if(type==='birds')setupBirdCageField(form,record);
@@ -3508,6 +3610,7 @@ openForm=function(type,record=null){
   '<div class="form-grid wide" data-new-nest-dates hidden></div>');
  refreshForm(form,true);
  if(type==='chicks')setupChickRingField(form,record);
+ setupPickers(form);
 };
 function refreshForm(form,initial=false){
  const type=form.dataset.type;const val=k=>form.elements.namedItem(k)?.value||'';
@@ -3535,11 +3638,12 @@ function refreshForm(form,initial=false){
     const food=getRecord('food',key);
     if(!food)return '';
     const details=food.composition||food.notes;
-    return `<div><strong>${esc(food.name)}</strong>${key===defaultFoodId?mixCalculator(food):details?'\n'+esc(details):''}</div>`;
+    return `<div><strong>${esc(displaySentence(food.name))}</strong>${key===defaultFoodId?mixCalculator(food):details?'\n'+esc(details):''}</div>`;
    }).join('')||'Selecione pelo menos um alimento.';
   }
  }
  const all=form.querySelector('[data-all-birds]');if(all){const boxes=[...form.querySelectorAll('input[name="bird"]:not([data-historical-bird])')];all.checked=boxes.length>0&&boxes.every(x=>x.checked);all.indeterminate=boxes.some(x=>x.checked)&&!all.checked}
+ updateBirdCount(form);
 }
 function parseBRDate(v){if(!v)return '';if(/^\d{8}$/.test(v))v=v.replace(/^(\d{2})(\d{2})(\d{4})$/,'$1/$2/$3');const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);if(!m)return null;const iso=m[3]+'-'+m[2]+'-'+m[1],d=new Date(iso+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===iso?iso:null}
 function readValues(form,type){const fd=new FormData(form),values={};for(const [key,value]of fd){const el=form.elements.namedItem(key);if(referenceCollections[key])values[key]=getRecord(referenceCollections[key],value)?.id||value;else if(el?.dataset.brDate!==undefined){const parsed=parseBRDate(value);if(parsed===null){formFeedback(form,'Informe uma data válida no formato DD/MM/AAAA.');return null}values[key]=parsed}else values[key]=el?.dataset.stockDecimal?stockDecimal(value):el?.type==='number'?Number(value||0):['date','time'].includes(el?.type)?value:key==='ring'?value.trim():upper(value.trim())}
@@ -3657,10 +3761,10 @@ openForm=function(type,r=null){openPrevious(type,r);const f=document.getElementB
   interval.disabled=duration.disabled=days===null;
   interval.parentElement.hidden=duration.parentElement.hidden=days===null;
  }
- activity.addEventListener('change',setDefaultInterval);
+ [...activity].forEach(el=>el.addEventListener('change',setDefaultInterval));
  interval.addEventListener('input',()=>taskSummary(f));
  setDefaultInterval();
- }f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info" id="seriesSummary"></div>');if(r?.seriesId)f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide"><label>Aplicar edição</label><select name="seriesScope"><option value="one">Somente esta ocorrência</option><option value="future">Esta e as próximas pendentes da série</option></select><div class="helper">Para mudar a data ou atividade de toda a série, cancele as próximas e crie uma nova série.</div></div>');f.addEventListener('change',()=>taskSummary(f));taskSummary(f)}if(type==='health'){f.querySelector('[data-all-birds]').parentElement.lastChild.textContent=' Marcar todas as aves cadastradas';f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info">Categorias de registro do usuário. Não geram doses, prescrições ou suplementação automática.</div>')}};
+ }f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info" id="seriesSummary"></div>');if(r?.seriesId)f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide"><label>Aplicar edição</label><select name="seriesScope"><option value="one">Somente esta ocorrência</option><option value="future">Esta e as próximas pendentes da série</option></select><div class="helper">Para mudar a data ou atividade de toda a série, cancele as próximas e crie uma nova série.</div></div>');f.addEventListener('change',()=>taskSummary(f));taskSummary(f)}if(type==='health'){f.querySelector('[data-all-birds]').parentElement.querySelector('.picker-all-text').textContent='Todas as aves cadastradas';f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info">Categorias de registro do usuário. Não geram doses, prescrições ou suplementação automática.</div>')}};
 const submitPrevious=submitRecord;
 submitRecord=function(f){const type=f.dataset.type;if(type==='health'&&!new FormData(f).getAll('bird').length)return toast('SELECIONE AO MENOS UMA AVE.');if(type!=='tasks')return submitPrevious(f);const v=readValues(f,type);if(!v)return;const old=editing?.id?getRecord('tasks',editing.id):null;
 const historical=new Set(birdIds(old?.bird));
