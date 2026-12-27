@@ -95,13 +95,27 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .record-bird-row span{overflow-wrap:anywhere}
 .record-bird-row small{display:block}
 .record-bird-row .btn{min-width:44px;flex:none}
+.record-bird-picker--routine{padding:0;border:0;background:transparent}
+.record-bird-picker--routine #f_bird_group{font-weight:inherit;margin-bottom:0}
+.routine-bird-selection{padding:12px;border:1px solid var(--border,#bdb8ae);border-radius:10px}
+.record-bird-picker--routine [data-picker-selected]{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.record-bird-picker--routine [data-picker-selected]:not(:empty){margin-top:10px}
+.record-bird-picker--routine .record-bird-row{
+ min-width:0;max-width:100%;padding:6px 6px 6px 12px;
+ border:1px solid var(--border,#bdb8ae);border-radius:8px;background:var(--surface-tint)
+}
+.record-bird-picker--routine .record-bird-row .btn{background:transparent;color:var(--accent);font-size:1.25rem}
+@media(max-width:480px){
+ .record-bird-picker--routine .record-bird-row{flex:1 1 100%}
+}
+
 .record-bird-options{padding-top:10px}
 .record-bird-options .bird-checks,#recordForm[data-type="feedings"] .bird-checks{max-height:none;overflow:visible}
 .record-bird-options .bird-checks label,#recordForm[data-type="feedings"] .bird-checks label{min-height:44px;align-items:center;overflow-wrap:anywhere}
 .record-bird-options [hidden]{display:none!important}
 .feeding-mix-details summary{min-height:44px;cursor:pointer;padding-block:10px;font-weight:700;color:var(--accent)}
 @media(max-width:520px){
- #recordForm:is([data-type="tasks"],[data-type="feedings"]) .form-grid{grid-template-columns:minmax(0,1fr)}
+ #recordForm[data-type="feedings"] .form-grid{grid-template-columns:minmax(0,1fr)}
 }
 </style><style id="species-photo-extra">.plantel-photo-name{display:flex;align-items:center;gap:10px;min-width:160px}.plantel-species-photo{width:46px;height:46px;object-fit:cover;border-radius:9px;background:var(--surface-tint);flex-shrink:0}.tree-species-photo{display:block;width:78px;height:66px;object-fit:cover;border-radius:9px;margin:0 auto 8px;background:var(--surface-tint)}</style><style>
 .cloud-overlay{position:fixed;inset:0;background:var(--dialog-scrim);display:flex;justify-content:center;align-items:center;padding:16px;z-index:101}
@@ -2932,7 +2946,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v107 · Manejo e alimentação</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v108 · Seleção de aves no manejo</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -3531,8 +3545,9 @@ function setupRecordBirdPicker(form,type){
  const list=form.querySelector('.bird-checks');
  const field=list.parentElement;
  const heading=field.querySelector('#f_bird_group');
- heading.textContent=type==='tasks'?'Aves relacionadas':'Aves';
+ heading.textContent=type==='tasks'?'Ave relacionada':'Aves';
  field.classList.add('record-bird-picker');
+ if(type==='tasks')field.classList.add('record-bird-picker--routine');
  list.insertAdjacentHTML('beforebegin',`<div class="record-bird-overview">
   <span data-picker-count role="status"></span>
   <button type="button" class="btn secondary" data-picker-toggle aria-expanded="false" aria-controls="recordBirdOptions">Selecionar aves</button>
@@ -3545,6 +3560,13 @@ function setupRecordBirdPicker(form,type){
  options.append(list);
  const reuse=field.querySelector('[data-reuse-feeding-birds]');
  if(reuse)field.append(reuse);
+ if(type==='tasks'){
+  const selection=document.createElement('div');
+  selection.className='routine-bird-selection';
+  heading.after(selection);
+  selection.append(field.querySelector('.record-bird-overview'),field.querySelector('[data-picker-selected]'),options);
+ }
+
  const search=field.querySelector('#recordBirdSearch');
  const toggle=field.querySelector('[data-picker-toggle]');
  const summary=field.querySelector('[data-picker-selected]');
