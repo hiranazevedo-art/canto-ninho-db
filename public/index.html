@@ -580,6 +580,11 @@ header.topbar .cloud-status{max-width:118px}
 .content[data-view=home] .hero>div:first-child{width:auto;min-width:0;align-self:center;padding:clamp(18px,4vw,44px)}
 .content[data-view=home] .hero h2{font-size:clamp(35px,5vw,62px);line-height:1.04;overflow-wrap:anywhere}
 .content[data-view=home] .hero-photo{position:relative;inset:auto;width:100%;height:100%;min-height:205px;max-height:325px;object-fit:cover;object-position:center;mask-image:none;-webkit-mask-image:none}
+/* Keep the entire bird visible when a wide banner would cut the catalog photograph. */
+.content[data-view=home] .hero-photo.hero-photo-full{
+ object-fit:contain;object-position:center;background:var(--banner-beige)
+}
+.content[data-view=home] .hero-photo.hero-photo-upper{object-position:center top}
 .content[data-view=home] .home-profile{padding:14px 18px}
 .content[data-view=home] .home-profile dl{margin:8px 0}
 .content[data-view=home] .home-profile .actions{margin-top:8px}
@@ -2969,7 +2974,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v115 · Fotos do catálogo ornamental</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v116 · Enquadramento das fotos no banner</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -4435,10 +4440,31 @@ function homeProfile(){
   ${!db.birds.length?'<button type="button" class="btn secondary" data-page="settings">Abrir configurações de backup</button>':''}
   </div>`:''}</section>`;
 }
+const speciesBannerFraming={
+ 'taeniopygia guttata':'hero-photo-full',
+ 'spinus cucullatus':'hero-photo-full',
+ 'nymphicus hollandicus':'hero-photo-full',
+ 'psittacula krameri':'hero-photo-full',
+ 'melopsittacus undulatus':'hero-photo-full',
+ 'chloebia gouldiae':'hero-photo-upper',
+ 'amadina fasciata':'hero-photo-upper',
+ 'bathilda ruficauda':'hero-photo-upper',
+ 'agapornis roseicollis':'hero-photo-upper',
+ 'bolborhynchus lineola':'hero-photo-upper',
+ 'poephila personata':'hero-photo-upper',
+ 'serinus canaria':'hero-photo-upper',
+ 'stagonopleura guttata':'hero-photo-upper'
+};
 home=function(){
  const species=speciesById(db.settings.speciesFeatured);
  let html=originalHomeView();
- if(species)html=html.replace(/<img class="hero-photo"[^>]*>/,speciesPhotoImg(species,'hero-photo',customSpeciesPhoto(species),'eager','speciesHeroImage'));
+ if(species){
+  const custom=customSpeciesPhoto(species);
+  const framing=custom?'':speciesBannerFraming[species.id]||'';
+  const classes=framing?'hero-photo '+framing:'hero-photo';
+  html=html.replace(/<img class="hero-photo"[^>]*>/,
+   speciesPhotoImg(species,classes,custom,'eager','speciesHeroImage'));
+ }
  if(!db.settings.setupComplete&&db.settings.name==='MEU CRIADOURO'){
   html=html.replace('<h2>MEU CRIADOURO</h2>','<h2>Canto &amp; Ninho</h2>');
  }
