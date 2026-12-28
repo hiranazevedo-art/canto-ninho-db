@@ -175,6 +175,24 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
  header.topbar .home-greeting{font-size:clamp(14px,4.2vw,18px)}
 }
 .chick-ring-countdown{display:block;margin-top:4px}
+.chick-ring-identity{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px;border-radius:10px;background:var(--surface-tint)}
+.chick-ring-identity span{font-size:.85rem}
+.chick-ring-fields{display:grid;gap:12px}
+.chick-ring-fields label{display:block;font-weight:700;margin-bottom:5px}
+.chick-ring-fields input,.chick-ring-fields select{width:100%;min-width:0;min-height:44px}
+.chick-ring-fields .helper{margin:5px 0 0}
+.chick-ring-fields [hidden]{display:none!important}
+
+.chick-ring-dialog .chick-ring-identity{margin:0 0 16px;padding:12px 15px;column-gap:14px}
+.chick-ring-dialog .chick-ring-identity strong{color:var(--accent)}
+.chick-ring-dialog .chick-ring-identity span{border-inline-start:1px solid var(--accent);padding-inline-start:14px}
+.chick-ring-dialog .chick-ring-fields{gap:16px}
+.chick-ring-dialog .chick-ring-fields input,.chick-ring-dialog .chick-ring-fields select{border:1px solid var(--control-border);border-radius:9px;padding:9px 12px}
+.chick-ring-dialog .chick-ring-fields input[readonly]{background:var(--surface-tint);color:var(--text)}
+.chick-ring-dialog .modal-foot .btn{min-height:44px}
+@media(max-width:420px){
+ .chick-ring-dialog .chick-ring-identity span{border:0;padding:0;flex-basis:100%}
+}
 </style><style id="species-photo-extra">.plantel-photo-name{display:flex;align-items:center;gap:10px;min-width:160px}.plantel-species-photo{width:46px;height:46px;object-fit:cover;border-radius:9px;background:var(--surface-tint);flex-shrink:0}.tree-species-photo{display:block;width:78px;height:66px;object-fit:cover;border-radius:9px;margin:0 auto 8px;background:var(--surface-tint)}</style><style>
 .cloud-overlay{position:fixed;inset:0;background:var(--dialog-scrim);display:flex;justify-content:center;align-items:center;padding:16px;z-index:101}
 .cloud-panel{background:#fff;border-radius:18px;padding:25px;width:min(460px,100%);max-height:95vh;overflow-y:auto;box-shadow:0 25px 70px #0005}
@@ -2221,15 +2239,40 @@ function openQuickChick(chickId,field){
  const ring=field==='ring';
  if(ring&&chick.stockRingId){const item=getRecord('rings',chick.stockRingId);return item?openRingRecord(item):toast('Anilha de estoque não localizada.');}
  modal(ring?'Anilha do filhote':'Separação do filhote',`<form id="quickChickForm">
-  <p><strong>${esc(chick.name)}</strong></p>
-  ${input('fieldValue',ring?'Código de anilha':'Data da separação',ring?'text':'date',chick[field]||(ring?'':today()))}
-  ${ring?`<div><label for="quickStockRing">${db.settings.dualRings?'Selecionar anilha SisPass do estoque':'Selecionar anilha do estoque'}</label>
-   <select class="field" id="quickStockRing" name="stockRingId">${chickRingOptions(chick)}</select></div>
-   ${input('usedAt','Data da utilização','date',today())}`:''}
-  <p class="helper">${ring?'Deixe em branco para remover o código desta ficha.':'Deixe em branco para retirar a separação, preservando o histórico.'}</p>
+  <p class="${ring?'chick-ring-identity':''}"><strong>${esc(chick.name)}</strong>${ring&&chick.date?`<span>Nascimento: ${fmtDate(chick.date)}</span>`:''}</p>
+  ${ring?`<div class="chick-ring-fields">
+   <div><label for="quickStockRing">${db.settings.dualRings?'Anilha SisPass do estoque':'Anilha do estoque'}</label>
+   <select class="field" id="quickStockRing" name="stockRingId">${chickRingOptions(chick)}</select>
+   <p class="helper">Ao selecionar uma anilha, o app preenche o código automaticamente.</p></div>
+   <div><label for="f_fieldValue">Código gravado na anilha</label>
+   <input id="f_fieldValue" name="fieldValue" type="text" value="${esc(chick.ring||'')}" aria-describedby="quickRingHelp">
+   <p class="helper" id="quickRingHelp">Digite o código completo gravado na anilha, incluindo letras e números. Exemplo fictício: HMA 001 2026.</p>
+   ${chick.ring?'<p class="helper" data-manual-ring-removal>Para retirar o código desta ficha, apague o conteúdo do campo e salve.</p>':''}</div>
+   <div data-stock-ring-date hidden>${input('usedAt','Data em que anilhou','date',today(),false,'disabled')}</div>
+  </div>`:`${input('fieldValue','Data da separação','date',chick[field]||today())}
+  <p class="helper">Deixe em branco para retirar a separação, preservando o histórico.</p>`}
   <p class="form-feedback" role="alert" hidden></p>
-  <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button><button type="submit" class="btn">Salvar registro</button></div></form>`);
+  <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button><button type="submit" class="btn">Salvar registro</button></div></form>`,ring?'chick-ring-dialog':'');
  const form=document.getElementById('quickChickForm');
+ if(ring){
+  const {stockRingId,fieldValue,usedAt}=form.elements;
+  const dateField=form.querySelector('[data-stock-ring-date]');
+  const help=form.querySelector('#quickRingHelp');
+  const remove=form.querySelector('[data-manual-ring-removal]');
+  const manualHelp=help.textContent;
+  let manualCode=fieldValue.value;
+  stockRingId.addEventListener('change',()=>{
+   if(!fieldValue.readOnly)manualCode=fieldValue.value;
+   const item=stockRingId.value?getRecord('rings',stockRingId.value):null;
+   fieldValue.readOnly=Boolean(item);
+   fieldValue.value=item?.code||manualCode;
+   dateField.hidden=usedAt.disabled=!item;
+   usedAt.required=Boolean(item);
+   help.textContent=item?'Código preenchido a partir da anilha do estoque.':manualHelp;
+   if(remove)remove.hidden=Boolean(item);
+  });
+ }
+
  form.onsubmit=event=>{
   event.preventDefault();
   const selected=form.elements.stockRingId?.value;
@@ -3026,7 +3069,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v121 · Contagem para anilhamento</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v123 · Tela de anilha do filhote</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
