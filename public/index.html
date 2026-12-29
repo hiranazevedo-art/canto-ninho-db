@@ -2280,6 +2280,7 @@ function openChickStockRings(chick){
   const choices=[[stockRingId?.value,false],[creatorStockRingId?.value,true]].filter(([key])=>key);
   if(!choices.length&&(plantelBirdForChick(current)||!current.stockRingId&&!current.creatorStockRingId))
    return formFeedback(form,'Selecione pelo menos uma anilha do estoque.');
+  const hadPlantelBird=Boolean(plantelBirdForChick(current));
   const error=commitManagement('chicks','ANILHAR COM ESTOQUE',current,()=>{
    for(const [key,creator] of choices){
     if(creator?current.creatorStockRingId:current.stockRingId)throw Error('O filhote já tem uma anilha vinculada desse tipo.');
@@ -2289,7 +2290,8 @@ function openChickStockRings(chick){
    const issue=syncChickWithPlantel(current);
    if(issue)throw Error(issue);
   });
-  if(error)formFeedback(form,error);
+  if(error)return formFeedback(form,error);
+  if(!hadPlantelBird)resetPlantelView();
  };
 }
 function openPairRing(coupleId){
@@ -3024,7 +3026,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v129 · Vínculo do filhote ao Plantel</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v130 · Visibilidade do filhote no Plantel</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -3354,7 +3356,9 @@ if(type==='birds'){
 }
 const managementIssue=syncCore.managementIssues(JSON.parse(beforeChange),db)[0];
 if(managementIssue){db=JSON.parse(beforeChange);return formFeedback(form,managementIssue.label);}
-if(!persist(type,old?'EDITAR':'CRIAR',updated)){db=JSON.parse(beforeChange);return formFeedback(form,'Não foi possível salvar. O preenchimento foi preservado.')}closeModal();render();toast('REGISTRO SALVO COM SUCESSO.')}
+if(!persist(type,old?'EDITAR':'CRIAR',updated)){db=JSON.parse(beforeChange);return formFeedback(form,'Não foi possível salvar. O preenchimento foi preservado.')}
+if(type==='chicks'&&updated.plantelBirdId&&!JSON.parse(beforeChange).birds.some(bird=>sameId(bird.id,updated.plantelBirdId)))resetPlantelView();
+closeModal();render();toast('REGISTRO SALVO COM SUCESSO.')}
 function openCoupleChange(couple, closing=false){
  const title=closing?'Encerrar casal':'Excluir casal';
  const label=esc(pairLabel(couple));
@@ -6984,7 +6988,7 @@ function nestChickCard(nest,chick){
   chick.ring||chick.creatorStockRingId?'Anilhado':'Eclodido';
  return `<li class="chick-card">
    <div class="egg-card-head chick-card-head"><strong>${name}</strong>
-   ${bird?`<button type="button" class="tag egg-card-status chick-plantel-link" data-profile-bird="${esc(bird.id)}" aria-label="Abrir ficha da ave · ${name}">${status}</button>`:`<span class="tag egg-card-status">${status}</span>`}</div>
+   ${bird?`<button type="button" class="tag egg-card-status chick-plantel-link" data-show-chick-in-plantel="${esc(bird.id)}" aria-label="Encontrar ave no Plantel · ${name}">${status}</button>`:`<span class="tag egg-card-status">${status}</span>`}</div>
    <dl class="egg-card-dates">${nestDateField('Data da postura',egg?.date||'')}
    ${nestDateField('Data da eclosão',chick.date,true)}</dl>
    ${chick.separatedAt?`<p class="chick-separation-note"><span aria-hidden="true">✓</span> <strong>Separado dos pais em ${fmtDate(chick.separatedAt)}</strong></p>`:''}
@@ -7072,6 +7076,17 @@ document.addEventListener('change',event=>{
 let birdView='cards';
 const plantelFilters=[['all','Todos'],['male','Machos'],['female','Fêmeas'],['chick','Filhotes'],['molt','Em muda']];
 let plantelFilter='all';
+function resetPlantelView(search='',mode='birdsActive'){
+ plantelFilter='all';
+ pagePositions.set('birds',{query:search,filteredMode:mode,top:0});
+ if(page==='birds'){query=search;filteredMode=mode;}
+}
+function showChickInPlantel(birdId){
+ const bird=findBird(birdId);
+ if(!bird)return toast('A ficha da ave não foi encontrada.');
+ resetPlantelView(bird.ring||bird.name||'',bird.exit?'birdsOut':birdOutside(bird.id)?'birdsSold':'birdsActive');
+ go('birds');
+}
 const birdProfileTabs=[['data','Dados'],['pedigree','Genealogia'],['care','Manejo'],['song','Canto'],['molt','Muda de penas']];
 function birdSpeciesLabel(bird){
  const scientific=normalizeSpecies(bird.scientific);
@@ -8142,6 +8157,7 @@ document.addEventListener('click',event=>{
   document.querySelector(`[data-plantel-filter="${plantelFilter}"]`)?.focus();
  }
  if(data.songBird){const bird=findBird(data.songBird);if(bird)return openSongMarker(bird);}
+ if(data.showChickInPlantel)showChickInPlantel(data.showChickInPlantel);
  if(data.profileBird)openBirdProfile(data.profileBird,data.profileSection||'data',Boolean(data.profileSection));
  if(button.hasAttribute('data-open-badges')||data.birdBadge)openBirdBadges(data.birdBadge);
  if(data.birdPdf||data.pedigreePdf){
