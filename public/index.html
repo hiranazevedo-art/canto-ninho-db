@@ -206,6 +206,11 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 .chick-ring-summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 0}
 .chick-separation-note{margin:0;padding:8px 10px;background:var(--surface-tint);color:var(--accent);border-radius:8px}
 .chick-plantel-link{border:0;cursor:pointer}
+.born-bird-identity{padding:12px;border:1px solid var(--line);border-radius:10px}
+.born-bird-identity h4{margin:0 0 10px}
+.born-bird-identity dl{margin:0}
+.born-bird-identity dt{font-weight:700}
+.born-bird-identity dd{margin:2px 0 0;overflow-wrap:anywhere}
 </style><style id="species-photo-extra">.plantel-photo-name{display:flex;align-items:center;gap:10px;min-width:160px}.plantel-species-photo{width:46px;height:46px;object-fit:cover;border-radius:9px;background:var(--surface-tint);flex-shrink:0}.tree-species-photo{display:block;width:78px;height:66px;object-fit:cover;border-radius:9px;margin:0 auto 8px;background:var(--surface-tint)}</style><style>
 .cloud-overlay{position:fixed;inset:0;background:var(--dialog-scrim);display:flex;justify-content:center;align-items:center;padding:16px;z-index:101}
 .cloud-panel{background:#fff;border-radius:18px;padding:25px;width:min(460px,100%);max-height:95vh;overflow-y:auto;box-shadow:0 25px 70px #0005}
@@ -3026,7 +3031,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v131 · Nome do filhote no Plantel</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v132 · Origem da ave no Plantel</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -3293,7 +3298,8 @@ if(type==='chicks'){
 }
 const cage=type==='birds'&&form.elements.birdCage?planBirdCage(updated,form.elements.birdCage.value):null;
 if(cage?.error)return formFeedback(form,cage.error);
-const parents=type==='birds'?prepareParents(updated,readParentFields(form)):{pending:[]};
+const bornHere=type==='birds'&&chickForPlantelBird(old);
+const parents=type==='birds'&&!bornHere?prepareParents(updated,readParentFields(form)):{pending:[]};
 if(parents.error)return formFeedback(form,parents.error);
 if(type==='birds'&&old?.sourceChick){
  const chick=getRecord('chicks',old.sourceChick);
@@ -3302,7 +3308,7 @@ if(type==='birds'&&old?.sourceChick){
 }
 const err=validateFacilityChange(type,updated,old)||validateIntegrated(type,updated,old,parents.pending)||validate(type,updated,old?.id,parents.pending);if(err)return formFeedback(form,err);if(type==='chicks'&&old&&old.separatedAt!==updated.separatedAt){updated.separationHistory=[...(old.separationHistory||[]),{at:new Date().toISOString(),from:old.separatedAt||'',to:updated.separatedAt||''}]}if(type==='couples'){const warning=related(updated.male,updated.female);if(warning&&!confirm(warning+'\n\nDESEJA REGISTRAR O CASAL MESMO ASSIM?'))return}
 const expenseDate=type==='birds'?updated.acquisitionDate:updated.date;
-const hasExpense=type==='expenses'||(type==='birds'&&updated.acquisitionValue>0)||(['stock','movements'].includes(type)&&stockExpenseValue(type,updated)>0);
+const hasExpense=type==='expenses'||(type==='birds'&&!bornHere&&updated.acquisitionValue>0)||(['stock','movements'].includes(type)&&stockExpenseValue(type,updated)>0);
 if(hasExpense){
  updated.expenseStatus=updated.expenseStatus===expenseOpen?expenseOpen:expensePaid;
  if(updated.expenseStatus===expenseOpen)updated.expensePaidDate='';
@@ -3311,7 +3317,7 @@ if(hasExpense){
  }
 }
 let linkedExpense;
-if(type==='birds'){
+if(type==='birds'&&!bornHere){
  const error=birdAcquisitionError(updated);
  if(error)return formFeedback(form,error);
  linkedExpense=db.expenses.find(e=>e.birdAcquisitionId===updated.id);
@@ -3359,7 +3365,7 @@ if(type==='birds'){
  }
  const chick=getRecord('chicks',updated.sourceChick);
  if(chick&&sameId(chick.plantelBirdId,updated.id)&&!chick.stockRingId&&!chick.creatorStockRingId)chick.ring=updated.ring;
- updateBirdAcquisitionExpense(updated,linkedExpense);
+ if(!bornHere)updateBirdAcquisitionExpense(updated,linkedExpense);
 }
 const managementIssue=syncCore.managementIssues(JSON.parse(beforeChange),db)[0];
 if(managementIssue){db=JSON.parse(beforeChange);return formFeedback(form,managementIssue.label);}
@@ -4005,8 +4011,40 @@ function autoIbamaPreview(text){ibamaSourceRows=parseIbamaRows(text);if(!ibamaSo
 
 // Cadastro ampliado e importação estruturada.
 const birdExtraFields=[['birthDate','Data de nascimento'],['ringType','Tipo de anilha'],['ringDiameter','Diâmetro da anilha']];
+function chickForPlantelBird(bird){
+ if(!bird)return null;
+ return getRecord('chicks',bird.sourceChick)||db.chicks.find(chick=>sameId(chick.plantelBirdId,bird.id))||null;
+}
+function chickPlantelOrigin(chick,bird={}){
+ const egg=getRecord('eggs',chick.egg);
+ const stock=getRecord('rings',chick.stockRingId)||(!chick.ring?getRecord('rings',chick.creatorStockRingId):null);
+ return {
+  birthDate:egg?.hatchedAt||chick.date||bird.birthDate||'',
+  ringDiameter:stock?.diameter||chick.ringDiameter||bird.ringDiameter||''
+ };
+}
+function setupBornBirdIdentity(form,bird,chick){
+ const grid=form.querySelector('.form-grid');
+ for(const key of ['ring','scientific','father','mother']){
+  const field=form.elements.namedItem(key);
+  if(!field)continue;
+  const group=Array.from(grid.children).find(child=>child.contains(field));
+  if(group)group.remove();
+  else field.disabled=true;
+ }
+ for(const region of grid.querySelectorAll('[data-parent-fields]'))region.remove();
+ const origin=chickPlantelOrigin(chick,bird);
+ const rows=[
+  ['Código de anilha',bird.ring],['Nome científico',bird.scientific],
+  ['Pai',bird.father?birdName(findAncestor(bird.father)):''],['Mãe',bird.mother?birdName(findAncestor(bird.mother)):''],
+  ['Data de nascimento',origin.birthDate?fmtDate(origin.birthDate):''],['Diâmetro da anilha',origin.ringDiameter]
+ ];
+ grid.insertAdjacentHTML('beforeend',`<section class="wide born-bird-identity"><h4>Identificação e origem</h4>
+  <dl class="form-grid">${rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value||'—')}</dd></div>`).join('')}</dl></section>`);
+ form.querySelector('.notice').textContent='A data de nascimento vem da Reprodução e o diâmetro vem do cadastro da anilha vinculada.';
+}
 const openBeforeExpansion=openForm;
-openForm=function(type,record=null){openBeforeExpansion(type,record);if(type!=='birds')return;const form=document.getElementById('recordForm');const label=form.elements.ring.parentElement.querySelector('label');if(label)label.textContent='Código de anilha';form.querySelector('.notice').textContent='Confira a identificação e os dados da anilha. Campos ausentes podem permanecer vazios.';for(const [k,l]of birdExtraFields){const value=record?.[k]||record?.sourceMetadata?.[k]||'';form.querySelector('.form-grid').insertAdjacentHTML('beforeend',k==='birthDate'?`<div><label for="birdBirthText">${l}</label><div class="date-dual"><input id="birdBirthText" name="birthDate" aria-describedby="birdBirthHelp" data-bird-birth placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric" value="${esc(value?fmtDate(value):'')}"><input type="date" data-bird-birth-picker value="${esc(value)}" aria-label="Selecionar nascimento no calendário"></div><small class="helper" id="birdBirthHelp">Use o calendário ou digite os 8 números, como 19052024.</small></div>`:input(k,l,'text',value))}if(record?.sourceMetadata)form.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide helper">Dados de origem sugeridos apenas nos campos vazios. Confira antes de salvar.</div>');
+openForm=function(type,record=null){openBeforeExpansion(type,record);if(type!=='birds')return;const form=document.getElementById('recordForm');const chick=chickForPlantelBird(record);if(chick){setupBornBirdIdentity(form,record,chick);return;}const label=form.elements.ring.parentElement.querySelector('label');if(label)label.textContent='Código de anilha';form.querySelector('.notice').textContent='Confira a identificação e os dados da anilha. Campos ausentes podem permanecer vazios.';for(const [k,l]of birdExtraFields){const value=record?.[k]||record?.sourceMetadata?.[k]||'';form.querySelector('.form-grid').insertAdjacentHTML('beforeend',k==='birthDate'?`<div><label for="birdBirthText">${l}</label><div class="date-dual"><input id="birdBirthText" name="birthDate" aria-describedby="birdBirthHelp" data-bird-birth placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric" value="${esc(value?fmtDate(value):'')}"><input type="date" data-bird-birth-picker value="${esc(value)}" aria-label="Selecionar nascimento no calendário"></div><small class="helper" id="birdBirthHelp">Use o calendário ou digite os 8 números, como 19052024.</small></div>`:input(k,l,'text',value))}if(record?.sourceMetadata)form.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide helper">Dados de origem sugeridos apenas nos campos vazios. Confira antes de salvar.</div>');
  const amount=record?.acquisitionValue?brl(record.acquisitionValue).replace(/^R\$\s*/,'').replace(/\./g,''):'';
  form.querySelector('.form-grid').insertAdjacentHTML('beforeend',`<fieldset class="wide bird-acquisition">
   <legend>Aquisição da ave</legend>
@@ -4028,7 +4066,14 @@ openForm=function(type,record=null){openBeforeExpansion(type,record);if(type!=='
  valueField.addEventListener('input',updateAcquisitionDate);
  updateAcquisitionDate();
 };
-const readBeforeExpansion=readValues;readValues=function(form,type){const v=readBeforeExpansion(form,type);if(!v||type!=='birds')return v;const date=parseBRDate(form.elements.birthDate.value);if(date===null){formFeedback(form,'Nascimento inválido. Use DD/MM/AAAA.');return null}v.birthDate=date;v.ringType=form.elements.ringType.value.trim();v.ringDiameter=form.elements.ringDiameter.value.trim();
+const readBeforeExpansion=readValues;readValues=function(form,type){const v=readBeforeExpansion(form,type);if(!v||type!=='birds')return v;
+ const bird=editing?.id?getRecord('birds',editing.id):null;
+ const chick=chickForPlantelBird(bird);
+ if(chick){
+  for(const key of ['scientific','ring','father','mother','ringType','acquisitionValue','acquisitionDate'])delete v[key];
+  return {...v,...chickPlantelOrigin(chick,bird)};
+ }
+ const date=parseBRDate(form.elements.birthDate.value);if(date===null){formFeedback(form,'Nascimento inválido. Use DD/MM/AAAA.');return null}v.birthDate=date;v.ringType=form.elements.ringType.value.trim();v.ringDiameter=form.elements.ringDiameter.value.trim();
  const amount=form.elements.acquisitionValue.value.trim();
  v.acquisitionValue=!amount||/^\d+(?:[.,]\d{1,2})?$/.test(amount)?stockDecimal(amount):NaN;
  return v};
@@ -6240,7 +6285,7 @@ function syncChickWithPlantel(chick){
  if(linked){
   if(code&&db.birds.some(b=>b.id!==linked.id&&syncCore.ringKey(b.ring)===syncCore.ringKey(code)))
    return 'Esta anilha já está cadastrada no Plantel.';
-  Object.assign(linked,{ring:code,ringDiameter:chick.ringDiameter||'',updatedAt:new Date().toISOString()});
+  Object.assign(linked,{ring:code,...chickPlantelOrigin(chick,linked),updatedAt:new Date().toISOString()});
   chick.plantelBirdId=linked.id;
   return '';
  }
@@ -6248,8 +6293,8 @@ function syncChickWithPlantel(chick){
  if(!code||!scientific||!validFinanceDate(chick.date))return 'Confira a anilha, a espécie dos pais e a data de nascimento.';
  const stamp=new Date().toISOString();
  const bird={id:id(),name:upper(chick.name||'Filhote').trim(),sex:sexValue(chick.sex)||'NÃO IDENTIFICADO',
-  scientific,birthDate:chick.date,ring:code,father:ctx.male?.id||'',mother:ctx.female?.id||'',
-  ringDiameter:chick.ringDiameter||'',status:'PENDENTE DE DOCUMENTAÇÃO',condition:'',notes:'',
+  scientific,...chickPlantelOrigin(chick),ring:code,father:ctx.male?.id||'',mother:ctx.female?.id||'',
+  status:'PENDENTE DE DOCUMENTAÇÃO',condition:'',notes:'',
   sourceChick:chick.id,sispassDeclaredAt:chick.sispassDeclaredAt||'',createdAt:stamp,updatedAt:stamp};
  const error=validate('birds',bird,null);
  if(error)return error;
@@ -8003,12 +8048,14 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
  const bird=findBird(birdId);
  if(!bird)return;
  const unit=birdCage(bird.id);
+ const chick=chickForPlantelBird(bird);
+ const origin=chick?chickPlantelOrigin(chick,bird):bird;
  const facts=[
   ['Anilha',bird.ring],
   ['Sexo',sexValue(bird.sex)],
-  ['Data de nascimento',bird.birthDate?fmtDate(bird.birthDate):''],
-  ['Tipo de anilha',bird.ringType],
-  ['Diâmetro da anilha',bird.ringDiameter],
+  ['Data de nascimento',origin.birthDate?fmtDate(origin.birthDate):''],
+  ...(!chick?[['Tipo de anilha',bird.ringType]]:[]),
+  ['Diâmetro da anilha',origin.ringDiameter],
   ['Gaiola atual',unit?.name]
  ];
  const body={
