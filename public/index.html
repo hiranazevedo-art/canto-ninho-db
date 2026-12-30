@@ -1038,6 +1038,12 @@ header.topbar .cloud-status{max-width:118px}
 .mutation-new{border:1px solid var(--line);border-radius:8px;padding:10px}
 .mutation-new input{margin-bottom:8px;width:100%}
 .mutation-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+
+.tarin-forecast h4{margin:6px 0}
+.tarin-forecast ul{padding-inline-start:20px;margin:5px 0}
+.tarin-forecast-sex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tarin-trait-inputs{margin-top:10px}
+@media(max-width:480px){.tarin-forecast-sex{grid-template-columns:1fr}}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -3023,7 +3029,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v135 · Variação Ancestral</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v137 · Simulador de cruzamentos</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -3185,6 +3191,7 @@ else if(type==='chicks'&&record){
   const form=document.getElementById('recordForm');
   form.querySelector('.form-grid').insertAdjacentHTML('afterend','<p class="notice" id="coupleKinship" role="status" hidden></p>');
   coupleWarning(form);
+  setupOffspringForecast(form);
  }
 }
 function checkCycle(candidate,relative,birds){let visited=new Set();function walk(x){if(!x||visited.has(x))return false;if(sameId(x,candidate))return true;visited.add(x);const b=birds.find(z=>sameId(z.id,x));return b?walk(b.father)||walk(b.mother):false}return walk(relative)}
@@ -3299,7 +3306,7 @@ if(type==='birds'&&old?.sourceChick){
   return formFeedback(form,'Corrija o vínculo da anilha na ficha do filhote.');
 }
 const mutations=type==='birds'?birdMutationForms.get(form)?.():null;
-if(mutations)Object.assign(updated,{mutationVariation:mutations.variation,mutationCarriers:mutations.ports});
+if(mutations)Object.assign(updated,{mutationVariation:mutations.variation,mutationCarriers:mutations.ports,tarinInheritance:mutations.inheritance});
 const err=validateFacilityChange(type,updated,old)||validateIntegrated(type,updated,old,parents.pending)||validate(type,updated,old?.id,parents.pending);if(err)return formFeedback(form,err);if(type==='chicks'&&old&&old.separatedAt!==updated.separatedAt){updated.separationHistory=[...(old.separationHistory||[]),{at:new Date().toISOString(),from:old.separatedAt||'',to:updated.separatedAt||''}]}if(type==='couples'){const warning=related(updated.male,updated.female);if(warning&&!confirm(warning+'\n\nDESEJA REGISTRAR O CASAL MESMO ASSIM?'))return}
 const expenseDate=type==='birds'?updated.acquisitionDate:updated.date;
 const hasExpense=type==='expenses'||(type==='birds'&&!bornHere&&updated.acquisitionValue>0)||(['stock','movements'].includes(type)&&stockExpenseValue(type,updated)>0);
@@ -4057,6 +4064,72 @@ const birdMutationOptions=[
 ];
 const carrierMutationOptions=[['Canela',''],['Ágata','Agata'],['Isabel','Isabella'],
  ['Passepartout',''],['Bruno passepartout','']];
+
+const offspringTraits=[['dilution','Diluição dominante'],['agata','Ágata'],['canela','Canela'],['isabel','Isabel']];
+function forecastSpeciesCode(value){
+ const code=syncCore.speciesCode(value);
+ return code===syncCore.speciesCode('Carduelis cucullata')?syncCore.speciesCode('Spinus cucullatus'):code;
+}
+const offspringTraitStates=(trait,male)=>trait==='dilution'
+ ?[['0','Ancestral'],['1','Diluído'],['2','Duplo-diluído']]
+ :[['0',male?'Ancestral sem a variante':'Ancestral'],...(male?[['1','Portador']]:[]),[male?'2':'1','Expressa a mutação']];
+function offspringTraitState(bird,trait,male){
+ const explicit=bird.tarinInheritance?.[trait];
+ if(offspringTraitStates(trait,male).some(([value])=>value===explicit))return Number(explicit);
+ const variation=mutationKey(bird.mutationVariation);
+ if(trait==='dilution')return ({ancestral:0,diluicao:1,'dupla diluicao':2})[variation];
+ const carrier=Array.isArray(bird.mutationCarriers)&&bird.mutationCarriers.some(value=>mutationKey(value)===trait);
+ if(variation===trait)return carrier?undefined:male?2:1;
+ if(carrier)return male?1:undefined;
+ if(!male&&variation==='ancestral')return 0;
+}
+function dilutionForecast(male,female){
+ const results=[0,0,0];
+ for(const paternal of [male>0?1:0,male===2?1:0])
+  for(const maternal of [female>0?1:0,female===2?1:0])results[paternal+maternal]+=25;
+ return results;
+}
+function sexLinkedForecast(male,female){
+ const sons=[0,0,0],daughters=[0,0];
+ for(const allele of [male>0?1:0,male===2?1:0]){
+  sons[allele+female]+=50;
+  daughters[allele]+=50;
+ }
+ return {sons,daughters};
+}
+function setupOffspringForecast(form){
+ const male=form.elements.namedItem('male'),female=form.elements.namedItem('female');
+ const slot=document.createElement('section');
+ slot.className='wide notice tarin-forecast';
+ slot.setAttribute('aria-live','polite');
+ const grid=form.querySelector('.form-grid');
+ const after=Array.from(grid.children).find(child=>child.contains(female));
+ if(after)after.after(slot);else grid.append(slot);
+ const display=(rates,labels)=>rates.map((rate,index)=>rate?`<li><strong>${rate}%</strong> ${labels[index]}</li>`:'').join('');
+ const update=()=>{
+  const father=findBird(male.value),mother=findBird(female.value);
+  const species=forecastSpeciesCode(father?.scientific);
+  slot.hidden=!(species&&species===forecastSpeciesCode(mother?.scientific));
+  if(slot.hidden){slot.replaceChildren();return;}
+  const outputs=offspringTraits.map(([trait,label])=>{
+   const a=offspringTraitState(father,trait,true),b=offspringTraitState(mother,trait,false);
+   if(a===undefined||b===undefined)return a>0||b>0?`<p><strong>${label}.</strong> Dados insuficientes para calcular.</p>`:'';
+   if(!a&&!b)return '';
+   if(trait==='dilution')return `<div><h4>${label}</h4><ul>${display(dilutionForecast(a,b),['Ancestral','Diluído','Duplo-diluído'])}</ul></div>`;
+   const {sons,daughters}=sexLinkedForecast(a,b);
+   return `<div><h4>${label} · Ligada ao sexo</h4><div class="tarin-forecast-sex">
+   <div><strong>Machos</strong><ul>${display(sons,['Ancestrais','Portadores',label])}</ul></div>
+   <div><strong>Fêmeas</strong><ul>${display(daughters,['Ancestrais',label])}</ul></div></div>
+   <small>Percentuais dentro de cada sexo.</small></div>`;
+  }).filter(Boolean);
+  slot.innerHTML=`<h4>Previsão dos filhotes</h4>${outputs.join('')||'<p>Sem previsão de mutação disponível para os dados registrados.</p>'}
+   <small>Simulação por filhote. Os percentuais se aplicam se a mutação seguir o modelo de herança indicado.</small>`;
+ };
+ male.addEventListener('change',update);
+ female.addEventListener('change',update);
+ update();
+}
+
 const birdMutationForms=new WeakMap();
 const mutationKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
@@ -4076,7 +4149,9 @@ function setupBirdMutations(form,bird){
  <label for="mutationNote">Observação (opcional)</label><input id="mutationNote" maxlength="250">
  <div class="actions"><button class="btn secondary small" type="button" data-cancel-mutation>Cancelar</button>
  <button class="btn small" type="button" data-confirm-mutation>Adicionar à lista</button></div>
- </div><p class="muted" data-mutation-message role="status" hidden></p></details>`;
+ </div><details class="tarin-trait-inputs" hidden><summary>Dados para previsão dos filhotes</summary>
+ <p class="helper">Informe o estado de cada característica quando conhecido. É possível registrar diluição e mutações ligadas ao sexo na mesma ave.</p>
+ <div class="form-grid" data-tarin-fields></div></details><p class="muted" data-mutation-message role="status" hidden></p></details>`;
  if(speciesGroup)speciesGroup.insertAdjacentHTML('afterend',markup);
  else grid.insertAdjacentHTML('afterbegin',markup);
  const section=form.querySelector('.bird-mutations');
@@ -4094,6 +4169,24 @@ function setupBirdMutations(form,bird){
  let currentSpecies=speciesKey();
  let variation=bird?.mutationVariation||'';
  let ports=Array.isArray(bird?.mutationCarriers)?[...bird.mutationCarriers]:[];
+ let inheritance={...bird?.tarinInheritance};
+ const sex=form.elements.namedItem('sex');
+ const traitSection=section.querySelector('.tarin-trait-inputs');
+ const traitFields=traitSection.querySelector('[data-tarin-fields]');
+ function refreshTraits(){
+  const male=sex?.value==='MACHO';
+  traitSection.hidden=!forecastSpeciesCode(species?.value??bird?.scientific);
+  if(traitSection.hidden){traitFields.replaceChildren();return;}
+  traitFields.innerHTML=offspringTraits.filter(([trait])=>trait==='dilution'||['MACHO','FÊMEA'].includes(sex?.value)).map(([trait,label])=>`<div>
+   <label for="tarin-${trait}">${label}</label><select id="tarin-${trait}" data-tarin-trait="${trait}">
+   <option value="">Usar dados da ficha</option>${offspringTraitStates(trait,male).map(([value,text])=>`<option value="${value}" ${value===inheritance[trait]?'selected':''}>${text}</option>`).join('')}
+   </select></div>`).join('');
+ }
+ traitFields.addEventListener('change',event=>{inheritance[event.target.dataset.tarinTrait]=event.target.value});
+ sex?.addEventListener('change',()=>{
+  for(const [trait] of offspringTraits)if(trait!=='dilution')delete inheritance[trait];
+  refreshTraits();
+ });
  const pending=[];
  const customs=()=>[...(db.settings.birdMutationCatalog||[]),...pending].filter(entry=>entry.species===speciesKey());
  const allOptions=()=>[...birdMutationOptions,...carrierMutationOptions,...customs().map(entry=>[entry.name,''])];
@@ -4124,7 +4217,7 @@ function setupBirdMutations(form,bird){
  }
  species?.addEventListener('change',()=>{
   if(currentSpecies===speciesKey())return;
-  currentSpecies=speciesKey();variation='';ports=[];search.value='';closePanel();say('');refresh();
+  currentSpecies=speciesKey();variation='';ports=[];inheritance={};search.value='';closePanel();say('');refresh();refreshTraits();
  });
  search.oninput=refresh;
  search.onkeydown=event=>{if(event.key==='Enter')event.preventDefault()};
@@ -4145,8 +4238,8 @@ function setupBirdMutations(form,bird){
   variation=label;search.value='';closePanel();refresh();
   say('Variação adicionada à lista desta espécie. Salve a ficha para confirmar.');field.focus();
  };
- birdMutationForms.set(form,()=>({variation,ports,pending}));
- refresh();
+ birdMutationForms.set(form,()=>({variation,ports,pending,inheritance}));
+ refresh();refreshTraits();
 }
 
 const openBeforeExpansion=openForm;
