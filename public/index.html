@@ -1031,6 +1031,13 @@ header.topbar .cloud-status{max-width:118px}
  .repro-detail-actions .btn{width:100%}
 }
 @media(max-width:420px){.egg-card-dates{grid-template-columns:minmax(0,1fr)}}
+
+.bird-mutations{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.bird-mutations summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.mutation-fields,.mutation-new{margin:12px 0}
+.mutation-new{border:1px solid var(--line);border-radius:8px;padding:10px}
+.mutation-new input{margin-bottom:8px;width:100%}
+.mutation-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
 </style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
@@ -3016,7 +3023,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v133 · Ações da Reprodução</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v134 · Mutações e variações</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -3291,6 +3298,8 @@ if(type==='birds'&&old?.sourceChick){
  if((chick?.stockRingId||chick?.creatorStockRingId)&&updated.ring!==old.ring)
   return formFeedback(form,'Corrija o vínculo da anilha na ficha do filhote.');
 }
+const mutations=type==='birds'?birdMutationForms.get(form)?.():null;
+if(mutations)Object.assign(updated,{mutationVariation:mutations.variation,mutationCarriers:mutations.ports});
 const err=validateFacilityChange(type,updated,old)||validateIntegrated(type,updated,old,parents.pending)||validate(type,updated,old?.id,parents.pending);if(err)return formFeedback(form,err);if(type==='chicks'&&old&&old.separatedAt!==updated.separatedAt){updated.separationHistory=[...(old.separationHistory||[]),{at:new Date().toISOString(),from:old.separatedAt||'',to:updated.separatedAt||''}]}if(type==='couples'){const warning=related(updated.male,updated.female);if(warning&&!confirm(warning+'\n\nDESEJA REGISTRAR O CASAL MESMO ASSIM?'))return}
 const expenseDate=type==='birds'?updated.acquisitionDate:updated.date;
 const hasExpense=type==='expenses'||(type==='birds'&&!bornHere&&updated.acquisitionValue>0)||(['stock','movements'].includes(type)&&stockExpenseValue(type,updated)>0);
@@ -3351,6 +3360,13 @@ if(type==='birds'){
  const chick=getRecord('chicks',updated.sourceChick);
  if(chick&&sameId(chick.plantelBirdId,updated.id)&&!chick.stockRingId&&!chick.creatorStockRingId)chick.ring=updated.ring;
  if(!bornHere)updateBirdAcquisitionExpense(updated,linkedExpense);
+}
+if(mutations?.pending.length){
+ const catalog=[...(db.settings.birdMutationCatalog||[])];
+ for(const entry of mutations.pending){
+  if(!catalog.some(item=>item.species===entry.species&&mutationKey(item.name)===mutationKey(entry.name)))catalog.push(entry);
+ }
+ db.settings.birdMutationCatalog=catalog;
 }
 const managementIssue=syncCore.managementIssues(JSON.parse(beforeChange),db)[0];
 if(managementIssue){db=JSON.parse(beforeChange);return formFeedback(form,managementIssue.label);}
@@ -4028,8 +4044,113 @@ function setupBornBirdIdentity(form,bird,chick){
   <dl class="form-grid">${rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value||'—')}</dd></div>`).join('')}</dl></section>`);
  form.querySelector('.notice').textContent='A data de nascimento vem da Reprodução e o diâmetro vem do cadastro da anilha vinculada.';
 }
+
+const birdMutationOptions=[
+ ['Diluição','Diluído|Diluída|Dillito|Dilliita|Diluita'],
+ ['Dupla diluição','Duplo-diluído|Doppia dilizione'],
+ ['Canela',''],['Ágata','Agata'],['Isabel','Isabella'],
+ ['Isabel diluída','Isabella diluita'],['Isabel pastello','Isabella pastello'],
+ ['Isabel topázio','Isabella topazio'],['Bruno','Bruino'],
+ ['Bruno diluído','Bruno diluito|Bruino diluito'],
+ ['Bruno pastello',"Bruno pastello portador de Isabel|Bruno pastello port d'isabella|Bruino pastello port disabella"],
+ ['Topázio','Topazio']
+];
+const carrierMutationOptions=[['Canela',''],['Ágata','Agata'],['Isabel','Isabella'],
+ ['Passepartout',''],['Bruno passepartout','']];
+const birdMutationForms=new WeakMap();
+const mutationKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+
+function setupBirdMutations(form,bird){
+ const species=form.elements.namedItem('scientific');
+ const speciesGroup=species?.closest('.form-grid > div');
+ const grid=form.querySelector('.form-grid');
+ const markup=`<details class="wide bird-mutations"><summary>Mutações e variações (opcional)</summary>
+ <div class="form-grid mutation-fields">
+ <div><label for="birdMutation">Mutação ou variação</label><select id="birdMutation"></select></div>
+ <div><label for="birdCarrier">Portador de</label><select id="birdCarrier"></select><div class="mutation-chips"></div></div>
+ <div class="wide"><label for="mutationSearch">Buscar na lista</label><input id="mutationSearch" type="search" placeholder="Nome ou grafia alternativa"></div>
+ </div>
+ <button class="btn secondary small" type="button" data-add-mutation>+ Adicionar mutação ou variação</button>
+ <div class="mutation-new" hidden>
+ <label for="mutationName">Nome da mutação ou variação</label><input id="mutationName" maxlength="100">
+ <label for="mutationNote">Observação (opcional)</label><input id="mutationNote" maxlength="250">
+ <div class="actions"><button class="btn secondary small" type="button" data-cancel-mutation>Cancelar</button>
+ <button class="btn small" type="button" data-confirm-mutation>Adicionar à lista</button></div>
+ </div><p class="muted" data-mutation-message role="status" hidden></p></details>`;
+ if(speciesGroup)speciesGroup.insertAdjacentHTML('afterend',markup);
+ else grid.insertAdjacentHTML('afterbegin',markup);
+ const section=form.querySelector('.bird-mutations');
+ const summary=section.querySelector('summary');
+ const field=section.querySelector('#birdMutation');
+ const carrier=section.querySelector('#birdCarrier');
+ const search=section.querySelector('#mutationSearch');
+ const name=section.querySelector('#mutationName');
+ const note=section.querySelector('#mutationNote');
+ const panel=name.parentElement;
+ const message=section.querySelector('[data-mutation-message]');
+ const chips=section.querySelector('.mutation-chips');
+ const add=section.querySelector('[data-add-mutation]');
+ const speciesKey=()=>syncCore.speciesCode(species?.value??bird?.scientific);
+ let currentSpecies=speciesKey();
+ let variation=bird?.mutationVariation||'';
+ let ports=Array.isArray(bird?.mutationCarriers)?[...bird.mutationCarriers]:[];
+ const pending=[];
+ const customs=()=>[...(db.settings.birdMutationCatalog||[]),...pending].filter(entry=>entry.species===speciesKey());
+ const allOptions=()=>[...birdMutationOptions,...carrierMutationOptions,...customs().map(entry=>[entry.name,''])];
+ const say=text=>{message.textContent=text;message.hidden=!text};
+ const closePanel=()=>{panel.hidden=true;add.hidden=false;name.value='';note.value=''};
+ function refresh(){
+  const enabled=Boolean(speciesKey());
+  for(const control of [field,carrier,search,add])control.disabled=!enabled;
+  const query=mutationKey(search.value);
+  const options=(rows,selected)=>{
+   const names=[...new Set(rows.filter(([label,aliases])=>mutationKey(label+' '+aliases).includes(query)).map(([label])=>label))];
+   if(selected&&!names.includes(selected))names.unshift(selected);
+   return names.map(label=>`<option value="${esc(label)}">${esc(label)}</option>`).join('');
+  };
+  const custom=customs().map(entry=>[entry.name,'']);
+  field.innerHTML='<option value="">'+(enabled?'Selecione uma opção':'Selecione a espécie primeiro')+'</option>'+options([...birdMutationOptions,...custom],variation);
+  field.value=variation;
+  carrier.innerHTML='<option value="">Adicionar portador</option>'+options([...carrierMutationOptions,...birdMutationOptions,...custom].filter(([label])=>!ports.includes(label)),'');
+  chips.replaceChildren(...ports.map(label=>{
+   const button=document.createElement('button');
+   button.type='button';button.className='btn secondary small';
+   button.textContent=label+' ×';
+   button.setAttribute('aria-label','Remover '+label+' de Portador de');
+   button.onclick=()=>{ports=ports.filter(item=>item!==label);refresh();carrier.focus()};
+   return button;
+  }));
+  summary.textContent=variation?'Mutações e variações · '+variation:ports.length?'Mutações e variações · '+ports.join(', '):'Mutações e variações (opcional)';
+ }
+ species?.addEventListener('change',()=>{
+  if(currentSpecies===speciesKey())return;
+  currentSpecies=speciesKey();variation='';ports=[];search.value='';closePanel();say('');refresh();
+ });
+ search.oninput=refresh;
+ search.onkeydown=event=>{if(event.key==='Enter')event.preventDefault()};
+ for(const input of [name,note])input.onkeydown=event=>{if(event.key==='Enter')event.preventDefault()};
+ field.onchange=()=>{variation=field.value;say('');refresh()};
+ carrier.onchange=()=>{if(carrier.value)ports.push(carrier.value);refresh()};
+ add.onclick=()=>{panel.hidden=false;add.hidden=true;say('');name.focus()};
+ section.querySelector('[data-cancel-mutation]').onclick=()=>{closePanel();add.focus()};
+ section.querySelector('[data-confirm-mutation]').onclick=()=>{
+  const label=name.value.trim().replace(/\s+/g,' ');
+  const key=mutationKey(label);
+  if(!key){say('Informe o nome da mutação ou variação.');name.focus();return;}
+  if(allOptions().some(([existing,aliases])=>mutationKey(existing)===key||aliases.split('|').some(alias=>alias&&mutationKey(alias)===key))){
+   say('Essa opção já está na lista.');name.focus();return;
+  }
+  if(!speciesKey())return;
+  pending.push({species:speciesKey(),name:label,note:note.value.trim()});
+  variation=label;search.value='';closePanel();refresh();
+  say('Variação adicionada à lista desta espécie. Salve a ficha para confirmar.');field.focus();
+ };
+ birdMutationForms.set(form,()=>({variation,ports,pending}));
+ refresh();
+}
+
 const openBeforeExpansion=openForm;
-openForm=function(type,record=null){openBeforeExpansion(type,record);if(type!=='birds')return;const form=document.getElementById('recordForm');const chick=chickForPlantelBird(record);if(chick){setupBornBirdIdentity(form,record,chick);return;}const label=form.elements.ring.parentElement.querySelector('label');if(label)label.textContent='Código de anilha';form.querySelector('.notice').textContent='Confira a identificação e os dados da anilha. Campos ausentes podem permanecer vazios.';for(const [k,l]of birdExtraFields){const value=record?.[k]||record?.sourceMetadata?.[k]||'';form.querySelector('.form-grid').insertAdjacentHTML('beforeend',k==='birthDate'?`<div><label for="birdBirthText">${l}</label><div class="date-dual"><input id="birdBirthText" name="birthDate" aria-describedby="birdBirthHelp" data-bird-birth placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric" value="${esc(value?fmtDate(value):'')}"><input type="date" data-bird-birth-picker value="${esc(value)}" aria-label="Selecionar nascimento no calendário"></div><small class="helper" id="birdBirthHelp">Use o calendário ou digite os 8 números, como 19052024.</small></div>`:input(k,l,'text',value))}if(record?.sourceMetadata)form.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide helper">Dados de origem sugeridos apenas nos campos vazios. Confira antes de salvar.</div>');
+openForm=function(type,record=null){openBeforeExpansion(type,record);if(type!=='birds')return;const form=document.getElementById('recordForm');const chick=chickForPlantelBird(record);if(chick){setupBornBirdIdentity(form,record,chick);setupBirdMutations(form,record);return;}const label=form.elements.ring.parentElement.querySelector('label');if(label)label.textContent='Código de anilha';form.querySelector('.notice').textContent='Confira a identificação e os dados da anilha. Campos ausentes podem permanecer vazios.';for(const [k,l]of birdExtraFields){const value=record?.[k]||record?.sourceMetadata?.[k]||'';form.querySelector('.form-grid').insertAdjacentHTML('beforeend',k==='birthDate'?`<div><label for="birdBirthText">${l}</label><div class="date-dual"><input id="birdBirthText" name="birthDate" aria-describedby="birdBirthHelp" data-bird-birth placeholder="DD/MM/AAAA" maxlength="10" inputmode="numeric" value="${esc(value?fmtDate(value):'')}"><input type="date" data-bird-birth-picker value="${esc(value)}" aria-label="Selecionar nascimento no calendário"></div><small class="helper" id="birdBirthHelp">Use o calendário ou digite os 8 números, como 19052024.</small></div>`:input(k,l,'text',value))}if(record?.sourceMetadata)form.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide helper">Dados de origem sugeridos apenas nos campos vazios. Confira antes de salvar.</div>');
  const amount=record?.acquisitionValue?brl(record.acquisitionValue).replace(/^R\$\s*/,'').replace(/\./g,''):'';
  form.querySelector('.form-grid').insertAdjacentHTML('beforeend',`<fieldset class="wide bird-acquisition">
   <legend>Aquisição da ave</legend>
@@ -4050,6 +4171,7 @@ openForm=function(type,record=null){openBeforeExpansion(type,record);if(type!=='
  };
  valueField.addEventListener('input',updateAcquisitionDate);
  updateAcquisitionDate();
+ setupBirdMutations(form,record);
 };
 const readBeforeExpansion=readValues;readValues=function(form,type){const v=readBeforeExpansion(form,type);if(!v||type!=='birds')return v;
  const bird=editing?.id?getRecord('birds',editing.id):null;
@@ -7253,7 +7375,8 @@ function breederSummary(bird){
 }
 function pedigreeFacts(bird){
  const facts=[['Anilha',bird.ring],['Espécie',[birdSpeciesLabel(bird),bird.scientific].filter(Boolean).join(' · ')],
-  ['Sexo',sexValue(bird.sex)],['Nascimento',bird.birthDate?fmtDate(bird.birthDate):'']];
+  ['Sexo',sexValue(bird.sex)],
+  ['Nascimento',bird.birthDate?fmtDate(bird.birthDate):'']];
  return `<dl class="pedigree-facts">${facts.map(([label,value])=>
   `<div><dt>${label}</dt><dd>${esc(value||'Não informado')}</dd></div>`).join('')}</dl>`;
 }
@@ -8038,6 +8161,8 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
  const facts=[
   ['Anilha',bird.ring],
   ['Sexo',sexValue(bird.sex)],
+  ['Mutação ou variação',bird.mutationVariation],
+  ['Portador de',Array.isArray(bird.mutationCarriers)?bird.mutationCarriers.join(', '):''],
   ['Data de nascimento',origin.birthDate?fmtDate(origin.birthDate):''],
   ...(!chick?[['Tipo de anilha',bird.ringType]]:[]),
   ['Diâmetro da anilha',origin.ringDiameter],
