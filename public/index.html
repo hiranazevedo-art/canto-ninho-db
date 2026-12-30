@@ -1052,6 +1052,7 @@ header.topbar .cloud-status{max-width:118px}
 .offspring-forecast-sex ul{list-style:none;margin:0;padding:0}
 .offspring-forecast-sex li{padding:6px 10px}
 .offspring-forecast-sex li+li{border-top:1px solid var(--line)}
+.offspring-forecast-missing{margin:0;padding:6px 10px}
 .offspring-forecast-note{display:block;margin:10px 0 0;font-size:.85rem}
 .tarin-trait-inputs{margin-top:10px}
 @media(max-width:480px){
@@ -3043,7 +3044,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v138 · Cartões da previsão</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v139 · Previsão parcial dos filhotes</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -4104,9 +4105,11 @@ function dilutionForecast(male,female){
  return results;
 }
 function sexLinkedForecast(male,female){
- const sons=[0,0,0],daughters=[0,0];
+ if(male===undefined)return {};
+ const sons=female===undefined?null:[0,0,0];
+ const daughters=[0,0];
  for(const allele of [male>0?1:0,male===2?1:0]){
-  sons[allele+female]+=50;
+  if(sons)sons[allele+female]+=50;
   daughters[allele]+=50;
  }
  return {sons,daughters};
@@ -4125,19 +4128,30 @@ function setupOffspringForecast(form){
   const species=forecastSpeciesCode(father?.scientific);
   slot.hidden=!(species&&species===forecastSpeciesCode(mother?.scientific));
   if(slot.hidden){slot.replaceChildren();return;}
-  const outputs=offspringTraits.map(([trait,label])=>{
+  const dilutionMale=offspringTraitState(father,'dilution',true);
+  const dilutionFemale=offspringTraitState(mother,'dilution',false);
+  const dilutionRates=dilutionMale===undefined||dilutionFemale===undefined
+   ?null:dilutionForecast(dilutionMale,dilutionFemale);
+  const allDiluted=dilutionRates?.[1]===100;
+  const dilution=dilutionRates
+   ?`<div class="offspring-forecast-group"><h5 class="offspring-forecast-trait">Diluição dominante</h5>
+    <ul class="offspring-forecast-results">${display(dilutionRates,['Ancestral','Diluído','Duplo-diluído'])}</ul></div>`
+   :'<p><strong>Diluição dominante</strong> · Dados insuficientes para calcular.</p>';
+  const missing=(parent,label)=>`<p class="offspring-forecast-missing">Informe a condição ${parent} para ${label}.</p>`;
+  const outputs=offspringTraits.filter(([trait])=>trait!=='dilution').map(([trait,label])=>{
    const a=offspringTraitState(father,trait,true),b=offspringTraitState(mother,trait,false);
-   if(a===undefined||b===undefined)return a>0||b>0?`<p><strong>${label}.</strong> Dados insuficientes para calcular.</p>`:'';
-   if(!a&&!b)return '';
-   if(trait==='dilution')return `<div class="offspring-forecast-group"><h5 class="offspring-forecast-trait">${label}</h5><ul class="offspring-forecast-results">${display(dilutionForecast(a,b),['Ancestral','Diluído','Duplo-diluído'])}</ul></div>`;
+   if(a===undefined&&b===undefined)return `<p><strong>${label}</strong> · Dados insuficientes para calcular.</p>`;
    const {sons,daughters}=sexLinkedForecast(a,b);
+   const femaleLabels=allDiluted?[`diluídas sem ${label}`,`diluídas e ${label}`]:[`sem ${label}`,label];
+   const maleLabels=allDiluted
+    ?[`diluídos sem a variante ${label}`,`diluídos portadores de ${label}`,`diluídos e ${label}`]
+    :[`sem a variante ${label}`,`portadores de ${label}`,label];
    return `<div class="offspring-forecast-group"><h5 class="offspring-forecast-trait">${label} · Ligada ao sexo</h5><div class="offspring-forecast-sex">
-   <section><h6>Machos</h6><ul>${display(sons,['Ancestrais','Portadores',label])}</ul></section>
-   <section><h6>Fêmeas</h6><ul>${display(daughters,['Ancestrais',label])}</ul></section></div>
-   <small class="offspring-forecast-note">Percentuais dentro de cada sexo.</small></div>`;
-  }).filter(Boolean);
-  slot.innerHTML=`<h4 class="offspring-forecast-title">Previsão dos filhotes</h4>${outputs.join('')||'<p>Sem previsão de mutação disponível para os dados registrados.</p>'}
-   <small class="offspring-forecast-note">Simulação por filhote. Os percentuais se aplicam se a mutação seguir o modelo de herança indicado.</small>`;
+   <section><h6>Filhas</h6>${daughters?`<ul>${display(daughters,femaleLabels)}</ul>`:missing('do macho',label)}</section>
+   <section><h6>Filhos</h6>${sons?`<ul>${display(sons,maleLabels)}</ul>`:missing(a===undefined?'do macho':'da fêmea',label)}</section></div></div>`;
+  });
+  slot.innerHTML=`<h4 class="offspring-forecast-title">Previsão dos filhotes</h4>${dilution}${outputs.join('')}
+   <small class="offspring-forecast-note">Percentuais de mutações ligadas ao sexo dentro de cada sexo. Simulação por filhote conforme o modelo de herança indicado.</small>`;
  };
  male.addEventListener('change',update);
  female.addEventListener('change',update);
