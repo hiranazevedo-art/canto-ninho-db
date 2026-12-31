@@ -1,6 +1,6 @@
-const CACHE='canto-ninho-v152-nomenclatura-fob';
+const CACHE='canto-ninho-v153-interface-de-previsao';
 const ASSETS=['./','./index.html','./canto-ninho.css?v=151','./apresentacao/','./images/curio-apresentacao.jpg','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
- '/images/caboclinho.webp?v=147','/images/azulao.webp?v=147','./sync-core.js?v=22','./reproducao-genetica.js?v=152-fob','./canto-audio.js','./cadastro-ave-mobile.js','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js','./vendor/pdfjs.min.js','./vendor/pdfjs.worker.min.js'];
+ '/images/caboclinho.webp?v=147','/images/azulao.webp?v=147','./sync-core.js?v=22','./reproducao-genetica.js?v=152-fob','./reproducao-previsao.js?v=153','./canto-audio.js','./cadastro-ave-mobile.js','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js','./vendor/pdfjs.min.js','./vendor/pdfjs.worker.min.js'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
