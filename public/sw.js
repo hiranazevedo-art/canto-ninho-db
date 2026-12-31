@@ -1,6 +1,6 @@
-const CACHE='canto-ninho-v146-imagens-e-testes';
+const CACHE='canto-ninho-v147-fotos-do-catalogo';
 const ASSETS=['./','./index.html','./apresentacao/','./images/curio-apresentacao.jpg','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
- './images/caboclinho.webp','./images/azulao.webp','./sync-core.js?v=22','./canto-audio.js','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js','./vendor/pdfjs.min.js','./vendor/pdfjs.worker.min.js'];
+ '/images/caboclinho.webp?v=147','/images/azulao.webp?v=147','./sync-core.js?v=22','./canto-audio.js','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js','./vendor/pdfjs.min.js','./vendor/pdfjs.worker.min.js'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
@@ -12,7 +12,7 @@ self.addEventListener('fetch',event=>{
  const request=event.request, url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith('/api/'))return;
  event.respondWith(fetch(request).then(async response=>{
-  if(response.ok)(await caches.open(CACHE)).put(request,response.clone()).catch(console.warn);
+  if(response.ok&&(request.destination!=='image'||response.headers.get('content-type')?.startsWith('image/')))(await caches.open(CACHE)).put(request,response.clone()).catch(console.warn);
   return response;
  }).catch(async()=>{
   const cached=await caches.match(request);
