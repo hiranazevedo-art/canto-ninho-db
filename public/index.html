@@ -483,7 +483,8 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
   box-shadow:none;
  }
  .sidebar .logo{flex:none;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
- .sidebar .nav-title,.sidebar .side-foot{display:none}
+ .sidebar .nav-title{display:none}
+ .sidebar .side-foot{flex:none;margin:0;padding:8px 16px;border-top:1px solid var(--line)}
  .sidebar #navigation{
   flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;
   padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));
@@ -916,11 +917,7 @@ header.topbar .cloud-status{max-width:118px}
 }
 .access-entry-wordmark{display:flex;align-items:center;gap:12px;font-size:22px}
 .access-entry-wordmark img{flex:none;border-radius:10px}
-.access-entry-brand .access-entry-headline{
- color:inherit;font:clamp(30px,4vw,50px)/1.12 Georgia,serif;margin:28px 0 12px
-}
-.access-entry-brand .access-entry-description{color:#dcefe5;font-size:16px;margin:0}
-.access-entry-brand .access-entry-mobile-caption{display:none}
+.access-entry-brand .access-entry-description{color:#dcefe5;font-size:16px;margin:10px 0 0}
 .access-entry-content{align-self:center;min-width:0;padding:clamp(14px,2.6vw,32px) clamp(14px,3vw,42px) clamp(14px,2.6vw,32px) 0}
 .access-entry-content h2{font-size:clamp(24px,3vw,33px);color:var(--entry-text);margin:0 0 5px}
 .access-entry-content p{color:var(--entry-muted);margin:0}
@@ -941,14 +938,13 @@ header.topbar .cloud-status{max-width:118px}
 .access-entry-about{display:inline-block;padding:8px 0;color:var(--entry-brand);font-size:13px;text-underline-offset:3px}
 .access-entry-options summary{min-height:44px;padding:12px 0;color:var(--entry-brand);font-size:13px;font-weight:700;cursor:pointer}
 #cloudModal .access-entry-panel :focus-visible{outline-color:var(--entry-brand)}
+#cloudModal .access-entry-panel #cloudTitle:focus{outline:none}
 @media(max-width:760px){
- #cloudModal .access-entry-panel #cloudTitle:focus{outline:none}
  .cloud-overlay.access-entry-overlay{padding:8px}
  .cloud-panel.access-entry-panel{max-height:calc(100dvh - 16px);padding:10px}
  .access-entry{grid-template-columns:minmax(0,1fr);gap:12px}
  .access-entry-brand{padding:12px}
- .access-entry-brand .access-entry-headline,.access-entry-brand .access-entry-description{display:none}
- .access-entry-brand .access-entry-mobile-caption{display:block;color:#dcefe5;margin:6px 0 0}
+ .access-entry-brand .access-entry-description{margin-top:6px}
  .access-entry-wordmark{font-size:20px}
  .access-entry-wordmark img{width:42px;height:42px}
  .access-entry-content{padding:0 4px 4px}
@@ -1062,7 +1058,7 @@ header.topbar .cloud-status{max-width:118px}
  .offspring-forecast{padding:13px 12px}
  .offspring-forecast-sex{grid-template-columns:1fr}
 }
-</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot">🌿 Seus dados são armazenados neste dispositivo. Faça backups regularmente.<br><br>Protótipo local, sem conexão a órgãos oficiais.</div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+</style></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -3047,7 +3043,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão v143 · Simulação hipotética</p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão 1.0 <small class="muted">· v144</small></p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -5198,6 +5194,11 @@ function cloudStatus(message,status=''){
  cloudButton.textContent=message;
  cloudButton.dataset.status=status;
  cloudButton.setAttribute('aria-label','Estado dos dados: '+message);
+ const sidebarStatus=document.getElementById('sidebarCloudStatus');
+ const syncedAt=status==='synced'?new Date(cloudState.meta?.at||''):null;
+ if(sidebarStatus)sidebarStatus.textContent=syncedAt&&Number.isFinite(syncedAt.getTime())
+  ?'Sincronizado às '+syncedAt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+  :message;
  const statusText=cloudModal.querySelector('[data-cloud-status]');
  if(statusText)statusText.textContent=message;
 }
@@ -5239,13 +5240,10 @@ function cloudDesktopEntryMarkup(message){
  return `<div class="access-entry">
   <aside class="access-entry-brand" aria-label="Canto &amp; Ninho">
    <div class="access-entry-wordmark"><img src="./icon-ninho-192.png" width="54" height="54" alt=""><strong>Canto &amp; Ninho</strong></div>
-   <p class="access-entry-headline">Seu criadouro em um só lugar</p>
-   <p class="access-entry-description">Organize o plantel, acompanhe a reprodução e planeje o manejo.</p>
-   <p class="access-entry-mobile-caption">Gestão de criadouros de passeriformes</p>
+   <p class="access-entry-description">Gestão de criadouros de passeriformes</p>
   </aside>
   <div class="access-entry-content">
    <h2 id="cloudTitle" tabindex="-1">Entrar na sua conta</h2>
-   <p>Acesse os registros do seu criadouro.</p>
    <form id="cloudForm" class="access-entry-form">
     <label for="cloudLogin">E-mail ou identificador</label>
     <input id="cloudLogin" name="login" maxlength="254" autocomplete="username" autocapitalize="none"
@@ -5277,13 +5275,10 @@ function cloudEntryMarkup(message,specialAccess){
  return `<div class="access-entry">
   <aside class="access-entry-brand" aria-label="Canto &amp; Ninho">
    <div class="access-entry-wordmark"><img src="./icon-ninho-192.png" width="54" height="54" alt=""><strong>Canto &amp; Ninho</strong></div>
-   <p class="access-entry-headline">Seu criadouro em um só lugar</p>
-   <p class="access-entry-description">Organize o plantel, acompanhe a reprodução e planeje o manejo.</p>
-   <p class="access-entry-mobile-caption">Controle plantel, casais, ninhadas e anilhas em um só lugar.</p>
+   <p class="access-entry-description">Gestão de criadouros de passeriformes</p>
   </aside>
   <div class="access-entry-content">
    <h2 id="cloudTitle" tabindex="-1">${specialAccess?'Entrar com identificador':'Entrar na sua conta'}</h2>
-   <p>Acesse os registros do seu criadouro.</p>
    <form id="cloudForm" class="access-entry-form">
     <label for="cloudLogin">${specialAccess?'Identificador':'E-mail'}</label>
     <input id="cloudLogin" name="login" maxlength="254" autocomplete="username" autocapitalize="none"
