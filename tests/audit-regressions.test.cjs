@@ -23,6 +23,7 @@ async function loadApp() {
    matchMedia:()=>({matches:false,addEventListener(){}})}
  });
  runInContext(read('public/sync-core.js'),context);
+ runInContext(read('public/reproducao-genetica.js'),context);
  const html=read('public/index.html');
  const script=html.match(/<script>\s*'use strict';[\s\S]*?<\/script>/)[0].slice(8,-9);
  new (require('node:vm').Script)(script);
