@@ -9,8 +9,9 @@ const read = path => readFileSync(join(__dirname, '..', path), 'utf8');
 
 async function loadApp() {
  const storage = new Map(), elements = new Map();
+ const location = new URL('http://localhost/');
  const context = createContext({
-  console, AbortSignal, URL, URLSearchParams, navigator:{ onLine:false }, setInterval(){},
+  console, AbortSignal, URL, URLSearchParams, location, navigator:{ onLine:false }, setInterval(){},
   fetch:async()=>({ok:true,json:async()=>({account:'owner'})}),
   localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},
   document:{
@@ -18,7 +19,7 @@ async function loadApp() {
    getElementById(key){if(!elements.has(key))elements.set(key,{});return elements.get(key)},
    addEventListener(){},createElement:()=>({addEventListener(){}})
   },
-  window:{crypto:webcrypto,addEventListener(){},history:{replaceState(){}},location:{href:'http://localhost/'},
+  window:{crypto:webcrypto,addEventListener(){},history:{replaceState(){}},location,
    matchMedia:()=>({matches:false,addEventListener(){}})}
  });
  runInContext(read('public/sync-core.js'),context);
