@@ -1169,3 +1169,67 @@ header.topbar .cloud-status{max-width:118px}
  .bird-card-history-mobile{display:block;margin:6px 0}
  .bird-cards .bird-card summary{min-height:32px}
 }
+
+/* Torneios, Campeadas e Despesas */
+.tournament-dialog,.campeada-dialog{width:min(100%,760px)}
+.tournament-dialog .modal-head{justify-content:flex-start;gap:12px}
+.tournament-dialog .modal-head .close{margin-inline-start:auto}
+.tournament-status{border-radius:999px;padding:4px 10px;background:#faefd3;color:#72561a;font-size:.8rem;font-weight:700}
+.tournament-dialog .section-switcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tournament-dialog .section-switcher .btn{min-width:0;padding-inline:6px;overflow-wrap:anywhere}
+.tournament-detail{min-height:235px}
+.tournament-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.tournament-facts>div{background:var(--surface-tint);padding:12px 14px;border-radius:10px;overflow-wrap:anywhere}
+.tournament-facts dt{color:var(--muted);font-size:.8rem}
+.tournament-facts dd{margin:2px 0 0;font-weight:750}
+.tournament-footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.tournament-footer-actions{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tournament-footer [data-tournament=edit]{background:var(--accent);color:#fff}
+.tournament-footer [data-tournament=delete]{background:#ffefeb;color:#9b352b}
+
+.campeada-dialog #recordForm>.form-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px}
+.campeada-bird-heading{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.campeada-bird-heading span{font-size:.82rem;color:var(--muted);font-weight:700}
+.campeada-dialog .campeada-bird-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px;padding:0;border:0}
+.campeada-dialog .campeada-bird-grid label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:0;padding:8px 10px;min-height:52px;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere;cursor:pointer}
+.campeada-dialog .campeada-bird-grid label[hidden]{display:none}
+.campeada-bird-grid label:has(input:checked){border-color:var(--accent);background:var(--surface-tint)}
+.campeada-bird-grid label input{grid-column:3;margin:0}
+.campeada-bird-grid label strong,.campeada-bird-grid label small{display:block}
+.campeada-bird-grid label small{color:var(--muted);font-size:.75rem}
+.campeada-avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--surface-tint);color:var(--accent);font-weight:750}
+.campeada-field-date,.campeada-field-start,.campeada-field-end{grid-column:span 2;min-width:0}
+.campeada-field-place,.campeada-field-gps{grid-column:span 3;min-width:0}
+.campeada-field-notes{grid-column:1/-1}
+
+.expense-overview .section-head h2{font-family:Georgia,serif;font-weight:400}
+.expense-category-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-bottom:12px}
+.expense-category-card{display:grid;gap:2px;background:#fff;border:1px solid var(--line);border-inline-start:5px solid var(--accent);border-radius:12px;padding:11px 14px}
+.expense-category-card:nth-child(3n+2){border-inline-start-color:#b8802d}
+.expense-category-card:nth-child(3n){border-inline-start-color:#50884c}
+.expense-category-card strong{font-size:1.32rem}
+.expense-category-card :is(span,small){color:var(--muted)}
+.expense-category-group{background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+.expense-category-group summary{cursor:pointer;background:var(--surface-tint);color:var(--accent);font-weight:750;padding:10px 14px}
+.expense-category-group ul{padding:0;margin:0;list-style:none}
+.expense-category-group li{display:grid;grid-template-columns:100px minmax(0,1fr) minmax(100px,auto) minmax(60px,auto) minmax(135px,auto);align-items:center;gap:8px;border-top:1px solid var(--line);padding:7px 14px;font-size:.84rem;overflow-wrap:anywhere}
+.expense-row-value{text-align:right}
+.expense-row-actions .actions{margin:0;gap:4px}
+.expense-row-actions .btn{background:none;color:var(--accent);text-decoration:underline;padding:3px 4px;min-height:30px}
+.expense-row-actions .danger{color:#9b352b}
+@media(max-width:600px){
+ .tournament-detail{min-height:0}
+ .tournament-facts,.tournament-dialog .section-switcher{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .campeada-dialog .campeada-bird-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .campeada-field-date{grid-column:1/-1}
+ .campeada-field-start,.campeada-field-end{grid-column:span 3}
+ .expense-category-group li{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+ .expense-row-date{grid-column:1}.expense-row-description{grid-row:span 2;grid-column:1}
+ .expense-row-value,.expense-row-status{grid-column:2;text-align:right}
+ .expense-row-value{grid-row:1}.expense-row-status{grid-row:2}
+ .expense-row-actions{grid-column:1/-1}.expense-row-actions .btn{min-height:44px}
+}
+@media(max-width:370px){
+ .campeada-dialog .campeada-bird-grid{grid-template-columns:minmax(0,1fr)}
+ .campeada-field-place,.campeada-field-gps{grid-column:1/-1}
+}
