@@ -1118,3 +1118,54 @@ header.topbar .cloud-status{max-width:118px}
  .ring-stock-table :is(th,td){padding-inline:6px}
  .ring-stock-table th:last-child{width:29%}
 }
+
+/* Plantel: controles agrupados e cartões compactos. */
+.content[data-view=birds] .plantel-heading h2{font-size:clamp(27px,3vw,34px)}
+.plantel-heading-actions,.plantel-control-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.plantel-heading-actions .btn{min-height:44px}
+.plantel-controls{margin-bottom:12px}
+.plantel-control-row{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:8px}
+.plantel-control-label{font-size:.83rem;font-weight:700;color:var(--muted)}
+.plantel-control-buttons>.btn{min-height:40px;min-width:min(132px,100%);margin:0}
+.plantel-controls .plantel-layout{margin:0}
+.bird-identity-tags{display:flex;flex-wrap:wrap;gap:4px}
+.bird-identity-tags:empty{display:none}
+.bird-cards .bird-card{padding:12px;border-radius:13px}
+.bird-cards .plantel-photo-name{width:100%;min-width:0;text-align:left}
+.bird-cards .plantel-species-photo{width:40px;height:40px}
+.bird-cards .bird-info strong{font-size:1rem}
+.bird-cards .bird-card>p{font-size:.83rem;margin:9px 0;min-height:2.5em}
+.bird-cards .bird-card-primary{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.bird-cards .bird-card-primary>.btn,.bird-cards .bird-card-history .btn{width:100%;min-height:40px;white-space:normal}
+.bird-cards .bird-card-history{margin:8px 0 0}
+.bird-cards .bird-card details{border:0;padding:0;margin:7px 0 0}
+.bird-cards .bird-card summary{min-height:0;font-size:.8rem;padding:3px 0}
+.bird-card-history-mobile{display:none}
+@media(min-width:761px){
+ .plantel-display[data-bird-view=cards] .bird-cards{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,max(182px,calc((100% - 48px)/5))),1fr));gap:12px
+ }
+}
+@media(max-width:760px){
+ .content[data-view=birds] .plantel-heading{margin-bottom:10px}
+ .plantel-heading-copy{display:none}
+ .content[data-view=birds] .plantel-heading-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plantel-heading-actions .plantel-create{order:-1}
+ .plantel-heading-actions .btn{min-width:0;padding-inline:6px;white-space:normal}
+ .content[data-view=birds] .plantel-controls{padding:0;border:0;box-shadow:none;background:transparent}
+ .plantel-control-row{grid-template-columns:minmax(0,1fr);gap:6px}
+ .plantel-control-buttons{display:grid;gap:8px}
+ .plantel-control-buttons>.btn{min-width:0;min-height:44px;padding-inline:4px}
+ .plantel-status-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plantel-filter-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .plantel-filter-buttons .btn:last-child{grid-column:span 2}
+ .plantel-controls .plantel-layout{display:none}
+ .bird-cards .plantel-species-photo{width:52px;height:52px}
+ .bird-cards .bird-identity-tags{margin-inline-start:auto;justify-content:flex-end}
+ .bird-cards .bird-card>p{min-height:0}
+ .bird-cards .bird-card-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bird-cards .bird-card-primary>.btn{min-height:44px;padding-inline:6px}
+ .bird-cards .bird-card-history{display:none}
+ .bird-card-history-mobile{display:block;margin:6px 0}
+ .bird-cards .bird-card summary{min-height:32px}
+}
