@@ -1408,7 +1408,7 @@ header.topbar .cloud-status{max-width:118px}
 .assistant-heading p{margin:0;font-size:13px}
 .assistant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 .assistant-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;border:1px solid var(--control-border);border-radius:12px;background:var(--surface-tint);padding:14px;min-width:0;overflow-wrap:anywhere}
-.assistant-card.assistant-attention{background:#fff4e3;border-color:#e9cfa5;color:#35281d}
+.assistant-card.assistant-attention{background:var(--surface-tint);border-color:var(--control-border);border-inline-start:4px solid var(--accent);color:var(--text)}
 .assistant-card small{font-weight:700;color:inherit;font-size:12px}
 .assistant-card h4{margin:0;font-size:16px;line-height:1.35;color:inherit}
 .assistant-card p{margin:0 0 4px;font-size:13px;line-height:1.5;flex:1}
@@ -1428,3 +1428,35 @@ header.topbar .cloud-status{max-width:118px}
 .personal-reminder-option small{font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
 .personal-reminder-panel .btn{min-height:44px;justify-self:start}
 @media(max-width:760px){.personal-reminder-panel .btn{width:100%}.personal-reminder-option{padding:12px}}
+
+/* v163 — guia inicial e instalações essenciais, sempre na paleta selecionada. */
+.first-steps-panel{min-width:0;margin:0 0 16px}
+.essential-home>.first-steps-panel{margin:0}
+.first-steps-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.first-steps-heading h3{margin:0 0 4px;color:var(--accent);font-size:20px}
+.first-steps-heading p{margin:0;font-size:13px}
+.first-steps-hide{min-height:44px}
+.first-steps-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--accent)}
+.first-steps-bar{display:block;width:100%;height:9px;margin:8px 0 16px;border:none;border-radius:999px;background:var(--surface-tint);color:var(--accent);accent-color:var(--accent);overflow:hidden;appearance:none}
+.first-steps-bar::-webkit-progress-bar{background:var(--surface-tint);border-radius:999px}
+.first-steps-bar::-webkit-progress-value{background:var(--accent);border-radius:999px}
+.first-steps-bar::-moz-progress-bar{background:var(--accent);border-radius:999px}
+.first-steps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.first-step-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:14px;border:1px solid var(--control-border);border-radius:10px;background:var(--surface-tint);color:var(--text);overflow-wrap:anywhere}
+.first-step-top{display:flex;align-items:flex-start;gap:8px}
+.first-step-state{display:grid;place-items:center;font-size:19px;line-height:1;color:var(--accent);font-weight:700;flex:none;width:24px;height:24px}
+.first-step-card h4{margin:0;font-size:15px;line-height:1.45;color:var(--text)}
+.first-step-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.4;flex:1}
+.first-step-card .btn{min-height:44px;max-width:100%;white-space:normal}
+.first-step-status{font-size:13px;font-weight:700;color:var(--accent)}
+.first-step-done{background:var(--white);border-inline-start:4px solid var(--accent)}
+.essential-installations-button{min-height:44px}
+.essential-installations-dialog{width:min(660px,100%)}
+.essential-installations p{margin-top:0}
+.essential-installation-list{margin:12px 0;padding:0;list-style:none;display:grid;gap:8px}
+.essential-installation-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--control-border);border-radius:10px;background:var(--surface-tint);min-width:0}
+.essential-installation-list li>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.essential-installation-list small{color:var(--muted)}
+.essential-installation-list .btn{min-height:44px;flex:none}
+@media(max-width:760px){.first-steps-grid{grid-template-columns:minmax(0,1fr)}.first-steps-panel{padding:14px}.first-step-card .btn{width:100%}.first-steps-heading .first-steps-hide{font-size:13px}.essential-installations-dialog .modal-body{padding:16px}}
+@media(max-width:600px){.content:has(>.home-ready)>.first-steps-panel{order:1}.plantel-heading-actions:has(.essential-installations-button) .essential-installations-button{grid-column:1/-1}}

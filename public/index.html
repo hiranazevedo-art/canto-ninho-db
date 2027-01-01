@@ -10,7 +10,7 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 -->
 
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3ebdd"><meta name="description" content="Canto &amp; Ninho - gestão local de criadouros"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-ninho-192.png" type="image/png"><link rel="apple-touch-icon" href="./icon-ninho-192.png"><title>Canto &amp; Ninho</title>
-<link rel="stylesheet" href="./canto-ninho.css?v=162"></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1><span class="essential-mobile-brand"><img src="./icon-ninho-192.png" width="36" height="36" alt=""><strong>Canto &amp; Ninho</strong></span></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./reproducao-genetica.js?v=152-fob"></script><script src="./reproducao-previsao.js?v=153"></script><script src="./anilhas-estoque.js?v=154"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+<link rel="stylesheet" href="./canto-ninho.css?v=163"></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1><span class="essential-mobile-brand"><img src="./icon-ninho-192.png" width="36" height="36" alt=""><strong>Canto &amp; Ninho</strong></span></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./reproducao-genetica.js?v=152-fob"></script><script src="./reproducao-previsao.js?v=153"></script><script src="./anilhas-estoque.js?v=154"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -137,12 +137,14 @@ function clearModeOnboarding(){try{localStorage.removeItem(modeOnboardingKey(act
 function shouldChooseMode(data,pending){
  return pending&&!validUsageMode(data.settings?.usageMode)&&!data.settings?.setupComplete&&!collections.some(c=>c!=='food'&&data[c]?.length)
 }
-function storeUsageMode(mode){
+function storeUsageMode(mode,beginGuide=false){
  if(!validUsageMode(mode))return false;
- const previous=db.settings.usageMode;
+ const previous=db.settings.usageMode,previousGuide=db.settings.firstSteps;
  db.settings.usageMode=mode;
+ if(beginGuide&&!previousGuide)db.settings.firstSteps={version:1,started:true,hidden:false,completed:false,notificationsVerified:false};
  if(save())return true;
  if(previous===undefined)delete db.settings.usageMode;else db.settings.usageMode=previous;
+ if(previousGuide===undefined)delete db.settings.firstSteps;else db.settings.firstSteps=previousGuide;
  return false
 }
 const id=()=>window.crypto?.randomUUID?.()||'id_'+Date.now()+'_'+Math.random().toString(36).slice(2);
@@ -2058,7 +2060,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão 1.0 <small class="muted">· v162</small></p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão 1.0 <small class="muted">· v163</small></p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -3873,7 +3875,7 @@ function showUsageModeSetup(){
  root.querySelector('#profileModeForm').onsubmit=event=>{
   event.preventDefault();
   const mode=new FormData(event.currentTarget).get('usageMode');
-  if(!storeUsageMode(mode)){root.querySelector('#profileModeError').textContent='Não foi possível salvar o modo. Tente novamente.';return}
+  if(!storeUsageMode(mode,true)){root.querySelector('#profileModeError').textContent='Não foi possível salvar o modo. Tente novamente.';return}
   clearModeOnboarding();root.innerHTML='';document.querySelector('.app').inert=false;
   nav();render();startSpeciesSetup();
  };
@@ -7935,6 +7937,7 @@ async function updateTelegramSettings(panel,action,code){
   disable.hidden=!data.enabled&&!pending;
   disable.textContent=pending?'Cancelar vínculo':'Desconectar Telegram';
   state.dataset.active=String(Boolean(data.enabled));
+  if(data.enabled)markFirstStepsNotifications(true);
   state.textContent=data.enabled?'Conectado':pending?'Vínculo pendente':'Desconectado';
   form.hidden=!pending;
   if(!pending){link.removeAttribute('href');link.hidden=true;form.reset()}
@@ -7993,6 +7996,7 @@ async function refreshPushStatus(panel){
   const {enabled}=await cloudAPI('/api/push','POST',{action:'status',endpoint:subscription.endpoint});
   const active=enabled&&Notification.permission==='granted';
   state.dataset.active=String(active);
+  if(active)markFirstStepsNotifications(true);
   state.textContent=active?'Ativo neste aparelho':enabled?'Permissão de notificações desativada':'Desativado para esta conta';
  }catch{
   state.textContent='Estado indisponível';
@@ -9201,6 +9205,159 @@ async function openPersonalReminder(token,generation){
   };
  }catch(error){if(account===activeAccount)toast(error.message||'Lembrete indisponível.')}
 }
+
+// v163: guia opcional iniciado somente pela escolha de modo de uma conta nova.
+const firstStepVersion=1;
+function firstStepsState(settings){
+ const state=settings?.firstSteps;
+ return state?.version===firstStepVersion&&state.started===true?state:null;
+}
+function isEssentialFacility(unit){
+ return !!unit&&['GAIOLA','VIVEIRO'].includes(String(unit.type||'').trim().toUpperCase());
+}
+function firstStepsProgress(data,context={}){
+ const settings=data.settings||{},state=firstStepsState(settings);
+ if(!state)return [];
+ const mode=settings.usageMode==='essential'?'essential':'creator';
+ const rows=name=>Array.isArray(data[name])?data[name].filter(Boolean):[];
+ const dateOk=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
+ const facilities=rows('facilities').filter(unit=>String(unit.name||'').trim()&&String(unit.type||'').trim()&&!unit.cageRetired&&!unit.cageOffStock&&!unit.cageSaleId&&(mode==='creator'||isEssentialFacility(unit)));
+ const tasks=rows('tasks').filter(task=>String(task.name||'').trim()&&dateOk(task.date)&&task.status!=='CANCELADA');
+ const expenses=Array.isArray(context.expenses)?context.expenses:rows('expenses');
+ const activeBirds=Number.isInteger(context.activeBirds)?context.activeBirds:rows('birds').filter(b=>!b.exit).length;
+ const hasExpense=expenses.some(row=>row&&dateOk(row.date)&&Number.isFinite(Number(row.value))&&Number(row.value)>0);
+ const hasReproPlan=rows('seasons').some(s=>dateOk(s.start)&&String(s.name||'').trim())||
+  rows('couples').some(c=>c.male&&c.female&&c.male!==c.female&&rows('birds').some(b=>b.id===c.male)&&rows('birds').some(b=>b.id===c.female));
+ const step=(key,title,description,done,action)=>({key,title,description,done:Boolean(done),action});
+ const steps=[
+  step('facilities',mode==='essential'?'Cadastrar minhas instalações':'Cadastrar minha infraestrutura',mode==='essential'?'Identifique suas gaiolas e viveiros.':'Organize gaiolas, viveiros e demais espaços.',facilities.length,'Cadastrar instalação'),
+  step('birds',mode==='essential'?'Cadastrar minhas aves':'Cadastrar meu plantel','Registre a primeira ave e vincule uma gaiola, se desejar.',activeBirds>0,'Cadastrar ave'),
+  step('tasks',mode==='essential'?'Organizar minha rotina':'Organizar meu manejo','Cadastre um cuidado de alimentação, higiene ou outra atividade.',tasks.length,'Cadastrar cuidado'),
+  step('expenses',mode==='essential'?'Registrar minhas despesas':'Organizar meu controle financeiro','Registre uma despesa realizada ou prevista.',hasExpense,'Registrar despesa')
+ ];
+ if(mode==='creator')steps.push(step('reproduction','Planejar minha reprodução','Cadastre uma temporada ou um casal, quando fizer sentido para você.',hasReproPlan,'Planejar reprodução'));
+ steps.push(step('notifications','Ativar meus lembretes','Conecte o Telegram ou ative as notificações no aparelho.',state.notificationsVerified===true,'Configurar lembretes'));
+ return steps;
+}
+function liveFirstStepsProgress(){
+ if(!firstStepsState(db.settings))return [];
+ return firstStepsProgress(db,{expenses:expenseRows(),activeBirds:db.birds.filter(b=>!birdOutOfPlantel(b)).length});
+}
+function allFirstStepsCompleted(steps){return steps.length>0&&steps.every(step=>step.done)}
+function firstStepsPanel(){
+ const state=firstStepsState(db.settings);
+ if(!state||state.hidden||state.completed)return '';
+ const steps=liveFirstStepsProgress();
+ if(allFirstStepsCompleted(steps))return '';
+ const completed=steps.filter(step=>step.done).length;
+ const percent=Math.round(completed/steps.length*100);
+ const card=step=>`<article class="first-step-card${step.done?' first-step-done':''}"><div class="first-step-top"><span class="first-step-state" aria-hidden="true">${step.done?'✓':'○'}</span><h4>${esc(step.title)}</h4></div><p>${esc(step.description)}</p>${step.done?'<span class="first-step-status">Concluído</span>':`<button type="button" class="btn secondary" data-first-step="${esc(step.key)}">${esc(step.action)}</button>`}</article>`;
+ return `<section class="panel first-steps-panel" aria-labelledby="firstStepsTitle"><div class="first-steps-heading"><div><h3 id="firstStepsTitle">Primeiros passos</h3><p class="muted">Vamos organizar sua criação? Comece por qualquer etapa.</p></div><button type="button" class="btn secondary first-steps-hide" data-first-step="hide">Ocultar guia</button></div>
+ <div class="first-steps-progress"><span>Seu progresso</span><strong>${completed} de ${steps.length} etapas</strong></div><progress class="first-steps-bar" max="100" value="${percent}" aria-label="${completed} de ${steps.length} etapas concluídas"></progress>
+ <div class="first-steps-grid">${steps.map(card).join('')}</div></section>`;
+}
+function firstStepsSettings(){
+ const state=firstStepsState(db.settings);
+ if(!state||!state.hidden||state.completed||allFirstStepsCompleted(liveFirstStepsProgress()))return '';
+ return `<section class="panel" aria-labelledby="firstStepsSettingsTitle"><h3 id="firstStepsSettingsTitle">Primeiros passos</h3><p class="muted">Retome o guia quando quiser. Seus registros já realizados serão reconhecidos.</p><button type="button" class="btn secondary" data-first-step="resume">Retomar guia</button></section>`;
+}
+function setFirstStepsHidden(hidden){
+ const state=firstStepsState(db.settings);if(!state||state.completed)return false;
+ const previous=db.settings.firstSteps;
+ db.settings.firstSteps={...state,hidden};
+ if(!save()){db.settings.firstSteps=previous;return false}
+ return true;
+}
+function markFirstStepsNotifications(verified){
+ const state=firstStepsState(db.settings);if(!verified||!state||state.notificationsVerified||state.completed||!cloudState.ready||cloudState.conflict)return false;
+ const previous=db.settings.firstSteps;
+ db.settings.firstSteps={...state,notificationsVerified:true};
+ if(!save()){db.settings.firstSteps=previous;return false}
+ return true;
+}
+// Detect completion during the normal record save, not during rendering or cloud adoption.
+const beforeFirstStepsSave=save;
+save=function(...args){
+ const state=firstStepsState(db.settings);
+ let finished=false;
+ if(state&&!state.completed){
+  try{
+   if(allFirstStepsCompleted(liveFirstStepsProgress())){
+    db.settings.firstSteps={...state,completed:true,hidden:false};finished=true;
+   }
+  }catch(error){console.warn('Não foi possível avaliar primeiros passos',error?.name)}
+ }
+ const saved=beforeFirstStepsSave(...args);
+ if(!saved&&finished)db.settings.firstSteps=state;
+ return saved;
+};
+const beforeFirstStepsHome=home;
+home=function(){
+ const markup=beforeFirstStepsHome(),guide=firstStepsPanel();
+ if(!guide)return markup;
+ const marker='<section class="panel assistant-panel"';
+ return markup.includes(marker)?markup.replace(marker,()=>guide+marker):guide+markup;
+};
+const beforeFirstStepsSettings=settings;
+settings=function(){return beforeFirstStepsSettings()+firstStepsSettings()};
+
+// Compact access to existing facility records; no new sidebar module in Essential.
+function essentialInstallations(){
+ if(usageMode()!=='essential')return;
+ const units=db.facilities.filter(unit=>isEssentialFacility(unit)&&!cageUnavailable(unit)).sort((a,b)=>compareNames(a.name,b.name));
+ modal('Minhas instalações',`<div class="essential-installations"><p>Cadastre suas gaiolas e viveiros. Você poderá vincular uma gaiola à ave no cadastro ou na edição.</p>
+ ${units.length?`<ul class="essential-installation-list">${units.map(unit=>`<li><div><strong>${esc(unit.name||'Sem identificação')}</strong><small>${esc(unit.type)}</small></div><button type="button" class="btn secondary" data-essential-facility-edit="${esc(unit.id)}" aria-label="Editar ${esc(unit.name||'instalação')}">Editar</button></li>`).join('')}</ul>`:'<p class="empty">Nenhuma gaiola ou viveiro cadastrado.</p>'}
+ <div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Fechar</button><button type="button" class="btn" data-essential-facility-new>Cadastrar instalação</button></div></div>`,'essential-installations-dialog');
+}
+function simplifyEssentialFacilityForm(form,record){
+ if(!form||form.dataset.type!=='facilities'||usageMode()!=='essential')return;
+ const type=form.elements.type;
+ if(!type)return;
+ for(const option of Array.from(type.options))if(option.value&&!isEssentialFacility({type:option.value}))option.remove();
+ type.required=true;
+ if(!record)type.value='';
+ const blank=Array.from(type.options).find(option=>!option.value);if(blank)blank.textContent='Selecione gaiola ou viveiro';
+ const grid=form.querySelector('.form-grid'),cageType=form.elements.cageType;
+ if(grid&&cageType){
+  const wrapper=Array.from(grid.children).find(child=>child.contains(cageType));if(wrapper)wrapper.remove();
+ }
+ const label=form.querySelector('label[for="f_type"]');if(label)label.textContent='Tipo de instalação *';
+ const modalNode=form.closest('.modal');
+ if(modalNode){modalNode.classList.add('essential-installations-dialog');const title=modalNode.querySelector('.modal-head h3');if(title)title.textContent=record?'Editar instalação':'Cadastrar instalação';modalNode.setAttribute('aria-label',record?'Editar instalação':'Cadastrar instalação')}
+ const button=form.querySelector('button[type="submit"]');if(button)button.textContent='Salvar instalação';
+}
+function openEssentialFacility(record=null){
+ if(usageMode()!=='essential'||record&&(!isEssentialFacility(record)||cageUnavailable(record)))return;
+ openForm('facilities',record);
+ simplifyEssentialFacilityForm(document.getElementById('recordForm'),record);
+}
+const beforeEssentialInstallationsBirds=birds;
+birds=function(){
+ const markup=beforeEssentialInstallationsBirds();
+ if(usageMode()!=='essential')return markup;
+ const marker='<div class="plantel-heading-actions">';
+ return markup.replace(marker,()=>marker+'<button type="button" class="btn secondary essential-installations-button" data-essential-installations>Minhas instalações</button>');
+};
+document.addEventListener('click',event=>{
+ const guide=event.target.closest('[data-first-step]');
+ if(guide){
+  switch(guide.dataset.firstStep){
+   case 'hide':if(setFirstStepsHidden(true)){render();toast('Guia ocultado. Retome em Configurações.')}break;
+   case 'resume':if(setFirstStepsHidden(false))go('home');break;
+   case 'facilities':if(usageMode()==='essential')openEssentialFacility();else{go('facilities');openForm('facilities')}break;
+   case 'birds':openForm('birds');break;
+   case 'tasks':openForm('tasks');break;
+   case 'expenses':openForm('expenses');break;
+   case 'reproduction':if(usageMode()==='creator')go('reproduction',{sub:'seasons'});break;
+   case 'notifications':go('settings');document.getElementById('notificationTitle')?.scrollIntoView({block:'start'});break;
+  }
+  return;
+ }
+ if(event.target.closest('[data-essential-installations]')){essentialInstallations();return}
+ if(event.target.closest('[data-essential-facility-new]')){openEssentialFacility();return}
+ const edit=event.target.closest('[data-essential-facility-edit]');
+ if(edit){const unit=getRecord('facilities',edit.dataset.essentialFacilityEdit);if(unit)openEssentialFacility(unit)}
+});
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(console.warn);
 const linkParams=new URLSearchParams(location.hash.slice(1));
