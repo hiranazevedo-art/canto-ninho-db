@@ -60,7 +60,7 @@ test('a tela utiliza o ícone oficial e somente dois modos; versão atualiza o c
  const css=fs.readFileSync(path.join(__dirname,'../public/canto-ninho.css'),'utf8');
  assert.match(css,/\.profile-mode-card\{max-width:460px;width:100%;min-width:0/);
  const sw=fs.readFileSync(path.join(__dirname,'../public/sw.js'),'utf8');
- assert.match(sw,/canto-ninho-v162-lembretes-pessoais/);assert.match(sw,/canto-ninho.css\?v=162/);
+ assert.match(sw,/canto-ninho-v163-primeiros-passos/);assert.match(sw,/canto-ninho.css\?v=163/);
 });
 test('seleção inicial chama o cadastro de espécies somente após gravar com sucesso',()=>{
  const el={focus(){}},form={},error={},app={inert:false},root={innerHTML:'',querySelector(selector){
@@ -120,4 +120,13 @@ test('falha de gravação restaura o modo atual e desabilita o botão',()=>{
  h.choose('creator');assert.equal(h.button.disabled,false);h.submit();
  assert.deepEqual(h.state(),{stored:'essential',selected:'essential',calls:1,navCalls:0,renderCalls:0});
  assert.equal(h.button.disabled,true);
+});
+test('somente a seleção inicial inicia primeiros passos; alterações de modo posteriores não criam o guia',()=>{
+ const h=harness();assert.equal(h.storeUsageMode('essential'),true);assert.equal(h.db.settings.firstSteps,undefined);
+ const fresh=harness();assert.equal(fresh.storeUsageMode('creator',true),true);
+ assert.equal(fresh.db.settings.firstSteps.started,true);assert.equal(fresh.db.settings.firstSteps.completed,false);
+ const guide=fresh.db.settings.firstSteps;fresh.storeUsageMode('essential');assert.equal(fresh.db.settings.firstSteps,guide);
+ const failed=harness(undefined,false);assert.equal(failed.storeUsageMode('creator',true),false);
+ assert.equal(failed.db.settings.firstSteps,undefined);assert.equal(failed.db.settings.usageMode,undefined);
+ assert.match(html,/if\(!storeUsageMode\(mode,true\)\)\{root\.querySelector\('#profileModeError'\)/);
 });
