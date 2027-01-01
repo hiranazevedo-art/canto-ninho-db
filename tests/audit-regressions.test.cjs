@@ -133,12 +133,12 @@ test('compra registrada, ocupação, venda e devolução preservam estoque e fin
 });
 
 test('o agendador tenta novamente após 503 e preserva a marca depois do sucesso',async()=>{
- const {scheduledRecords,scheduledReminders}=await import('../push-worker/reminders.js');
+ const {scheduledRecords,scheduledReminders,personalChannel}=await import('../push-worker/reminders.js');
  const {telegramConfigured}=await import('../push-worker/telegram.js');
  const clock=Date.parse('2026-11-26T13:00:00Z'), device={owner_id:'owner',device_id:'phone',endpoint:'https://example.invalid/'};
  const claims=new Map(), statuses=[503,201];
  const context=createContext({
-  webPush:{generateRequestDetails:()=>({})},pushEndpoint:value=>value,scheduledRecords,scheduledReminders,telegramConfigured,
+  webPush:{generateRequestDetails:()=>({})},pushEndpoint:value=>value,scheduledRecords,scheduledReminders,personalChannel,telegramConfigured,sendPersonalScheduled:async()=>{},
   AbortSignal,console:{warn(){}},fetch:async()=>({status:statuses.shift(),body:null})
  });
  const worker=read('push-worker/worker.js').replace(/^import .*;$/gm,'').replace('export default {','globalThis.worker = {');
@@ -166,9 +166,9 @@ test('o agendador tenta novamente após 503 e preserva a marca depois do sucesso
  };
  const env={DB,VAPID_PUBLIC_KEY:'x',VAPID_PRIVATE_KEY:'x',VAPID_SUBJECT:'x'};
  const tick=async time=>{
-  let work;
-  await context.worker.scheduled({scheduledTime:time},env,{waitUntil:promise=>{work=promise}});
-  await work;
+  const work=[];
+  await context.worker.scheduled({scheduledTime:time},env,{waitUntil:promise=>work.push(promise)});
+  await Promise.all(work);
  };
  await tick(clock);
  assert.equal(claims.size,0);
