@@ -9,8 +9,9 @@ const read = path => readFileSync(join(__dirname, '..', path), 'utf8');
 
 async function loadApp() {
  const storage = new Map(), elements = new Map();
+ const location = new URL('http://localhost/');
  const context = createContext({
-  console, AbortSignal, URL, URLSearchParams, navigator:{ onLine:false }, setInterval(){},
+  console, AbortSignal, URL, URLSearchParams, location, navigator:{ onLine:false }, setInterval(){},
   fetch:async()=>({ok:true,json:async()=>({account:'owner'})}),
   localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},
   document:{
@@ -18,10 +19,13 @@ async function loadApp() {
    getElementById(key){if(!elements.has(key))elements.set(key,{});return elements.get(key)},
    addEventListener(){},createElement:()=>({addEventListener(){}})
   },
-  window:{crypto:webcrypto,addEventListener(){},history:{replaceState(){}},location:{href:'http://localhost/'},
+  window:{crypto:webcrypto,addEventListener(){},history:{replaceState(){}},location,
    matchMedia:()=>({matches:false,addEventListener(){}})}
  });
  runInContext(read('public/sync-core.js'),context);
+ runInContext(read('public/reproducao-genetica.js'),context);
+ runInContext(read('public/reproducao-previsao.js'),context);
+ runInContext(read('public/anilhas-estoque.js'),context);
  const html=read('public/index.html');
  const script=html.match(/<script>\s*'use strict';[\s\S]*?<\/script>/)[0].slice(8,-9);
  new (require('node:vm').Script)(script);
