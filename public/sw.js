@@ -1,5 +1,5 @@
-const CACHE='canto-ninho-v161-assistente';
-const ASSETS=['./','./index.html','./canto-ninho.css?v=161','./apresentacao/','./images/curio-apresentacao.jpg','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
+const CACHE='canto-ninho-v162-lembretes-pessoais';
+const ASSETS=['./','./index.html','./canto-ninho.css?v=162','./apresentacao/','./images/curio-apresentacao.jpg','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
  '/images/caboclinho.webp?v=147','/images/azulao.webp?v=147','./sync-core.js?v=22','./reproducao-genetica.js?v=152-fob','./reproducao-previsao.js?v=153','./anilhas-estoque.js?v=154','./canto-audio.js','./cadastro-ave-mobile.js','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js','./vendor/pdfjs.min.js','./vendor/pdfjs.worker.min.js'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
@@ -24,7 +24,7 @@ self.addEventListener('fetch',event=>{
 function withAccountLock(operation){
  return self.navigator.locks?self.navigator.locks.request('canto-push-context',operation):operation();
 }
-async function validPushContext(data){
+async function validPushContext(data,personal=false){
  if(!data||typeof data.account!=='string'||!['lembrete=agenda','lembrete=teste'].includes(data.hash))return false;
  try{
   const subscription=await self.registration.pushManager.getSubscription();
@@ -35,10 +35,13 @@ async function validPushContext(data){
   const response=await fetch(new URL('/api/push',self.location.origin),{
    method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000),
    headers:{'content-type':'application/json','x-canto-account':data.account},
-   body:JSON.stringify({action:'status',endpoint:subscription.endpoint})
+   body:JSON.stringify({action:personal?'personal-status':'status',endpoint:subscription.endpoint})
   });
   return response.ok&&(await response.json()).enabled===true;
  }catch{return false}
+}
+function validPersonalMessage(message){
+ return message&&typeof message.text==='string'&&message.text.length<=500&&typeof message.token==='string'&&/^[a-f0-9]{32}$/.test(message.token)&&Number.isSafeInteger(message.generation)&&message.generation>=0&&message.generation<=9999&&typeof message.actionable==='boolean';
 }
 self.addEventListener('push',event=>{
  let data;
@@ -46,11 +49,16 @@ self.addEventListener('push',event=>{
  event.waitUntil(withAccountLock(async()=>{
   if(!await validPushContext(data))return;
   const test=data.hash==='lembrete=teste';
-  await self.registration.showNotification('Canto & Ninho',{
-   body:test?'Notificação de teste':'Você tem um lembrete. Consulte a Agenda.',
-   tag:test?'teste':'agenda',icon:'./icon-ninho-192.png',
-   data:{hash:data.hash,account:data.account,device:data.device}
-  });
+  // Consent is checked again at delivery. No names appear when consent is absent.
+  const personal=!test&&validPersonalMessage(data.personal)&&await validPushContext(data,true)?data.personal:null;
+  const actions=personal?.actionable?[{action:'done',title:'Feito'},{action:'snooze',title:'Lembrar depois'}]:[];
+  const options={
+   body:test?'Notificação de teste':personal?personal.text:'Você tem um lembrete. Consulte a Agenda.',
+   tag:test?'teste':personal?'care-'+personal.token:'agenda',icon:'./icon-ninho-192.png',
+   ...(actions.length?{actions}:{}),
+   data:{hash:data.hash,account:data.account,device:data.device,...(personal?.actionable?{personal:{token:personal.token,generation:personal.generation}}:{})}
+  };
+  try{await self.registration.showNotification('Canto & Ninho',options)}catch(error){if(!actions.length)throw error;delete options.actions;await self.registration.showNotification('Canto & Ninho',options)}
  }));
 });
 self.addEventListener('notificationclick',event=>{
@@ -59,7 +67,23 @@ self.addEventListener('notificationclick',event=>{
  event.waitUntil(withAccountLock(async()=>{
   if(!await validPushContext(data))return;
   const target=new URL('./',self.registration.scope);
-  if(data.hash==='lembrete=agenda')target.hash=data.hash;
+  let hash=data.hash;
+  const personal=data.personal;
+  if(personal&&/^[a-f0-9]{32}$/.test(personal.token)&&Number.isSafeInteger(personal.generation)){
+   if(['done','snooze'].includes(event.action)&&await validPushContext(data,true)){
+    try{
+     const response=await fetch(new URL('/api/reminder-action',self.location.origin),{method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000),headers:{'content-type':'application/json','x-canto-account':data.account},body:JSON.stringify({...personal,action:event.action,source:'push'})});
+     const out=await response.json();
+     if(response.ok&&out.ok){
+      await self.registration.showNotification('Canto & Ninho',{body:out.message,tag:'care-confirm-'+personal.token,icon:'./icon-ninho-192.png',data:{hash:'lembrete=agenda',account:data.account,device:data.device}});
+      return;
+     }
+    }catch{}
+   }
+   // An unsupported native action or connection failure opens a safe review screen.
+   hash='lembrete=agenda&cuidado='+personal.token+'&g='+personal.generation;
+  }
+  if(data.hash==='lembrete=agenda')target.hash=hash;
   const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const app=windows.find(client=>{
    const url=new URL(client.url);
@@ -67,7 +91,7 @@ self.addEventListener('notificationclick',event=>{
   });
   if(app){
    await app.focus();
-   if(target.hash)app.postMessage({reminder:data.hash,account:data.account});
+   if(target.hash)app.postMessage({reminder:hash,account:data.account});
   }else await self.clients.openWindow(target.href);
  }));
 });

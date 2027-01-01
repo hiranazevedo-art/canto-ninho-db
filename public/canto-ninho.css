@@ -1419,3 +1419,12 @@ header.topbar .cloud-status{max-width:118px}
 .assistant-empty{margin:0;line-height:1.5}
 @media(max-width:760px){.assistant-grid{grid-template-columns:minmax(0,1fr)}.assistant-panel{padding:14px}.assistant-card{padding:12px}.assistant-card .btn{width:100%}}
 @media(max-width:600px){.content:has(>.home-ready)>.assistant-panel{order:1}}
+
+/* v162: explicit channel opt-ins, using the installed app palette. */
+.personal-reminder-panel form{display:grid;gap:12px}
+.personal-reminder-option{display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:12px;border:1px solid var(--control-border);border-radius:10px;background:var(--surface-tint);cursor:pointer}
+.personal-reminder-option input[type=checkbox]{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--accent)}
+.personal-reminder-option span{display:grid;min-width:0;gap:4px}
+.personal-reminder-option small{font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.personal-reminder-panel .btn{min-height:44px;justify-self:start}
+@media(max-width:760px){.personal-reminder-panel .btn{width:100%}.personal-reminder-option{padding:12px}}
