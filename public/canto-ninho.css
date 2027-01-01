@@ -895,11 +895,11 @@ header.topbar .cloud-status{max-width:118px}
 }
 
 /* Tela pública de entrada. As cores ficam restritas a este diálogo. */
-.cloud-overlay.access-entry-overlay{background:#e2ece9;padding:16px}
+.cloud-overlay.access-entry-overlay{background:#dcebe2;padding:16px}
 .cloud-panel.access-entry-panel{
- --entry-brand:#153c37;--entry-text:#15302d;--entry-muted:#425f59;--entry-tint:#e9f3ee;--entry-border:#a9beb6;
- width:min(1020px,100%);max-height:calc(100dvh - 32px);padding:12px;background:#fafbf8;
- border:1px solid var(--entry-border);box-shadow:0 20px 48px #153c371a;
+ --entry-brand:#0b3b32;--entry-text:#1c2a21;--entry-muted:#4b5d51;--entry-tint:#eef4ef;--entry-border:#d5e2d8;
+ width:min(1020px,100%);max-height:calc(100dvh - 32px);padding:12px;background:#fff;
+ border:1px solid var(--entry-border);box-shadow:0 20px 48px #0b3b321a;
  color:var(--entry-text)
 }
 .access-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(18px,4vw,54px)}
@@ -909,7 +909,10 @@ header.topbar .cloud-status{max-width:118px}
 }
 .access-entry-wordmark{display:flex;align-items:center;gap:12px;font-size:22px}
 .access-entry-wordmark img{flex:none;border-radius:10px}
-.access-entry-brand .access-entry-description{color:#dcefe5;font-size:16px;margin:10px 0 0}
+.access-entry-brand .access-entry-description{color:#dcebe2;font-size:14px;margin:7px 0 0}
+.access-entry-brand .access-entry-slogan{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.65rem,3vw,2.25rem);line-height:1.25;letter-spacing:-.02em;font-weight:700;color:#fff;margin:24px 0 0;overflow-wrap:anywhere}
+.access-entry-slogan span{display:block}
+.access-entry-brand .access-entry-modes{color:#dcebe2;font-size:15px;line-height:1.55;margin:20px 0 0}
 .access-entry-content{align-self:center;min-width:0;padding:clamp(14px,2.6vw,32px) clamp(14px,3vw,42px) clamp(14px,2.6vw,32px) 0}
 .access-entry-content h2{font-size:clamp(24px,3vw,33px);color:var(--entry-text);margin:0 0 5px}
 .access-entry-content p{color:var(--entry-muted);margin:0}
@@ -935,8 +938,10 @@ header.topbar .cloud-status{max-width:118px}
  .cloud-overlay.access-entry-overlay{padding:8px}
  .cloud-panel.access-entry-panel{max-height:calc(100dvh - 16px);padding:10px}
  .access-entry{grid-template-columns:minmax(0,1fr);gap:12px}
- .access-entry-brand{padding:12px}
- .access-entry-brand .access-entry-description{margin-top:6px}
+ .access-entry-brand{padding:16px}
+ .access-entry-brand .access-entry-description{margin-top:4px;font-size:13px}
+ .access-entry-brand .access-entry-slogan{font-size:clamp(1.18rem,5vw,1.55rem);margin-top:12px}
+ .access-entry-brand .access-entry-modes{display:none}
  .access-entry-wordmark{font-size:20px}
  .access-entry-wordmark img{width:42px;height:42px}
  .access-entry-content{padding:0 4px 4px}
