@@ -23,6 +23,10 @@ export async function onRequest({request,env}){
    await DB.prepare('DELETE FROM push_subscriptions WHERE owner_id=? AND device_id=?').bind(owner,device).run();
    return json({enabled:false});
   }
+  if(body.action==='personal-status'){
+   const row=await DB.prepare("SELECT s.value FROM sync_records s JOIN push_subscriptions p ON p.owner_id=s.owner_id WHERE s.owner_id=? AND s.collection='settings' AND s.record_id='personalReminders' AND p.device_id=? AND p.endpoint=?").bind(owner,device,endpoint).first();
+   return json({enabled:row?.value?JSON.parse(row.value)?.push===true:false});
+  }
   if(body.action==='status'){
    const row=await DB.prepare('SELECT device_id FROM push_subscriptions WHERE owner_id=? AND device_id=?').bind(owner,device).first();
    return json({enabled:Boolean(row)});
