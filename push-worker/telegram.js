@@ -63,7 +63,16 @@ function reminderMessage(reminders){
   counts.set(label,(counts.get(label)||0)+1);
  }
  const lines=[...counts].map(([label,count])=>'• '+label+(count>1?' ('+count+')':''));
- return ['Canto & Ninho · Lembretes da Agenda',day+'/'+month+'/'+year,'',...lines].join('\n');
+ const guidance=[];
+ const daily=reminders.find(item=>item.kind==='management');
+ if(daily){
+  const count=/^Você tem (\d+) atividades? de manejo para hoje$/.exec(daily.label||'');
+  if(count)guidance.push('Você tem '+count[1]+' '+(count[1]==='1'?'cuidado previsto':'cuidados previstos')+' para hoje.');
+  guidance.push('Confira os cuidados previstos e registre apenas os que foram realizados.');
+ }
+ if(reminders.some(item=>item.kind==='health'))guidance.push('Revise os registros de saúde e siga a orientação do profissional responsável.');
+ guidance.push('Abra a Agenda para consultar o Assistente Canto & Ninho e as orientações baseadas nos seus registros.');
+ return ['Canto & Ninho · Lembretes da Agenda',day+'/'+month+'/'+year,'',...lines,'','Assistente Canto & Ninho',...guidance].join('\n');
 }
 
 export async function sendTelegramScheduled(env,date){
