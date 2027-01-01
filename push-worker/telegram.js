@@ -1,5 +1,5 @@
 import {json} from '../functions/api/_security.js';
-import {scheduledRecords,scheduledReminders} from './reminders.js';
+import {scheduledRecords,scheduledReminders,personalChannel} from './reminders.js';
 
 function agendaUrl(env){
  try{
@@ -13,7 +13,7 @@ export function telegramConfigured(env){
  return Boolean(env.DB&&env.TELEGRAM_BOT_TOKEN&&agendaUrl(env));
 }
 
-async function deliver(env,subscription,text){
+async function deliver(env,subscription,text,keyboard=null){
  const token = env.TELEGRAM_BOT_TOKEN.trim();
 const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
   method:'POST',
@@ -23,7 +23,7 @@ const response = await fetch('https://api.telegram.org/bot' + token + '/sendMess
   body:JSON.stringify({
    chat_id:subscription.chat_id,
    text,
-   reply_markup:{inline_keyboard:[[{text:'Abrir Agenda',url:agendaUrl(env)}]]}
+   reply_markup:{inline_keyboard:keyboard||[[{text:'Abrir Agenda',url:agendaUrl(env)}]]}
   })
  });
  await response.body?.cancel();
@@ -91,7 +91,7 @@ export async function sendTelegramScheduled(env,date){
   const revision=head.results[0]?.revision;
   if(!revision)continue;
   const delivered=new Set(sent.results.map(row=>row.reminder_key));
-  const candidates=scheduledReminders(records.results,date).filter(item=>!delivered.has(item.key)).slice(0,30);
+  const candidates=scheduledReminders(records.results,date).filter(item=>!(item.kind==='management'&&personalChannel(records.results,'telegram'))&&!delivered.has(item.key)).slice(0,30);
   if(!candidates.length)continue;
   const claims=await db.batch(candidates.map(reminder=>db.prepare(`INSERT OR IGNORE INTO telegram_deliveries
    (owner_id,chat_id,reminder_key,created_at)
@@ -117,4 +117,9 @@ export async function sendTelegramScheduled(env,date){
   }
  }
  await db.prepare('DELETE FROM telegram_deliveries WHERE created_at<?').bind(now-30*86400000).run();
+}
+
+export function deliverPersonalTelegram(env,device,message){
+ const buttons=message.actionable?[[{text:'Feito',callback_data:'cr:'+message.token+':'+message.generation+':d'},{text:'Lembrar depois',callback_data:'cr:'+message.token+':'+message.generation+':s'}]]:null;
+ return deliver(env,device,message.text,buttons);
 }

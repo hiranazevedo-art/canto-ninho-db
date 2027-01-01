@@ -1,8 +1,10 @@
 import webPush from 'web-push';
 import {json} from '../functions/api/_security.js';
 import {pushEndpoint} from '../functions/lib/push-subscription.js';
-import {scheduledRecords,scheduledReminders} from './reminders.js';
-import {sendTelegramScheduled,sendTelegramTest,telegramConfigured} from './telegram.js';
+import {scheduledRecords,scheduledReminders,personalChannel} from './reminders.js';
+import {sendTelegramScheduled,sendTelegramTest,telegramConfigured,deliverPersonalTelegram} from './telegram.js';
+
+import {sendPersonalScheduled} from './personal-reminders.js';
 
 const configuration=env=>env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY&&env.VAPID_SUBJECT&&env.DB;
 async function deliver(env,device,message){
@@ -49,6 +51,7 @@ async function sendScheduled(env,date){
   const delivered=new Set(sent.results.map(row=>JSON.stringify([row.device_id,row.reminder_key])));
   const jobs=[];
   for(const reminder of scheduledReminders(records.results,date)){
+   if(reminder.kind==='management'&&personalChannel(records.results,'push'))continue;
    for(const device of devices.results){
     if(delivered.has(JSON.stringify([device.device_id,reminder.key])))continue;
     jobs.push({device,reminder});
@@ -93,6 +96,11 @@ export default {
  async scheduled(event,env,ctx){
   const date=new Date(event.scheduledTime);
   if(configuration(env))ctx.waitUntil(sendScheduled(env,date));
+  if(configuration(env)||telegramConfigured(env))ctx.waitUntil(sendPersonalScheduled(env,date,{
+   push:configuration(env)?(device,message)=>deliver(env,device,{body:message.text,tag:'care-'+message.token,hash:'lembrete=agenda',personal:message}):null,
+   telegram:telegramConfigured(env)?(device,message)=>deliverPersonalTelegram(env,device,message):null
+  }).catch(error=>console.warn('Falha no agendamento personalizado',error?.name)));
+
   if(telegramConfigured(env))ctx.waitUntil(sendTelegramScheduled(env,date).catch(error=>{
    console.warn('Falha no agendamento Telegram',error?.name);
   }));

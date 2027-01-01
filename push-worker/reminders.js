@@ -73,7 +73,7 @@ export function scheduledRecords(db,owner,date){
     OR (collection='tasks' AND json_extract(value,'$.date') BETWEEN date(?,'-1 day') AND date(?,'+1 day'))
     OR (collection='health' AND json_extract(value,'$.endDate') BETWEEN date(?,'-1 day') AND date(?,'+2 day'))
     OR (collection='birds' AND json_extract(value,'$.sispassDeclaredAt') != '' AND json_extract(value,'$.sourceChick') != '')
-    OR (collection='settings' AND record_id IN ('timezone','sispassRules')))`).bind(owner,date.toISOString(),date.toISOString(),date.toISOString(),date.toISOString());
+    OR (collection='settings' AND record_id IN ('timezone','sispassRules','personalReminders')))`).bind(owner,date.toISOString(),date.toISOString(),date.toISOString(),date.toISOString());
 }
 
 export function scheduledReminders(records,date){
@@ -89,4 +89,9 @@ export function scheduledReminders(records,date){
   }
   const {day,hour}=localClock(date,timezone);
   return hour<6?[]:remindersForDay(data,day);
+}
+
+export function personalChannel(records,channel){
+ const item=records.find(row=>row.collection==='settings'&&row.record_id==='personalReminders');
+ try{return JSON.parse(item?.value||'null')?.[channel]===true}catch{return false}
 }
