@@ -1399,3 +1399,23 @@ header.topbar .cloud-status{max-width:118px}
  #recordForm[data-essential-bird-form] .modal-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);background:var(--cream);gap:8px;padding:12px 0 max(12px,env(safe-area-inset-bottom));margin-top:14px}
  #recordForm[data-essential-bird-form] .modal-foot button{min-height:48px}
 }
+
+/* v161 — orientações do Assistente, alinhadas à paleta ativa do aplicativo. */
+.assistant-panel{margin:0 0 16px;min-width:0}
+.essential-home>.assistant-panel{margin:0}
+.assistant-heading{margin-bottom:13px}
+.assistant-heading h3{margin:0 0 4px;font-size:19px;color:var(--accent)}
+.assistant-heading p{margin:0;font-size:13px}
+.assistant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.assistant-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;border:1px solid var(--control-border);border-radius:12px;background:var(--surface-tint);padding:14px;min-width:0;overflow-wrap:anywhere}
+.assistant-card.assistant-attention{background:#fff4e3;border-color:#e9cfa5;color:#35281d}
+.assistant-card small{font-weight:700;color:inherit;font-size:12px}
+.assistant-card h4{margin:0;font-size:16px;line-height:1.35;color:inherit}
+.assistant-card p{margin:0 0 4px;font-size:13px;line-height:1.5;flex:1}
+.assistant-card .btn{min-height:44px;max-width:100%;white-space:normal;text-align:center;margin-top:auto}
+.assistant-more{margin-top:12px}
+.assistant-more>summary{cursor:pointer;min-height:44px;display:list-item;padding:12px 0;color:var(--accent);font-weight:650}
+.assistant-more .assistant-grid{margin-top:4px}
+.assistant-empty{margin:0;line-height:1.5}
+@media(max-width:760px){.assistant-grid{grid-template-columns:minmax(0,1fr)}.assistant-panel{padding:14px}.assistant-card{padding:12px}.assistant-card .btn{width:100%}}
+@media(max-width:600px){.content:has(>.home-ready)>.assistant-panel{order:1}}

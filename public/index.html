@@ -10,7 +10,7 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 -->
 
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3ebdd"><meta name="description" content="Canto &amp; Ninho - gestão local de criadouros"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-ninho-192.png" type="image/png"><link rel="apple-touch-icon" href="./icon-ninho-192.png"><title>Canto &amp; Ninho</title>
-<link rel="stylesheet" href="./canto-ninho.css?v=160"></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1><span class="essential-mobile-brand"><img src="./icon-ninho-192.png" width="36" height="36" alt=""><strong>Canto &amp; Ninho</strong></span></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./reproducao-genetica.js?v=152-fob"></script><script src="./reproducao-previsao.js?v=153"></script><script src="./anilhas-estoque.js?v=154"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+<link rel="stylesheet" href="./canto-ninho.css?v=161"></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1><span class="essential-mobile-brand"><img src="./icon-ninho-192.png" width="36" height="36" alt=""><strong>Canto &amp; Ninho</strong></span></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./reproducao-genetica.js?v=152-fob"></script><script src="./reproducao-previsao.js?v=153"></script><script src="./anilhas-estoque.js?v=154"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -2058,7 +2058,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão 1.0 <small class="muted">· v160</small></p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão 1.0 <small class="muted">· v161</small></p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -9059,6 +9059,101 @@ document.addEventListener('click',event=>{
  if(action==='ovoscopy'){const nest=getRecord('nests',recordId);if(nest)return openOvoscopy(nest);}
  if(action==='calendar'){uiState.calendarMode=recordId;render();document.querySelector('[data-management="calendar"][aria-pressed="true"]')?.focus();}
 });
+
+// Orientações determinísticas: somente fatos dos registros, sem inferir saúde, lucro ou genética.
+function assistantInsights(data,day,options={}){
+ const result=[];
+ const valid=date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&
+  Number.isFinite(Date.parse(date+'T00:00:00Z'))&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date;
+ if(!valid(day)||!data)return result;
+ const rows=key=>Array.isArray(data[key])?data[key].filter(row=>row&&typeof row==='object'):[];
+ const key=value=>String(value||'').toLowerCase();
+ const past=date=>valid(date)&&date<=day;
+ const diff=date=>valid(date)?Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(day+'T00:00:00Z'))/86400000):null;
+ const money=cents=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
+ const qty=(n,singular,plural)=>n+' '+(n===1?singular:plural);
+ const push=(id,category,title,body,page,action,level='info')=>result.push({id,category,title,body,page,action,level});
+ const tasks=rows('tasks').filter(t=>!['CONCLUÍDA','CANCELADA'].includes(t.status)&&!t.done&&!t.completedAt&&past(t.date));
+ const late=tasks.filter(t=>t.date<day).length, current=tasks.length-late;
+ if(late)push('late','Manejo',qty(late,'cuidado atrasado','cuidados atrasados'),(current?qty(current,'cuidado previsto para hoje','cuidados previstos para hoje')+'. ':'')+'Revise e conclua apenas o que foi realizado.','tasks','Consultar manejo','attention');
+ else if(current)push('today','Manejo',qty(current,'cuidado previsto para hoje','cuidados previstos para hoje'),'Confira a rotina e registre os cuidados realizados.','tasks','Consultar manejo');
+ const alerts=rows('health').filter(h=>!h.completedDate&&past(h.date)&&h.alert==='SIM').length;
+ const expired=rows('health').filter(h=>!h.completedDate&&past(h.date)&&past(h.endDate)&&h.endDate>=h.date).length;
+ if(alerts||expired)push('health','Saúde','Registros de saúde a revisar',
+  [alerts?qty(alerts,'registro com alerta ativo','registros com alerta ativo'):null,
+   expired?qty(expired,'registro com término previsto já alcançado','registros com término previsto já alcançado'):null].filter(Boolean).join('; ')+'. Confira os registros e siga a orientação do profissional responsável.','health','Consultar saúde','attention');
+ const expenses=(Array.isArray(options.expenses)?options.expenses:rows('expenses')).filter(r=>r&&past(r.date)&&Number.isFinite(Number(r.value))&&Number(r.value)>0);
+ const last=expenses.reduce((latest,r)=>r.date>latest?r.date:latest,'');
+ const hasBirds=Number(options.activeBirds)>0;
+ if(hasBirds&&!last)push('expenses-new','Financeiro','Nenhuma despesa registrada','Registre os gastos efetivamente realizados, como alimentação e manutenção. Assim você poderá entender o custo dos cuidados.','expenses','Consultar despesas');
+ else if(hasBirds&&last&&diff(last)<=-30)push('expenses-gap','Financeiro','Despesas a revisar','O último lançamento com valor foi há '+Math.abs(diff(last))+' dias. Confira se há despesas que ainda não foram registradas.','expenses','Consultar despesas');
+ const month=day.slice(0,7),categories=new Map();
+ for(const row of expenses.filter(r=>r.date.startsWith(month))){
+  const cents=Math.round(Number(row.value)*100);
+  if(!Number.isSafeInteger(cents)||cents<=0)continue;
+  const category=String(row.category||'OUTRAS').trim().toLocaleUpperCase('pt-BR')||'OUTRAS';
+  categories.set(category,(categories.get(category)||0)+cents);
+ }
+ const byExpense=[...categories].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR'));
+ const total=byExpense.reduce((sum,entry)=>sum+entry[1],0);
+ if(total>0&&Number.isSafeInteger(total)){
+  const [label,value]=byExpense[0];
+  push('expenses-category','Financeiro','Maior categoria de gastos no mês',
+   label+': '+money(value)+' de '+money(total)+' em despesas registradas ('+Math.round(value/total*100)+'%). Inclui lançamentos pagos e a pagar.','expenses','Consultar despesas');
+ }
+ if(data.settings?.usageMode==='essential')return result;
+ const seasons=rows('seasons').filter(s=>valid(s.start)&&(!s.end||valid(s.end)&&s.end>=s.start));
+ const upcoming=seasons.filter(s=>diff(s.start)>0&&diff(s.start)<=30).sort((a,b)=>a.start.localeCompare(b.start));
+ if(upcoming.length){
+  const n=diff(upcoming[0].start);
+  push('season-soon','Reprodução','Temporada próxima','O início da próxima temporada cadastrada está previsto para daqui a '+qty(n,'dia','dias')+'. Confira o planejamento, os registros e a disponibilidade de estrutura.','reproduction','Consultar reprodução');
+ }
+ // Comparação somente entre as duas temporadas mais recentes com fim cadastrado já passado.
+ const closed=seasons.filter(s=>valid(s.end)&&s.end<day&&s.id).sort((a,b)=>b.end.localeCompare(a.end)||b.start.localeCompare(a.start)).slice(0,2);
+ if(closed.length===2&&key(closed[0].id)!==key(closed[1].id)){
+  const attempts=new Map(rows('attempts').filter(a=>a.id&&a.season).map(a=>[key(a.id),key(a.season)]));
+  const nests=new Map(rows('nests').filter(n=>n.id&&n.attempt).map(n=>[key(n.id),attempts.get(key(n.attempt))]));
+  const scores=closed.map(s=>{
+   const eggs=rows('eggs').filter(e=>e.nest&&nests.get(key(e.nest))===key(s.id));
+   const hatched=eggs.filter(e=>e.status==='ECLODIDO').length;
+   const known=eggs.filter(e=>['ECLODIDO','INFÉRTIL','NÃO ECLODIDO'].includes(e.status)).length;
+   return {season:s,hatched,known,unknown:eggs.length-known};
+  });
+  if(scores.every(s=>s.known>0)){
+   const label=s=>String(s.season.name||s.season.start);
+   const describe=s=>label(s)+': '+s.hatched+'/'+s.known+' eclodidos ('+Math.round(s.hatched/s.known*100)+'% dos desfechos registrados'+(s.unknown?', '+qty(s.unknown,'ovo sem desfecho','ovos sem desfecho'):'')+')';
+   push('season-compare','Reprodução','Compare os resultados das temporadas',
+    describe(scores[0])+'; '+describe(scores[1])+'. Os percentuais não medem fertilidade, não preveem o sucesso de novos cruzamentos e dependem da completude dos registros.','reproduction','Consultar reprodução');
+  }else if(scores.some(s=>s.known||s.unknown)){
+   push('season-incomplete','Reprodução','Resultados de temporadas incompletos','As duas temporadas anteriores ainda não têm desfechos registrados suficientes para uma comparação. Confira as situações dos ovos.','reproduction','Consultar reprodução');
+  }
+ }
+ const f=options.finance;
+ if(f&&['received','refunds','paid'].every(k=>Number.isSafeInteger(f[k])&&f[k]>=0)&&(f.received||f.refunds||f.paid)){
+  const balance=f.received-f.refunds-f.paid;
+  if(Number.isSafeInteger(balance))push('cash','Financeiro','Saldo de caixa registrado no mês',
+   'Recebimentos: '+money(f.received)+'; estornos: '+money(f.refunds)+'; pagamentos: '+money(f.paid)+'. Saldo: '+money(balance)+'. Este indicador não representa lucro nem inclui valores ainda não recebidos ou pagos.','reports','Consultar relatórios');
+ }
+ return result;
+}
+function assistantPanel(){
+ const day=essentialDashboardDate(),expenses=expenseRows();
+ const items=assistantInsights(db,day,{
+  activeBirds:db.birds.filter(b=>!birdOutOfPlantel(b)).length,
+  expenses,finance:usageMode()==='creator'?financeTotals(day.slice(0,7),expenses):null
+ }).filter(item=>visibleModules().includes(item.page));
+ const card=item=>`<article class="assistant-card assistant-${esc(item.level)}"><small>${esc(item.category)}</small><h4>${esc(item.title)}</h4><p>${esc(item.body)}</p><button type="button" class="btn secondary" data-page="${esc(item.page)}">${esc(item.action)}</button></article>`;
+ return `<section class="panel assistant-panel" aria-labelledby="assistantTitle"><div class="assistant-heading"><h3 id="assistantTitle">Assistente Canto &amp; Ninho</h3><p class="muted">Orientações baseadas nos seus registros</p></div>
+ ${items.length?`<div class="assistant-grid">${items.slice(0,3).map(card).join('')}</div>${items.length>3?`<details class="assistant-more"><summary>Ver mais ${items.length-3} ${items.length===4?'orientação':'orientações'}</summary><div class="assistant-grid">${items.slice(3).map(card).join('')}</div></details>`:''}`:'<p class="assistant-empty muted">Nenhuma orientação específica disponível agora. Continue registrando os cuidados para acompanhar sua criação.</p>'}</section>`;
+}
+const homeBeforeAssistant=home;
+home=function(){
+ const markup=homeBeforeAssistant(),panel=assistantPanel();
+ const marker=usageMode()==='essential'?'<div class="essential-dashboard-columns">':'<section class="panel home-today">';
+ return markup.includes(marker)?markup.replace(marker,()=>panel+marker):panel+markup;
+};
+const agendaBeforeAssistant=agendaWithCalendar;
+agendaWithCalendar=function(){return assistantPanel()+agendaBeforeAssistant()};
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(console.warn);
 const linkParams=new URLSearchParams(location.hash.slice(1));
