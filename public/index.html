@@ -10,7 +10,7 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 -->
 
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3ebdd"><meta name="description" content="Canto &amp; Ninho - gestão local de criadouros"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-ninho-192.png" type="image/png"><link rel="apple-touch-icon" href="./icon-ninho-192.png"><title>Canto &amp; Ninho</title>
-<link rel="stylesheet" href="./canto-ninho.css?v=164"></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1><span class="essential-mobile-brand"><img src="./icon-ninho-192.png" width="36" height="36" alt=""><strong>Canto &amp; Ninho</strong></span></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./reproducao-genetica.js?v=152-fob"></script><script src="./reproducao-previsao.js?v=153"></script><script src="./anilhas-estoque.js?v=154"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+<link rel="stylesheet" href="./canto-ninho.css?v=165"></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1><span class="essential-mobile-brand"><img src="./icon-ninho-192.png" width="36" height="36" alt=""><strong>Canto &amp; Ninho</strong></span></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./reproducao-genetica.js?v=152-fob"></script><script src="./reproducao-previsao.js?v=153"></script><script src="./anilhas-estoque.js?v=154"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -1071,6 +1071,7 @@ function reproductionCards(){
 function reproduction(){
  const history=Object.hasOwn(reproTabs,filteredMode);
  return `${header('Reprodução','Casais do Plantel, posturas e nascimentos.','Novo casal','new:couples')}
+  ${!history&&(!reproSelection||!getRecord('couples',reproSelection))?reproductionInsightPanel():''}
   <div class="toolbar repro-navigation"><button class="btn ${history?'secondary':''}" data-sub="reproCards" aria-pressed="${!history}">Cartões dos casais</button>
   <button class="btn ${history?'':'secondary'}" data-sub="couples" aria-pressed="${history}">Histórico e detalhes</button></div>
   ${history?`<div class="toolbar">${Object.entries(reproTabs).map(([key,label])=>`<button class="btn ${key===filteredMode?'':'secondary'} small" data-sub="${key}" aria-pressed="${key===filteredMode}">${label}</button>`).join('')}</div>
@@ -2062,7 +2063,7 @@ function reports(){
  <button class="btn secondary" data-management="report" data-id="rings">Relatório de anilhas</button><button class="btn secondary" data-management="report" data-id="stock">Relatório de estoque</button></div><div class="panel"><h3>Financeiro</h3><div class="toolbar"><label>Mês <input class="field" type="month" id="reportMonth" value="${esc(month)}"></label><label>Ano <input class="field" type="number" min="2000" max="2100" id="reportYear" value="${esc(yearly)}"></label></div>${financeSummary('Mês selecionado',monthly)}${financeSummary('Ano selecionado',annual)}
  <p class="muted">O caixa usa as datas de recebimento, estorno e pagamento. Vendas a receber e despesas pendentes aparecem pela data do lançamento.</p>
  ${table(['Categoria','Despesas pagas no ano'],grouped.map(([category,cents])=>[esc(category),brl(cents/100)]))}</div>${tournamentReportPanel()}<div class="panel"><h3>Quantidade de registros por módulo</h3>${table(['Módulo','Registros'],counts.filter(x=>x[1]>0).map(x=>[esc(moduleNames[x[0]]),String(x[1])]))}</div><div class="panel"><h3>Exportação de registros</h3><div class="toolbar"><select class="field" id="reportCol" aria-label="Módulo para exportação">${collections.map(c=>`<option value="${c}" ${c===reportMode?'selected':''}>${esc(moduleNames[c])}</option>`).join('')}</select><button class="btn" data-action="csv">Exportar CSV</button><button class="btn secondary" data-action="reportOverviewPdf">Baixar resumo em PDF</button><button class="btn secondary" data-action="backup">Backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button></div><div class="helper">O PDF reúne indicadores financeiros e a contagem por módulo. O CSV contém os registros do módulo selecionado.</div></div><div class="notice">Indicadores de fertilidade, eclosão e sobrevivência exigem definições consistentes de períodos e resultados. Não são calculados automaticamente nesta versão para evitar percentuais enganosos.</div>`}
-function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão 1.0 <small class="muted">· v164</small></p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
+function settings(){return `${header('Configurações','Dados locais, preferências e cópias de segurança.')}<div class="panel"><div class="between"><p>Versão 1.0 <small class="muted">· v165</small></p><button class="btn secondary" type="button" data-canto-copies>Gerenciar cópias</button></div></div><div class="panel"><h3>Dados do criadouro</h3><form id="settingsForm" class="form-grid">${input('name','Nome do criadouro','text',db.settings.name,true)}${input('owner','Responsável','text',db.settings.owner)}${select('timezone','Fuso horário',['America/Fortaleza','America/Sao_Paulo','America/Manaus','America/Rio_Branco','America/Noronha'],db.settings.timezone)}${input('lowStock','Padrão de estoque mínimo','number',db.settings.lowStock,false,'min="0" step="0.01"')}<div class="wide"><button class="btn" type="submit">Salvar configurações</button></div></form></div><div class="panel"><h3>Opções editáveis do plantel</h3><div class="form-grid"><div><label for="statusChoices">Situações cadastrais (uma por linha)</label><textarea class="field" id="statusChoices" rows="5" style="width:100%">${esc(db.settings.statuses.join('\n'))}</textarea></div><div><label>Condições de manejo (uma por linha)</label><textarea class="field" id="conditionChoices" rows="5" style="width:100%">${esc(db.settings.conditions.join('\n'))}</textarea></div><div class="wide"><button class="btn secondary" data-action="saveChoices">Atualizar opções</button></div></div></div><div class="panel"><h3>Backup, restauração e privacidade</h3><p class="muted">Os registros são mantidos apenas neste navegador, sem sincronização com outros dispositivos.</p><div class="actions"><button class="btn" data-action="backup">Baixar backup JSON</button><button class="btn secondary" data-action="restore">Importar backup JSON</button><button class="btn danger" type="button" data-reset-records>Zerar cadastros</button></div><div class="notice">A importação apresenta uma prévia, solicita confirmação e cria uma cópia de segurança. O envio à nuvem requer autorização explícita. Em um aparelho compartilhado, use Sair da conta no indicador de sincronização. Sair mantém uma cópia local da conta neste navegador.</div></div><div class="panel"><h3>Histórico recente de alterações</h3>${table(['Data','Coleção','Operação'],db.audit.slice(-15).reverse().map(a=>[new Date(a.at).toLocaleString('pt-BR'),esc(a.collection),esc(a.action)]))}</div>`}
 const appPalettes={
  current:{name:'Padrão atual',colors:['#f3ebdd','#eee6d9','#493426']},
  sage:{name:'Verde sálvia',colors:['#f1f5ee','#e0e9dc','#264838'],hover:'#365b49',selection:'#cbdcc5',line:'#c6d5c1'},
@@ -9207,6 +9208,151 @@ async function openPersonalReminder(token,generation){
   };
  }catch(error){if(account===activeAccount)toast(error.message||'Lembrete indisponível.')}
 }
+
+// v165 — indicadores de reprodução derivados exclusivamente dos vínculos cadastrados.
+let reproductionInsightSelection='';
+function reproductionInsightData(data,day,requested=''){
+ const key=value=>String(value??'').trim().toLowerCase();
+ const rows=collection=>Array.isArray(data[collection])?data[collection].filter(r=>r&&typeof r==='object'):[];
+ // Ambiguidades de identificadores não podem atribuir um ovo ou filhote ao casal errado.
+ const unique=collection=>{
+  const map=new Map(),ambiguous=new Set();
+  for(const row of rows(collection)){
+   const id=key(row.id);if(!id||ambiguous.has(id))continue;
+   if(map.has(id)){map.delete(id);ambiguous.add(id)}else map.set(id,row);
+  }
+  return map;
+ };
+ const couples=unique('couples'),seasonRecords=unique('seasons'),attempts=unique('attempts'),nests=unique('nests'),eggs=unique('eggs'),chicks=unique('chicks');
+ const metrics=()=>({eggs:0,hatched:0,notHatched:0,pending:0,chicks:0});
+ const groups=new Map(),seasons=new Map();
+ const validSeason=s=>validFinanceDate(s.start)&&(!s.end||(validFinanceDate(s.end)&&s.end>=s.start));
+ for(const [id,s] of seasonRecords){
+  if(!validSeason(s))continue;
+  const year=s.start.slice(0,4),group='year:'+year,scope='season:'+id;
+  const bucket={id:scope,label:String(s.name||'Temporada'),start:s.start,end:s.end||'',pairId:key(s.couple),year,season:s,pairs:new Map(),...metrics()};
+  seasons.set(id,bucket);
+  if(!groups.has(group))groups.set(group,{id:group,label:'Temporadas de '+year,year,pairs:new Map(),...metrics(),seasonCount:0,openCount:0});
+  groups.get(group).seasonCount++;
+  if(!s.end||s.end>=day)groups.get(group).openCount++;
+ }
+ const pairBucket=(scope,pairId)=>{
+  if(!scope.pairs.has(pairId))scope.pairs.set(pairId,{id:pairId,pair:couples.get(pairId),...metrics()});
+  return scope.pairs.get(pairId);
+ };
+ const scopesFor=(s,pairId)=>[s,groups.get('year:'+s.year),pairBucket(s,pairId),pairBucket(groups.get('year:'+s.year),pairId)];
+ const attemptOrigins=new Map();
+ const issues={attempts:0,eggs:0,chicks:0,dates:0,contradictions:0};
+ for(const [id,a] of attempts){
+  const s=seasons.get(key(a.season)),direct=key(a.couple),seasonPair=s?.pairId;
+  const pairId=direct||seasonPair;
+  if(!s||!couples.has(pairId)||(direct&&seasonPair&&direct!==seasonPair)){issues.attempts++;continue}
+  attemptOrigins.set(id,{s,pairId});
+  pairBucket(s,pairId);pairBucket(groups.get('year:'+s.year),pairId);
+ }
+ // Uma temporada vinculada a um casal também conta como cadastro, mesmo sem tentativa.
+ for(const s of seasons.values())if(couples.has(s.pairId)){
+  pairBucket(s,s.pairId);pairBucket(groups.get('year:'+s.year),s.pairId);
+ }
+ const nestOrigins=new Map();
+ for(const [id,n] of nests){
+  const o=attemptOrigins.get(key(n.attempt));if(o)nestOrigins.set(id,o);
+ }
+ const eggOrigins=new Map();
+ for(const [id,e] of eggs){
+  const o=nestOrigins.get(key(e.nest));
+  if(!o){issues.eggs++;continue}
+  if(!validFinanceDate(e.date)||e.date>day){issues.dates++;continue}
+  eggOrigins.set(id,o);
+  const state=String(e.status||'').trim().toUpperCase();
+  const outcome=state==='ECLODIDO'?'hatched':['INFÉRTIL','NÃO ECLODIDO'].includes(state)?'notHatched':'pending';
+  for(const bucket of scopesFor(o.s,o.pairId)){bucket.eggs++;bucket[outcome]++}
+ }
+ const eggChicks=new Map();
+ for(const [,c] of chicks){
+  const eggId=key(c.egg),nestId=key(c.nest);
+  const e=eggs.get(eggId);
+  const origin=eggId?eggOrigins.get(eggId):nestOrigins.get(nestId);
+  // Filhotes sem ninhada/ovo vinculado não são atribuídos por data ou pelo casal isolado.
+  if(!origin||(eggId&&nestId&&key(e?.nest)!==nestId)||(key(c.couple)&&key(c.couple)!==origin.pairId)){
+   issues.chicks++;continue;
+  }
+  if(!validFinanceDate(c.date)||c.date>day){issues.dates++;continue}
+  if(eggId){
+   const linked=eggChicks.get(eggId)||0;eggChicks.set(eggId,linked+1);
+   if(linked||String(e.status||'').trim().toUpperCase()!=='ECLODIDO')issues.contradictions++;
+  }
+  for(const bucket of scopesFor(origin.s,origin.pairId))bucket.chicks++;
+ }
+ const years=[...groups.values()].sort((a,b)=>b.year.localeCompare(a.year));
+ const individual=[...seasons.values()].sort((a,b)=>b.start.localeCompare(a.start)||a.label.localeCompare(b.label,'pt-BR')||a.id.localeCompare(b.id));
+ const available=[...years,...individual];
+ const selected=available.find(s=>s.id===requested)||years.find(s=>s.year===day.slice(0,4))||years.find(s=>s.year<=day.slice(0,4))||years[0]||null;
+ // Comparações anuais agregam coortes por ano inicial, inclusive as temporadas rápidas por casal.
+ // Na consulta individual só se compara uma temporada anterior do mesmo casal inequívoco.
+ const previous=selected?.id.startsWith('year:')?years.find(s=>s.year<selected.year):
+  selected&&selected.pairs.size===1?individual.find(s=>s.start<selected.start&&s.pairs.size===1&&s.pairs.has([...selected.pairs.keys()][0])):null;
+ const excludedDuplicates=['couples','seasons','attempts','nests','eggs','chicks'].reduce((n,col,index)=>n+rows(col).length-[couples,seasonRecords,attempts,nests,eggs,chicks][index].size,0);
+ return {selected,previous,years,individual,issues,excludedDuplicates,invalidSeasons:seasonRecords.size-seasons.size};
+}
+function reproductionInsightRate(bucket){
+ const known=bucket.hatched+bucket.notHatched;
+ return {known,percent:known?bucket.hatched/known*100:null};
+}
+function reproductionInsightPanel(){
+ if(usageMode()!=='creator')return '';
+ const data=reproductionInsightData(db,essentialDashboardDate(),reproductionInsightSelection);
+ const s=data.selected,p=data.previous;
+ const pct=value=>value===null?'—':new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(value)+'%';
+ const label=b=>b.id.startsWith('year:')?b.year:b.label+' · '+fmtDate(b.start);
+ const describe=b=>{const r=reproductionInsightRate(b);return r.known?b.hatched+' de '+r.known+' ovos com desfecho':'Sem desfechos conhecidos'};
+ const metric=(title,value,detail)=>`<div class="repro-insight-metric"><span>${title}</span><strong>${value}</strong><small>${detail}</small></div>`;
+ const title='Desempenho reprodutivo';
+ if(!s)return `<section class="panel repro-insight" id="reproductionInsight" aria-labelledby="reproductionInsightTitle"><h3 id="reproductionInsightTitle">${title}</h3><p class="muted">Cadastre uma temporada e vincule os registros de reprodução para acompanhar os resultados.</p><button type="button" class="btn secondary" data-sub="seasons">Consultar temporadas</button>${data.invalidSeasons||data.issues.eggs||data.issues.chicks?'<p class="muted">Existem registros sem vínculos ou datas de temporada válidos. Confira o Histórico e detalhes.</p>':''}</section>`;
+ const rate=reproductionInsightRate(s),previousRate=p?reproductionInsightRate(p):null;
+ const options=(items,caption)=>`<optgroup label="${caption}">${items.map(b=>`<option value="${esc(b.id)}" ${b.id===s.id?'selected':''}>${esc(b.id.startsWith('year:')?b.label:b.label+' · '+fmtDate(b.start)+(b.pairId&&b.pairs.has(b.pairId)?' · '+reproDisplayName(pairLabel(b.pairs.get(b.pairId).pair)):''))}</option>`).join('')}</optgroup>`;
+ const bar=b=>{const r=reproductionInsightRate(b);return `<div class="repro-insight-bar-row"><div><strong>${esc(label(b))}</strong><strong>${pct(r.percent)}</strong></div>${r.percent===null?'':`<progress max="100" value="${r.percent}" aria-label="${esc(label(b))}: ${pct(r.percent)}"></progress>`}<small>${describe(b)} · ${b.pending} sem desfecho</small></div>`};
+ const advisory=[];
+ if(rate.percent!==null&&previousRate?.percent!==null&&previousRate?.percent!==undefined){
+  // Não declarar melhoria ou queda se a diferença desaparecer no arredondamento exibido.
+  const rounded=Math.round(rate.percent*10)/10-Math.round(previousRate.percent*10)/10;
+  advisory.push(rounded===0?'Os percentuais registrados são iguais na precisão exibida.':`O percentual de eclosão registrado é ${new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(Math.abs(rounded))+' '+(Math.abs(rounded)===1?'ponto percentual':'pontos percentuais')} ${rounded>0?'maior':'menor'} que o período anterior exibido. Os resultados dependem dos registros disponíveis.`);
+ }else if(rate.known===0)advisory.push('Ainda não há ovos com desfecho conhecido nesta seleção.');
+ if(s.pending)advisory.push(`Confira ${s.pending===1?'o ovo que ainda está sem desfecho registrado':'os '+s.pending+' ovos ainda sem desfecho registrado'}.`);
+ if(s.chicks!==s.hatched)advisory.push('Filhotes cadastrados e ovos marcados como eclodidos são contagens independentes. Confira os vínculos quando houver divergência.');
+ if(!advisory.length)advisory.push('Continue registrando as posturas e os desfechos dos ovos para acompanhar a evolução.');
+ const pairRows=[...s.pairs.values()].sort((a,b)=>pairLabel(a.pair).localeCompare(pairLabel(b.pair),'pt-BR')||a.id.localeCompare(b.id));
+ const issues=data.issues;
+ const excluded=issues.attempts+issues.eggs+issues.chicks+issues.dates+data.excludedDuplicates+data.invalidSeasons;
+ return `<section class="panel repro-insight" id="reproductionInsight" aria-labelledby="reproductionInsightTitle">
+  <div class="repro-insight-heading"><div><h3 id="reproductionInsightTitle">${title}</h3><p class="muted">Conheça os resultados registrados da sua criação.</p></div><label for="reproductionInsightSelection">Temporada / ano inicial<select class="field" id="reproductionInsightSelection">${options(data.years,'Visão consolidada por ano')}${options(data.individual,'Temporadas individuais')}</select></label></div>
+  <p class="repro-insight-scope muted">${s.id.startsWith('year:')?`${s.seasonCount} temporada(s) iniciada(s) em ${s.year}, incluindo as de cada casal. ${s.openCount?'Há temporadas em andamento ou sem fim informado.':''}`:esc(fmtDate(s.start)+(s.end?' a '+fmtDate(s.end):' · sem encerramento informado'))} Registros considerados até hoje.</p>
+  <div class="repro-insight-metrics">
+   ${metric('Casais',s.pairs.size,'Vinculados à seleção')}${metric('Ovos registrados',s.eggs,s.pending+' sem desfecho')}${metric('Eclosões',s.hatched,'Ovos marcados como eclodidos')}${metric('Eclosão registrada',pct(rate.percent),rate.known?'De '+rate.known+' ovos com desfecho':'Sem desfechos conhecidos')}
+  </div>
+  <p class="repro-insight-chicks"><strong>${s.chicks}</strong> ${s.chicks===1?'filhote cadastrado':'filhotes cadastrados'} na seleção. Não é uma taxa de sobrevivência.</p>
+  <section class="repro-insight-section"><h4>Comparativo entre temporadas</h4>
+   ${p?bar(p)+bar(s):bar(s)+'<p class="muted">Não há temporada anterior comparável para esta seleção.</p>'}
+   <small class="muted">Eclosão = ovos eclodidos ÷ (eclodidos + inférteis + não eclodidos). Ovos sem desfecho não entram no denominador. O ano inicial agrupa temporadas pelo cadastro; temporadas em andamento ou incompletas podem mudar. Não representa fertilidade nem previsão de novos cruzamentos.</small>
+  </section>
+  <section class="repro-insight-section"><h4>Desempenho por casal</h4>
+   ${pairRows.length?`<div class="repro-insight-pairs" role="table" aria-label="Resultados por casal"><div class="repro-insight-pair-header" role="row"><span role="columnheader">Casal</span><span role="columnheader">Ovos</span><span role="columnheader">Eclosões</span><span role="columnheader">Sem desfecho</span><span role="columnheader">Filhotes</span></div>${pairRows.map(b=>`<div class="repro-insight-pair-row" role="row"><div role="cell"><strong>${esc(reproDisplayName(pairLabel(b.pair)))}</strong></div>${[['Ovos',b.eggs],['Eclosões',b.hatched],['Sem desfecho',b.pending],['Filhotes',b.chicks]].map(([name,value])=>`<div role="cell"><span class="repro-insight-mobile-label">${name}</span><strong>${value}</strong></div>`).join('')}</div>`).join('')}</div>`:'<p class="muted">Nenhum casal vinculado à seleção.</p>'}
+  </section>
+  <div class="repro-insight-advice"><h4>Assistente Canto &amp; Ninho</h4><p>${esc(advisory.join(' '))}</p>
+   ${excluded?'<p>Há registros no criadouro não atribuídos aos indicadores por vínculo, data ausente/futura ou identificação ambígua. Confira os históricos.</p>':''}
+   ${issues.contradictions?'<p>Há vínculos entre ovos e filhotes que precisam ser conferidos (mais de um filhote para um ovo ou ovo sem status de eclosão).</p>':''}
+   <div class="repro-insight-actions"><button type="button" class="btn secondary" data-sub="eggs">Consultar ovos</button><button type="button" class="btn secondary" data-sub="chicks">Consultar filhotes</button></div>
+  </div></section>`;
+}
+document.addEventListener('change',event=>{
+ if(event.target.id!=='reproductionInsightSelection'||usageMode()!=='creator')return;
+ const selected=event.target.value;
+ const snapshot=reproductionInsightData(db,essentialDashboardDate(),selected);
+ if(snapshot.selected?.id!==selected)return;
+ reproductionInsightSelection=selected;
+ const panel=document.getElementById('reproductionInsight');
+ if(panel){const focused=document.activeElement===event.target;panel.outerHTML=reproductionInsightPanel();if(focused)document.getElementById('reproductionInsightSelection')?.focus({preventScroll:true})}
+});
 
 // v164 — inteligência financeira: visão de pagamentos efetivos, sem modificar registros.
 let financeDashboardMonth='';

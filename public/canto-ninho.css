@@ -1511,3 +1511,52 @@ header.topbar .cloud-status{max-width:118px}
  .finance-dashboard-section{padding:11px}
  .finance-dashboard-links .btn{width:100%}
 }
+
+/* v165 — desempenho reprodutivo: mesma paleta instalada, sem alteração dos cartões existentes. */
+.repro-insight{min-width:0;margin-bottom:18px}
+.repro-insight-heading{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+.repro-insight h3{font-size:21px;color:var(--accent);margin:0 0 5px}
+.repro-insight-heading p{font-size:13px;margin:0}
+.repro-insight-heading label{display:grid;gap:5px;min-width:0;max-width:100%;font-size:12px;font-weight:650}
+.repro-insight-heading select{width:100%;min-height:44px;max-width:360px}
+.repro-insight-scope{font-size:12px;line-height:1.5;margin:12px 0}
+.repro-insight-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.repro-insight-metric{display:grid;align-content:start;gap:5px;padding:13px;border-radius:10px;border:1px solid var(--control-border);background:var(--surface-tint);min-width:0;overflow-wrap:anywhere}
+.repro-insight-metric span{font-size:13px;color:var(--accent);font-weight:650}
+.repro-insight-metric strong{font-size:clamp(23px,2.5vw,32px);line-height:1.15;font-variant-numeric:tabular-nums}
+.repro-insight-metric small,.repro-insight-section small{font-size:12px;line-height:1.45;color:var(--muted)}
+.repro-insight-chicks{font-size:13px;color:var(--muted);margin:12px 0}
+.repro-insight-chicks strong{color:var(--accent)}
+.repro-insight-section{padding:14px;border-radius:11px;border:1px solid var(--control-border);margin:12px 0;min-width:0;overflow-wrap:anywhere}
+.repro-insight-section h4,.repro-insight-advice h4{color:var(--accent);font-size:15px;margin:0 0 12px}
+.repro-insight-section p{font-size:13px;line-height:1.5}
+.repro-insight-bar-row{display:grid;gap:6px;margin-bottom:12px;min-width:0}
+.repro-insight-bar-row>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
+.repro-insight-bar-row progress{display:block;width:100%;height:10px;background:var(--surface-tint);appearance:none;accent-color:var(--accent);border:none;border-radius:999px;overflow:hidden}
+.repro-insight-bar-row progress::-webkit-progress-bar{background:var(--surface-tint);border-radius:999px}
+.repro-insight-bar-row progress::-webkit-progress-value{background:var(--accent);border-radius:999px}
+.repro-insight-bar-row progress::-moz-progress-bar{background:var(--accent);border-radius:999px}
+.repro-insight-pairs>div{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:8px;padding:10px 0;align-items:baseline;font-size:13px;border-bottom:1px solid var(--line)}
+.repro-insight-pairs>div>*:not(:first-child){text-align:right}
+.repro-insight-pairs>div:last-child{border-bottom:0}
+.repro-insight-pair-header{color:var(--accent);font-weight:650}
+.repro-insight-mobile-label{display:none}
+.repro-insight-advice{padding:14px;border:1px solid var(--control-border);border-inline-start:4px solid var(--accent);border-radius:10px;background:var(--surface-tint)}
+.repro-insight-advice h4{margin-bottom:6px}
+.repro-insight-advice p{margin:0 0 9px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.repro-insight-actions{display:flex;gap:8px;flex-wrap:wrap}
+.repro-insight-actions .btn{min-height:44px}
+@media(max-width:900px){.repro-insight-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .repro-insight{padding:14px}
+ .repro-insight-heading label,.repro-insight-heading select{width:100%;max-width:100%}
+ .repro-insight-metric{padding:10px}
+ .repro-insight-metric strong{font-size:24px}
+ .repro-insight-section{padding:11px}
+ .repro-insight-pairs>.repro-insight-pair-header{display:none}
+ .repro-insight-pairs>.repro-insight-pair-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0}
+ .repro-insight-pair-row>div:first-child{grid-column:1/-1;color:var(--accent)}
+ .repro-insight-pairs>.repro-insight-pair-row>div:not(:first-child){display:grid;gap:3px;text-align:left}
+ .repro-insight-mobile-label{display:block;color:var(--muted);font-size:11px}
+ .repro-insight-actions .btn{flex:1;min-width:min(130px,100%)}
+}
