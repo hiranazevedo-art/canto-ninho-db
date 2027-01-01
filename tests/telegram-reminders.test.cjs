@@ -105,6 +105,8 @@ test('Telegram vincula a conversa privada, envia lembretes e preserva as inscriÃ
   await sendTelegramScheduled(env,new Date('2026-12-21T09:15:00Z'));
   assert.equal(sends.length,3);
   assert.match(sends.at(-1).text,/Atividades de manejo/);
+  assert.match(sends.at(-1).text,/Assistente Canto & Ninho/);
+  assert.match(sends.at(-1).text,/VocÃª tem 1 cuidado previsto para hoje/);
   assert.doesNotMatch(sends.at(-1).text,/Nome privado/);
   await sendTelegramScheduled(env,new Date('2026-12-21T09:30:00Z'));
   assert.equal(sends.length,3);

@@ -60,7 +60,7 @@ test('a tela utiliza o ícone oficial e somente dois modos; versão atualiza o c
  const css=fs.readFileSync(path.join(__dirname,'../public/canto-ninho.css'),'utf8');
  assert.match(css,/\.profile-mode-card\{max-width:460px;width:100%;min-width:0/);
  const sw=fs.readFileSync(path.join(__dirname,'../public/sw.js'),'utf8');
- assert.match(sw,/canto-ninho-v160-cadastro-essencial/);assert.match(sw,/canto-ninho.css\?v=160/);
+ assert.match(sw,/canto-ninho-v161-assistente/);assert.match(sw,/canto-ninho.css\?v=161/);
 });
 test('seleção inicial chama o cadastro de espécies somente após gravar com sucesso',()=>{
  const el={focus(){}},form={},error={},app={inert:false},root={innerHTML:'',querySelector(selector){
