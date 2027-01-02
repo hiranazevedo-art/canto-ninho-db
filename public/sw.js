@@ -43,6 +43,12 @@ async function validPushContext(data,personal=false){
 function validPersonalMessage(message){
  return message&&typeof message.text==='string'&&message.text.length<=500&&typeof message.token==='string'&&/^[a-f0-9]{32}$/.test(message.token)&&Number.isSafeInteger(message.generation)&&message.generation>=0&&message.generation<=9999&&typeof message.actionable==='boolean';
 }
+// A transparent pixel replaces the automatic large icon in Android notifications.
+const ANDROID_NOTIFICATION_ICON='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAEElEQVR4AQEFAPr/AAAAAAAABQABZHiVOAAAAABJRU5ErkJggg==';
+function showAppNotification(options){
+ if(/Android/i.test(self.navigator.userAgent))options={...options,icon:ANDROID_NOTIFICATION_ICON};
+ return self.registration.showNotification('Canto & Ninho',options);
+}
 self.addEventListener('push',event=>{
  let data;
  try{data=event.data?.json();}catch{return;}
@@ -58,7 +64,7 @@ self.addEventListener('push',event=>{
    ...(actions.length?{actions}:{}),
    data:{hash:data.hash,account:data.account,device:data.device,...(personal?.actionable?{personal:{token:personal.token,generation:personal.generation}}:{})}
   };
-  try{await self.registration.showNotification('Canto & Ninho',options)}catch(error){if(!actions.length)throw error;delete options.actions;await self.registration.showNotification('Canto & Ninho',options)}
+  try{await showAppNotification(options)}catch(error){if(!actions.length)throw error;delete options.actions;await showAppNotification(options)}
  }));
 });
 self.addEventListener('notificationclick',event=>{
@@ -75,7 +81,7 @@ self.addEventListener('notificationclick',event=>{
      const response=await fetch(new URL('/api/reminder-action',self.location.origin),{method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000),headers:{'content-type':'application/json','x-canto-account':data.account},body:JSON.stringify({...personal,action:event.action,source:'push'})});
      const out=await response.json();
      if(response.ok&&out.ok){
-      await self.registration.showNotification('Canto & Ninho',{body:out.message,tag:'care-confirm-'+personal.token,data:{hash:'lembrete=agenda',account:data.account,device:data.device}});
+      await showAppNotification({body:out.message,tag:'care-confirm-'+personal.token,data:{hash:'lembrete=agenda',account:data.account,device:data.device}});
       return;
      }
     }catch{}
