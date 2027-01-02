@@ -1,4 +1,4 @@
-const CACHE='canto-ninho-v166-apresentacao-e-login-reproducao';
+const CACHE='canto-ninho-v166-apresentacao-e-login-reproducao-notificacoes';
 const ASSETS=['./','./index.html','./canto-ninho.css?v=166-reproducao','./apresentacao/','./images/curio-apresentacao.jpg','./icon-ninho-192.png','./icon-ninho-512.png','./manifest.webmanifest',
  '/images/caboclinho.webp?v=147','/images/azulao.webp?v=147','./sync-core.js?v=22','./reproducao-genetica.js?v=152-fob','./reproducao-previsao.js?v=153','./anilhas-estoque.js?v=154','./canto-audio.js','./cadastro-ave-mobile.js','./vendor/qrcode-generator.js','./vendor/jspdf.umd.min.js','./vendor/jsQR.js','./vendor/pdfjs.min.js','./vendor/pdfjs.worker.min.js'];
 self.addEventListener('install',event=>{
@@ -54,7 +54,7 @@ self.addEventListener('push',event=>{
   const actions=personal?.actionable?[{action:'done',title:'Feito'},{action:'snooze',title:'Lembrar depois'}]:[];
   const options={
    body:test?'Notificação de teste':personal?personal.text:'Você tem um lembrete. Consulte a Agenda.',
-   tag:test?'teste':personal?'care-'+personal.token:'agenda',icon:'./icon-ninho-192.png',
+   tag:test?'teste':personal?'care-'+personal.token:'agenda',
    ...(actions.length?{actions}:{}),
    data:{hash:data.hash,account:data.account,device:data.device,...(personal?.actionable?{personal:{token:personal.token,generation:personal.generation}}:{})}
   };
@@ -75,7 +75,7 @@ self.addEventListener('notificationclick',event=>{
      const response=await fetch(new URL('/api/reminder-action',self.location.origin),{method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000),headers:{'content-type':'application/json','x-canto-account':data.account},body:JSON.stringify({...personal,action:event.action,source:'push'})});
      const out=await response.json();
      if(response.ok&&out.ok){
-      await self.registration.showNotification('Canto & Ninho',{body:out.message,tag:'care-confirm-'+personal.token,icon:'./icon-ninho-192.png',data:{hash:'lembrete=agenda',account:data.account,device:data.device}});
+      await self.registration.showNotification('Canto & Ninho',{body:out.message,tag:'care-confirm-'+personal.token,data:{hash:'lembrete=agenda',account:data.account,device:data.device}});
       return;
      }
     }catch{}
