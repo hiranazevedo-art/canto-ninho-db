@@ -1518,7 +1518,7 @@ header.topbar .cloud-status{max-width:118px}
 }
 
 /* v165 — desempenho reprodutivo: mesma paleta instalada, sem alteração dos cartões existentes. */
-.repro-insight{min-width:0;margin-bottom:18px}
+.repro-insight{min-width:0;margin-block:18px}
 .repro-insight-heading{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
 .repro-insight h3{font-size:21px;color:var(--accent);margin:0 0 5px}
 .repro-insight-heading p{font-size:13px;margin:0}
