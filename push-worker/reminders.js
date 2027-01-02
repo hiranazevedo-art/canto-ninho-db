@@ -43,7 +43,7 @@ export function remindersForDay(data,day){
   if(chick.ring)continue;
   const nestId=chick.egg?eggs.get(rowKey(chick.egg))?.nest:chick.nest;
   const {ringStart,ringEnd}=nests.get(rowKey(nestId))?.timing||{};
-  if(Number.isInteger(ringEnd))add(daysFrom(chick.date,ringStart),'ringing',chick.id,'Anilhamento');
+  if(Number.isInteger(ringEnd))add(daysFrom(chick.date,ringStart),'ringing',chick.id,'Anilhamento de manejo');
  }
  for(const doc of data.documents){
   const advance=Number(doc.noticeDays||0);
@@ -68,16 +68,29 @@ export function remindersForDay(data,day){
 }
 
 export function scheduledRecords(db,owner,date){
- return db.prepare(`SELECT collection,record_id,value FROM sync_records
+ return db.prepare(`SELECT collection,record_id,
+    CASE WHEN collection IN ('birds','pedigreeBirds') THEN json_object(
+      'id',record_id,
+      'scientific',json_extract(value,'$.scientific'),
+      'scientificName',json_extract(value,'$.scientificName'),
+      'species',json_extract(value,'$.species'),
+      'sispassScope',json_extract(value,'$.sispassScope'),
+      'sispassEvidence',json_object('confirmedAt',json_extract(value,'$.sispassEvidence.confirmedAt')),
+      'sourceChick',json_extract(value,'$.sourceChick'),
+      'sispassDeclaredAt',json_extract(value,'$.sispassDeclaredAt')
+    ) ELSE value END AS value FROM sync_records
     WHERE owner_id=? AND value IS NOT NULL AND (collection IN ('nests','eggs','chicks','documents','tournaments','couples')
+    OR (collection IN ('attempts','seasons','birds','pedigreeBirds') AND EXISTS (
+      SELECT 1 FROM sync_records AS rules WHERE rules.owner_id=sync_records.owner_id
+      AND rules.collection='settings' AND rules.record_id='sispassRules' AND json_extract(rules.value,'$.enabled')=1
+    ))
     OR (collection='tasks' AND json_extract(value,'$.date') BETWEEN date(?,'-1 day') AND date(?,'+1 day'))
     OR (collection='health' AND json_extract(value,'$.endDate') BETWEEN date(?,'-1 day') AND date(?,'+2 day'))
-    OR (collection='birds' AND json_extract(value,'$.sispassDeclaredAt') != '' AND json_extract(value,'$.sourceChick') != '')
     OR (collection='settings' AND record_id IN ('timezone','sispassRules','personalReminders')))`).bind(owner,date.toISOString(),date.toISOString(),date.toISOString(),date.toISOString());
 }
 
 export function scheduledReminders(records,date){
-  const data={nests:[],eggs:[],chicks:[],documents:[],tournaments:[],tasks:[],health:[],couples:[],birds:[],settings:{}};
+  const data={nests:[],eggs:[],chicks:[],documents:[],tournaments:[],tasks:[],health:[],couples:[],attempts:[],seasons:[],birds:[],pedigreeBirds:[],settings:{}};
   let timezone;
   for(const row of records){
    const value=JSON.parse(row.value);
