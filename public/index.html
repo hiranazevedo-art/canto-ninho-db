@@ -12,32 +12,32 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3ebdd"><meta name="description" content="Canto &amp; Ninho — cuidado e gestão de aves. Modo Essencial e Modo Criador."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-ninho-192.png" type="image/png"><link rel="apple-touch-icon" href="./icon-ninho-192.png"><title>Canto &amp; Ninho</title>
 <link rel="stylesheet" href="./canto-ninho.css?v=166-documentos">
 <style>
-.modal.feeding-record-dialog{width:min(728px,100%);scroll-padding:76px 0 72px}
-.feeding-record-dialog .modal-head{position:sticky;top:0;z-index:2;background:#fff}
-.feeding-record-dialog .modal-head h3{font-size:1.2rem;line-height:1.3}
-.feeding-record-dialog .modal-body{--feeding-gutter:28px;padding:20px var(--feeding-gutter) 0}
-.feeding-record-dialog .modal-foot{position:sticky;bottom:0;z-index:1;background:#fff;border-top:1px solid var(--line);margin-inline:calc(-1 * var(--feeding-gutter));padding:12px var(--feeding-gutter) max(12px,env(safe-area-inset-bottom));}
-.feeding-record-dialog .modal-foot .btn{min-height:44px}
-.feeding-record-dialog #f_bird_group{margin-bottom:6px}
-.feeding-record-dialog .routine-birds-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-.feeding-record-dialog .feeding-reuse{min-height:36px;border:0;background:none;color:var(--accent);font-size:.78rem;font-weight:700;text-decoration:underline;padding:4px}
-.feeding-record-dialog .routine-bird-card{min-height:54px}
-.feeding-record-dialog .routine-bird-card small{font-weight:650}
-.feeding-record-dialog #recordForm .food-checks{position:relative;margin:0;padding:28px 0 0;border:0}
-.feeding-record-dialog .food-checks legend{position:absolute;inset:0 auto auto 0;padding:0}
-.feeding-record-dialog .feeding-food-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:9px;border:1px solid var(--line);border-radius:9px}
-.feeding-record-dialog .feeding-food-card{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;min-height:54px;padding:9px 13px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
-.feeding-record-dialog .feeding-food-card span{min-width:0;overflow-wrap:anywhere}
-.feeding-record-dialog .feeding-food-card input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--accent)}
-.feeding-record-dialog .feeding-food-card:has(input:checked){background:var(--surface-tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.feeding-record-dialog .feeding-mix-card{grid-column:1/-1}
-.feeding-record-dialog .form-grid>div:has(> #f_notes){grid-column:1/-1}
+.modal.bird-record-dialog{width:min(728px,100%);scroll-padding:76px 0 72px}
+.bird-record-dialog .modal-head{position:sticky;top:0;z-index:2;background:#fff}
+.bird-record-dialog .modal-head h3{font-size:1.2rem;line-height:1.3}
+.bird-record-dialog .modal-body{--bird-record-gutter:28px;padding:20px var(--bird-record-gutter) 0}
+.bird-record-dialog .modal-foot{position:sticky;bottom:0;z-index:1;background:#fff;border-top:1px solid var(--line);margin-inline:calc(-1 * var(--bird-record-gutter));padding:12px var(--bird-record-gutter) max(12px,env(safe-area-inset-bottom));}
+.bird-record-dialog .modal-foot .btn{min-height:44px}
+.bird-record-dialog #f_bird_group{margin-bottom:6px}
+.bird-record-dialog .routine-birds-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.bird-record-dialog .feeding-reuse{min-height:36px;border:0;background:none;color:var(--accent);font-size:.78rem;font-weight:700;text-decoration:underline;padding:4px}
+.bird-record-dialog .routine-bird-card{min-height:54px}
+.bird-record-dialog .routine-bird-card small{font-weight:650}
+.bird-record-dialog #recordForm .food-checks{position:relative;margin:0;padding:28px 0 0;border:0}
+.bird-record-dialog .food-checks legend{position:absolute;inset:0 auto auto 0;padding:0}
+.bird-record-dialog .feeding-food-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:9px;border:1px solid var(--line);border-radius:9px}
+.bird-record-dialog .feeding-food-card{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;min-height:54px;padding:9px 13px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.bird-record-dialog .feeding-food-card span{min-width:0;overflow-wrap:anywhere}
+.bird-record-dialog .feeding-food-card input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--accent)}
+.bird-record-dialog .feeding-food-card:has(input:checked){background:var(--surface-tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.bird-record-dialog .feeding-mix-card{grid-column:1/-1}
+.bird-record-dialog .form-grid>div:has(> #f_notes){grid-column:1/-1}
 @media(max-width:600px){
- .feeding-record-dialog .modal-body{--feeding-gutter:16px;padding-top:16px}
- .feeding-record-dialog .feeding-food-grid{grid-template-columns:minmax(0,1fr)}
- .feeding-record-dialog .routine-birds-tools{gap:3px}
- .feeding-record-dialog .routine-birds-bar{padding-inline:8px;gap:4px}
- .feeding-record-dialog .routine-birds-bar label{padding-inline:7px}
+ .bird-record-dialog .modal-body{--bird-record-gutter:16px;padding-top:16px}
+ .bird-record-dialog .feeding-food-grid{grid-template-columns:minmax(0,1fr)}
+ .bird-record-dialog .routine-birds-tools{gap:3px}
+ .bird-record-dialog .routine-birds-bar{padding-inline:8px;gap:4px}
+ .bird-record-dialog .routine-birds-bar label{padding-inline:7px}
 }
 </style>
 </head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1><span class="essential-mobile-brand"><img src="./icon-ninho-192.png" width="36" height="36" alt=""><strong>Canto &amp; Ninho</strong></span></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=23"></script><script src="./reproducao-genetica.js?v=152-fob"></script><script src="./reproducao-previsao.js?v=153"></script><script src="./anilhas-estoque.js?v=154"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
@@ -2249,7 +2249,7 @@ else if(type==='chicks'&&record){
  const visible=configs[type].fields.filter(([key])=>!hidden.has(key));
  fields=[['Dados do filhote',false],['Origem',true]].map(([label,isOrigin])=>
   `<section class="wide chick-edit-section" ${isOrigin?'data-chick-origin':''}><h4>${label}</h4><div class="form-grid">${visible.filter(([key])=>origin.has(key)===isOrigin).map(f=>formField(f,record)).join('')}</div></section>`).join('');
-}else fields=configs[type].fields.map(f=>formField(f,record||{})).join('');const hint=type==='birds'?'<div class="notice info">Cadastro simplificado com exatamente oito campos. A anilha preserva zeros à esquerda e caracteres especiais. Nenhum registro confirma regularidade oficial.</div>':'';modal(type==='chicks'&&record?'Editar filhote':(record?'Editar: ':'Novo registro: ')+(type==='birds'?'AVE':configs[type].title),`<form id="recordForm" data-type="${type}"><div class="form-grid">${fields}</div>${hint}<p class="form-feedback" role="alert" hidden></p><div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button><button type="submit" class="btn">Salvar registro</button></div></form>`,type==='feedings'?'feeding-record-dialog':type==='trips'?'campeada-dialog':['birds','couples','chicks','nests','eggs'].includes(type)?'plantel-repro-dialog':'');
+}else fields=configs[type].fields.map(f=>formField(f,record||{})).join('');const hint=type==='birds'?'<div class="notice info">Cadastro simplificado com exatamente oito campos. A anilha preserva zeros à esquerda e caracteres especiais. Nenhum registro confirma regularidade oficial.</div>':'';modal(type==='chicks'&&record?'Editar filhote':(record?'Editar: ':'Novo registro: ')+(type==='birds'?'AVE':configs[type].title),`<form id="recordForm" data-type="${type}"><div class="form-grid">${fields}</div>${hint}<p class="form-feedback" role="alert" hidden></p><div class="modal-foot"><button type="button" class="btn secondary" data-action="close">Cancelar</button><button type="submit" class="btn">Salvar registro</button></div></form>`,['feedings','health'].includes(type)?'bird-record-dialog':type==='trips'?'campeada-dialog':['birds','couples','chicks','nests','eggs'].includes(type)?'plantel-repro-dialog':'');
  if(type==='stock'||type==='movements'){
   const form=document.getElementById('recordForm');
   setupStockForm(type,record,form);
@@ -2674,25 +2674,25 @@ formField=function(f,r){const [key,label,type]=f;
  if(type==='activity'){const choices=[...activityChoices];if(r.name&&!choices.includes(r.name))choices.push(r.name);return select(key,label,choices,r.name||'',true)}
  if(type==='foodsMulti')return foodChecks(key,label,r[key]??defaultFoodId);
  if(type==='birdsMulti'){
-  const ids=birdIds(r[key]), isManejo=editing?.type==='tasks', isFeeding=editing?.type==='feedings';
+  const ids=birdIds(r[key]), isManejo=editing?.type==='tasks', isBirdRecord=['feedings','health'].includes(editing?.type);
   const active=byBirdName(db.birds.filter(b=>!isManejo||!birdOutOfPlantel(b)));
   const historical=ids.filter(ref=>!active.some(b=>b.id===ref));
-  if(isManejo||isFeeding){
+  if(isManejo||isBirdRecord){
    const card=(ref,name,detail,historical=false)=>`<label class="routine-bird-card">
     <span><strong>${esc(name)}</strong><small>${esc(detail)}</small></span>
     <input type="checkbox" name="${key}" value="${esc(ref)}" ${ids.includes(ref)?'checked':''} ${historical?'data-historical-bird':''}>
    </label>`;
    return `<div class="wide routine-birds" role="group" aria-labelledby="f_${key}_group">
-    <div id="f_${key}_group">${isFeeding?'Aves *':'Ave relacionada'}</div>
+    <div id="f_${key}_group">${isBirdRecord?'Aves *':'Ave relacionada'}</div>
     <div class="routine-birds-box">
      <div class="routine-birds-bar"><strong data-routine-bird-count role="status"></strong>
-      ${active.length?`<label><input type="checkbox" data-all-birds aria-label="${isFeeding?'Marcar todas as aves':'Marcar todas as aves ativas'}">Marcar todas</label>`:''}
+      ${active.length?`<label><input type="checkbox" data-all-birds aria-label="${isBirdRecord?'Marcar todas as aves cadastradas':'Marcar todas as aves ativas'}">Marcar todas</label>`:''}
      </div>
      ${active.length||historical.length?`<input type="search" data-routine-search aria-label="Buscar por nome ou anilha" placeholder="Buscar por nome ou anilha">
      <div class="routine-birds-tools"><label class="routine-birds-filter"><input type="checkbox" data-routine-selected>Só selecionadas</label></div>`:''}
      ${active.map(b=>card(b.id,birdName(b),b.ring||'Sem anilha')).join('')}
      ${historical.map(ref=>{const b=findBird(ref);return card(ref,b?birdName(b):ref,b?[b.ring,'Fora do plantel'].filter(Boolean).join(' · '):'Registro legado não localizado',true)}).join('')}
-     ${active.length?'':'<p class="helper">Nenhuma ave ativa no plantel.</p>'}
+     ${active.length?'':`<p class="helper">${isManejo?'Nenhuma ave ativa no plantel.':'Nenhuma ave cadastrada.'}</p>`}
      <p class="helper" data-routine-empty hidden></p>
      <div class="routine-birds-pages" data-routine-pages hidden>
       <button type="button" class="btn secondary" data-routine-prev>Anterior</button>
@@ -2738,7 +2738,7 @@ openForm=function(type,record=null){
    });
   }
  }
- if(type==='tasks'||type==='feedings')setupRoutineBirdPages(form);
+ if(['tasks','feedings','health'].includes(type))setupRoutineBirdPages(form);
  if(type==='seasons'&&record&&!record.couple){form.elements.couple.required=false;form.elements.couple.insertAdjacentHTML('afterend','<div class="helper">Temporada antiga: pode manter o casal em branco para preservar os vínculos de suas tentativas.</div>')}
  if(['attempts','nests','eggs','chicks'].includes(type)){
   const ctx=lineage(type,data);const filter=document.createElement('div');filter.className='wide';filter.innerHTML=`<label for="reproCoupleFilter">Casal de origem (filtrar registros)</label>${makeSelect('couple',ctx.couple?.id||'').replace('name="couple"','id="reproCoupleFilter"')}`;form.querySelector('.form-grid').prepend(filter);
@@ -2778,7 +2778,7 @@ function setupRoutineBirdPages(form){
   const term=normalize(search.value);
   const matches=entries.filter(({checkbox,text})=>
    (!selectedOnly.checked||checkbox.checked)&&text.includes(term));
-  const size=mobile.matches&&form.dataset.type!=='feedings'?4:6;
+  const size=mobile.matches&&form.dataset.type==='tasks'?4:6;
   const total=Math.ceil(matches.length/size);
   page=Math.min(page,Math.max(0,total-1));
   const visible=new Set(matches.slice(page*size,(page+1)*size));
@@ -2846,7 +2846,7 @@ function refreshForm(form,initial=false){
    }).join('')||'Selecione pelo menos um alimento.';
   }
  }
- if(type==='tasks'||type==='feedings')updateRoutineBirdCount(form);
+ if(['tasks','feedings','health'].includes(type))updateRoutineBirdCount(form);
  const all=form.querySelector('[data-all-birds]');if(all){const boxes=[...form.querySelectorAll('input[name="bird"]:not([data-historical-bird])')];all.checked=boxes.length>0&&boxes.every(x=>x.checked);all.indeterminate=boxes.some(x=>x.checked)&&!all.checked}
 }
 function parseBRDate(v){if(!v)return '';if(/^\d{8}$/.test(v))v=v.replace(/^(\d{2})(\d{2})(\d{4})$/,'$1/$2/$3');const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);if(!m)return null;const iso=m[3]+'-'+m[2]+'-'+m[1],d=new Date(iso+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===iso?iso:null}
@@ -2968,7 +2968,7 @@ openForm=function(type,r=null){openPrevious(type,r);const f=document.getElementB
  activity.addEventListener('change',setDefaultInterval);
  interval.addEventListener('input',()=>taskSummary(f));
  setDefaultInterval();
- }f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info" id="seriesSummary"></div>');if(r?.seriesId)f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide"><label>Aplicar edição</label><select name="seriesScope"><option value="one">Somente esta ocorrência</option><option value="future">Esta e as próximas pendentes da série</option></select><div class="helper">Para mudar a data ou atividade de toda a série, cancele as próximas e crie uma nova série.</div></div>');f.addEventListener('change',()=>taskSummary(f));taskSummary(f)}if(type==='health'){f.querySelector('[data-all-birds]').parentElement.lastChild.textContent=' Marcar todas as aves cadastradas';f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info">Categorias de registro do usuário. Não geram doses, prescrições ou suplementação automática.</div>')}};
+ }f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info" id="seriesSummary"></div>');if(r?.seriesId)f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide"><label>Aplicar edição</label><select name="seriesScope"><option value="one">Somente esta ocorrência</option><option value="future">Esta e as próximas pendentes da série</option></select><div class="helper">Para mudar a data ou atividade de toda a série, cancele as próximas e crie uma nova série.</div></div>');f.addEventListener('change',()=>taskSummary(f));taskSummary(f)}if(type==='health'){f.querySelector('.form-grid').insertAdjacentHTML('beforeend','<div class="wide notice info">Categorias de registro do usuário. Não geram doses, prescrições ou suplementação automática.</div>')}};
 const submitPrevious=submitRecord;
 submitRecord=function(f){const type=f.dataset.type;if(type==='health'&&!new FormData(f).getAll('bird').length)return toast('SELECIONE AO MENOS UMA AVE.');if(type!=='tasks')return submitPrevious(f);const v=readValues(f,type);if(!v)return;const old=editing?.id?getRecord('tasks',editing.id):null;
 const historical=new Set(birdIds(old?.bird));
