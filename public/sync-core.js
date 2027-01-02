@@ -458,6 +458,51 @@
       (!ring.female || ring.female === female) &&
       (!diameter || Number(String(ring.diameter).replace(',','.')) === Number(String(diameter).replace(',','.')));
   }
+  // Espécies domésticas identificadas pelo nome científico (Anexo I da Portaria Ibama 93/1998).
+  const domesticSispassSpecies = new Set([
+    'nymphicus hollandicus', 'serinus canaria', 'serinus canarius', 'melopsittacus undulatus',
+    'taeniopygia guttata', 'chloebia gouldiae', 'erythrura gouldiae'
+  ]);
+  const birdSpeciesCode = row => speciesCode(row?.scientific || row?.scientificName || row?.species);
+  const explicitSispassScope = row => {
+    const saved = row?.sispassScope;
+    return saved?.species === birdSpeciesCode(row) &&
+      ['applies', 'not-applicable', 'review'].includes(saved.status) ? saved.status : '';
+  };
+  function sispassBirdScope(row) {
+    if (!row) return 'review';
+    return explicitSispassScope(row) ||
+      (domesticSispassSpecies.has(birdSpeciesCode(row)) ? 'not-applicable' :
+        row.sispassDeclaredAt || row.sispassEvidence?.confirmedAt ? 'applies' : 'review');
+  }
+  function sispassChickScope(data) {
+    const idKey = value => String(value || '').toLowerCase();
+    const index = rows => new Map((rows || []).map(row => [idKey(row.id), row]));
+    const birds = index([...(data.pedigreeBirds || []), ...(data.birds || [])]);
+    const promoted = new Map((data.birds || []).filter(row => row.sourceChick)
+      .map(row => [idKey(row.sourceChick), row]));
+    const eggs = index(data.eggs), nests = index(data.nests), attempts = index(data.attempts);
+    const seasons = index(data.seasons), couples = index(data.couples);
+    return chick => {
+      const directLink = birds.get(idKey(chick.plantelBirdId));
+      const linked = promoted.get(idKey(chick.id)) ||
+        (directLink && (!directLink.sourceChick || idKey(directLink.sourceChick) === idKey(chick.id)) ? directLink : null);
+      const linkedScope = sispassBirdScope(linked);
+      if (linkedScope !== 'review' || explicitSispassScope(linked)) return linkedScope;
+      const nest = nests.get(idKey(eggs.get(idKey(chick.egg))?.nest || chick.nest));
+      const attempt = attempts.get(idKey(nest?.attempt));
+      const couple = couples.get(idKey(attempt?.couple || seasons.get(idKey(attempt?.season))?.couple || chick.couple));
+      const parents = [birds.get(idKey(couple?.male)), birds.get(idKey(couple?.female))];
+      const species = new Set([birdSpeciesCode(chick), birdSpeciesCode(linked),
+        speciesCode(couple?.species), ...parents.map(birdSpeciesCode)].filter(Boolean));
+      const parentScopes = new Set(parents.map(sispassBirdScope).filter(value => value !== 'review'));
+      if (species.size > 1 || parentScopes.size > 1 || parents.some(parent => explicitSispassScope(parent) === 'review')) return 'review';
+      if (species.size === 1 && domesticSispassSpecies.has([...species][0])) return 'not-applicable';
+      if (chick.sispassDeclaredAt) return 'applies';
+      if (species.size === 1 && parentScopes.size === 1 && parents.every(Boolean)) return [...parentScopes][0];
+      return 'review';
+    };
+  }
   function managementNotices(data, day) {
     const result = [];
     for (const pair of data.couples || []) {
@@ -476,14 +521,18 @@
     }
     const rules = data.settings?.sispassRules;
     const declared = new Set((data.birds||[]).filter(bird=>bird.sispassDeclaredAt&&bird.sourceChick).map(bird=>bird.sourceChick));
-    if (rules?.enabled) for (const chick of data.chicks || []) {
-      if (!chick.ringedAt && !chick.ring) {
-        const due = offsetDate(chick.date,Number(rules.ringDays));
-        if (due) result.push({date:due,label:'Prazo de anilhamento',kind:'sispass-ring',id:chick.id});
-      }
-      if (!chick.sispassDeclaredAt && !declared.has(chick.id)) {
-        const due = offsetDate(chick.date,Number(rules.birthDays));
-        if (due) result.push({date:due,label:'Prazo de declaração de nascimento',kind:'sispass-birth',id:chick.id});
+    if (rules?.enabled) {
+      const scopeFor = sispassChickScope(data);
+      for (const chick of data.chicks || []) {
+        if (scopeFor(chick) !== 'applies') continue;
+        if (!chick.ringedAt && !chick.ring) {
+          const due = offsetDate(chick.date,Number(rules.ringDays));
+          if (due) result.push({date:due,label:'Prazo de anilhamento',kind:'sispass-ring',id:chick.id});
+        }
+        if (!chick.sispassDeclaredAt && !declared.has(chick.id)) {
+          const due = offsetDate(chick.date,Number(rules.birthDays));
+          if (due) result.push({date:due,label:'Prazo de declaração de nascimento',kind:'sispass-birth',id:chick.id});
+        }
       }
     }
     return result;
@@ -622,5 +671,5 @@
   }
 
   globalThis.CantoSync = { same, differences, validChanges, apply, merge, collections, integrityIssues,
-    cageKind, transferOverlaps, reviewConflicts, resolveConflicts, coupleDependents, coupleDependencyMessage, reproductionIssues, ringKey, speciesCode, dateOk, offsetDate, pairingPeriod, pairingStatus, compatibleRing, managementNotices, managementIssues };
+    cageKind, transferOverlaps, reviewConflicts, resolveConflicts, coupleDependents, coupleDependencyMessage, reproductionIssues, ringKey, speciesCode, dateOk, offsetDate, pairingPeriod, pairingStatus, compatibleRing, birdSpeciesCode, sispassBirdScope, sispassChickScope, managementNotices, managementIssues };
 })();

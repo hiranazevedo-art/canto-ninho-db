@@ -10,7 +10,7 @@ Limite do arquivo recebido: armazenamento local, sem API, servidor ou sincroniza
 -->
 
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3ebdd"><meta name="description" content="Canto &amp; Ninho — cuidado e gestão de aves. Modo Essencial e Modo Criador."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-ninho-192.png" type="image/png"><link rel="apple-touch-icon" href="./icon-ninho-192.png"><title>Canto &amp; Ninho</title>
-<link rel="stylesheet" href="./canto-ninho.css?v=166-reproducao"></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1><span class="essential-mobile-brand"><img src="./icon-ninho-192.png" width="36" height="36" alt=""><strong>Canto &amp; Ninho</strong></span></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=22"></script><script src="./reproducao-genetica.js?v=152-fob"></script><script src="./reproducao-previsao.js?v=153"></script><script src="./anilhas-estoque.js?v=154"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
+<link rel="stylesheet" href="./canto-ninho.css?v=166-documentos"></head><body><div class="app" style="display:none"><aside class="sidebar" id="sidebar"><div class="logo"><img class="menu-logo" src="./icon-ninho-192.png" width="192" height="192" alt=""><strong>Canto &amp; Ninho</strong><button type="button" class="btn secondary mobile-close" id="menuClose" aria-label="Fechar menu">×</button></div><div class="nav-title">GESTÃO DO CRIADOURO</div><nav id="navigation" aria-label="Módulos"></nav><div class="side-foot"><div id="sidebarCloudStatus">Verificando nuvem…</div><div>Registros do criadouro. Não substitui o SisPass.</div></div></aside><button type="button" class="menu-backdrop" id="menuBackdrop" tabindex="-1" aria-label="Fechar menu" hidden></button><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">PAINEL DE GERENCIAMENTO</div><h1 id="pageTitle" tabindex="-1">Início</h1><span class="essential-mobile-brand"><img src="./icon-ninho-192.png" width="36" height="36" alt=""><strong>Canto &amp; Ninho</strong></span></div></div><div class="topright"><button class="btn secondary small cloud-status" id="cloudButton" type="button" aria-label="Estado dos dados: Verificando nuvem">Verificando nuvem…</button><button class="btn secondary small" id="backupTop">↓ Backup</button></div></header><div id="content" class="content"></div></main><nav id="mobileNav" class="mobile-nav" aria-label="Atalhos principais"><button type="button" data-page="home"><span aria-hidden="true" data-topic-icon></span>Início</button><button type="button" data-page="birds"><span aria-hidden="true" data-topic-icon></span>Plantel</button><button type="button" data-page="reproduction"><span aria-hidden="true" data-reproduction-icon></span>Reprodução</button><button type="button" data-page="events"><span aria-hidden="true" data-topic-icon></span>Agenda</button><button type="button" id="mobileMore" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span>Mais</button></nav></div><div id="modalRoot"></div><div id="toastRoot" role="status" aria-live="polite"></div><div id="welcomeRoot"></div><script src="./sync-core.js?v=23"></script><script src="./reproducao-genetica.js?v=152-fob"></script><script src="./reproducao-previsao.js?v=153"></script><script src="./anilhas-estoque.js?v=154"></script><script src="./vendor/qrcode-generator.js"></script><script src="./vendor/jspdf.umd.min.js"></script><script src="./vendor/jsQR.js"></script><script>
 'use strict';
 (async function(){
 const ACCOUNT_MARKER='canto_active_account';
@@ -98,7 +98,7 @@ const optionalCollections=new Set(['revenues','pedigreeBirds','tournaments','fee
 const defaultDB=()=>({version:4,settings:{name:'MEU CRIADOURO',owner:'',timezone:'America/Fortaleza',statuses:['REGULAR','PENDENTE DE DOCUMENTAÇÃO','EM ATUALIZAÇÃO','OUTRA SITUAÇÃO'],conditions:['NORMAL','EM ADAPTAÇÃO','EM OBSERVAÇÃO','EM QUARENTENA','OUTRA CONDIÇÃO'],lowStock:2},audit:[],...Object.fromEntries(collections.map(c=>[c,[]]))});
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.version===4){const d=defaultDB();return {...d,...v,settings:{...d.settings,...v.settings}}}}catch(e){console.error(e)}return defaultDB()}
 let db=load(),page='home',query='',treeBird='',treeDepth=2,expandedChildren=true,editing=null,reportMode='birds',filteredMode='',uiState={};
-const labels={pairing:['Pareamento de Casais','♡'],rings:['Cadastro de Anilhas','◎'],sispass:['Conformidade SisPass','✓'],home:['Início','⌂'],birds:['Plantel','♣'],tree:['Árvore genealógica','♧'],reproduction:['Reprodução','♡'],tasks:['Manejo','☷'],feedings:['Alimentação','◉'],health:['Saúde','✚'],events:['Agenda','▦'],stock:['Estoque','▤'],expenses:['Despesas','＄'],revenues:['Receitas','＋'],reports:['Relatórios','▥'],facilities:['Instalações','▣'],trips:['Campeadas','☀'],tournaments:['Torneios','🏆'],documents:['Documentação','▧'],knowledge:['Biblioteca','◈'],settings:['Configurações','⚙']};
+const labels={pairing:['Pareamento de Casais','♡'],rings:['Cadastro de Anilhas','◎'],sispass:['Documentos e prazos do criadouro','✓'],home:['Início','⌂'],birds:['Plantel','♣'],tree:['Árvore genealógica','♧'],reproduction:['Reprodução','♡'],tasks:['Manejo','☷'],feedings:['Alimentação','◉'],health:['Saúde','✚'],events:['Agenda','▦'],stock:['Estoque','▤'],expenses:['Despesas','＄'],revenues:['Receitas','＋'],reports:['Relatórios','▥'],facilities:['Instalações','▣'],trips:['Campeadas','☀'],tournaments:['Torneios','🏆'],documents:['Documentação','▧'],knowledge:['Biblioteca','◈'],settings:['Configurações','⚙']};
 const sectionIcons={
  home:'<path d="M2 11l10-8 10 8M5 10v11h14V10M10 21v-6h4v6"/>',
  birds:'<path d="M3 17l5-5c2-2 3-2 6-3a4 4 0 0 1 7 1l2 2h-4c-1 4-4 6-10 5H3m7 0v4m5-4v4m-8 0h12m-6-7 3-2"/>',
@@ -217,7 +217,7 @@ const menuGroups=[
  ['Geral',['home']],
  ['Aves',['birds','tree']],
  ['Reprodução',['reproduction','pairing']],
- ['Anilhas e SisPass',['rings','sispass']],
+ ['Documentação',['rings','sispass']],
  ['Rotina',['tasks','feedings','health','events']],
  ['Administração',['stock','expenses','revenues','reports']],
  ['Instalações e atividades',['facilities','trips','tournaments']],
@@ -5590,7 +5590,7 @@ function agendaNotices(data=db){
   const ctx=lineage('chicks',chick);
   const window=chickRingWindow(ctx.nest,chick);
   if(!window)continue;
-  add('reproduction','Anilhamento',window.start,
+  add('reproduction','Anilhamento de manejo',window.start,
    [chick.name,ctx.nest?.name,getRecord('facilities',ctx.attempt?.facility)?.name,
     chick.ringDiameter&&'Anilha '+chick.ringDiameter+' mm'].filter(Boolean).join(' · '),ctx.nest?.id,
     window.end,{chick:chick.id});
@@ -5693,7 +5693,7 @@ function syncChickWithPlantel(chick){
  const stamp=new Date().toISOString();
  const bird={id:id(),name:upper(chick.name||'Filhote').trim(),sex:sexValue(chick.sex)||'NÃO IDENTIFICADO',
   scientific,...chickPlantelOrigin(chick),ring:code,father:ctx.male?.id||'',mother:ctx.female?.id||'',
-  status:'PENDENTE DE DOCUMENTAÇÃO',condition:'',notes:'',
+  status:syncCore.sispassChickScope(db)(chick)==='applies'?'PENDENTE DE DOCUMENTAÇÃO':'EM ATUALIZAÇÃO',condition:'',notes:'',
   sourceChick:chick.id,sispassDeclaredAt:chick.sispassDeclaredAt||'',createdAt:stamp,updatedAt:stamp};
  const error=validate('birds',bird,null);
  if(error)return error;
@@ -7497,6 +7497,8 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
   <section class="bird-profile-documents"><h5 class="bird-profile-desktop-label">Documentos</h5>
   <div class="actions"><button class="btn small secondary" data-bird-pdf="${esc(birdId)}">Baixar ficha PDF</button>
   <button class="btn small secondary" type="button" data-bird-badge="${esc(birdId)}">Baixar crachá para gaiola</button>
+  ${usageMode()==='creator'?`<button class="btn small secondary" type="button" data-management="sispassScope" data-id="${esc(birdId)}">Aplicação do SisPass</button>
+  <button class="btn small secondary" type="button" data-management="keeperDocument" data-id="${esc(birdId)}">Comprovante do criadouro</button>`:''}
   ${unit?`<button class="btn small secondary" data-cage-sheet="${esc(unit.id)}">Etiqueta da gaiola</button>`:''}</div></section>
   ${tab==='data'?`<div class="bird-profile-delete"><button class="btn danger small" data-delete="birds" data-id="${esc(birdId)}">Excluir</button></div>`:''}
   </div><div class="modal-foot"><button class="btn secondary" data-action="close">Fechar</button></div>`,'bird-profile-dialog');
@@ -7504,14 +7506,16 @@ function openBirdProfile(birdId,tab='data',focusTab=false){
 }
 
 function sispassBirds(){
+ const scopeForChick=syncCore.sispassChickScope(db);
  return db.birds.filter(b=>{
-  if(!b.ring||!b.sourceChick||b.sispassDeclaredAt||birdOutOfPlantel(b))return false;
+  if(documentaryBirdScope(b,scopeForChick)!=='applies'||!b.ring||!b.sourceChick||b.sispassDeclaredAt||birdOutOfPlantel(b))return false;
   const chick=getRecord('chicks',b.sourceChick);
   return !chick?.creatorStockRingId||Boolean(chick.ring);
  });
 }
 function sispassProvisional(){
- return db.chicks.filter(c=>c.ring&&!c.plantelBirdId&&!db.birds.some(b=>sameId(b.sourceChick,c.id)));
+ const scopeForChick=syncCore.sispassChickScope(db);
+ return db.chicks.filter(c=>scopeForChick(c)==='applies'&&c.ring&&!c.sispassDeclaredAt&&!plantelBirdForChick(c));
 }
 function openDocumentarySummary(){
  const pending=sispassBirds(), provisional=sispassProvisional();
@@ -8132,6 +8136,7 @@ const ringStates=['Disponível','Reservada','Utilizada','Cancelada','Extraviada'
 const sispassSource='https://www.gov.br/ibama/pt-br/phocadownload/fauna/sispass/2018-01-08-IN.10.11.alterada-pela-IN-14.17.pdf/@@download/file';
 const sispassDefaults={enabled:false,minMonths:10,ringDays:8,birthDays:15,source:sispassSource,reviewedAt:'',authority:''};
 const checkedRules=()=>({...sispassDefaults,...db.settings.sispassRules});
+let sispassFilter='all';
 const modalButtons=(label='Salvar')=>`<p class="form-feedback" role="alert" hidden></p><div class="modal-foot">
  <button type="button" class="btn secondary" data-action="close">Cancelar</button><button class="btn" type="submit">${esc(label)}</button></div>`;
 function managementForm(title,fields,onSave,label){
@@ -8166,8 +8171,16 @@ function managedBirdOptions(sex,selected='',pairing=false,filter=()=>true){
 }
 function pairChecks(pair,date=today(),{male=findAncestor(pair.male),female=findAncestor(pair.female)}={}){
  const rules=checkedRules(), errors=[];
+ let applicable=false;
  for(const bird of [male,female]){
   if(!bird){errors.push('Cadastre os dois reprodutores.');continue;}
+  const scope=documentaryBirdScope(bird);
+  if(scope==='not-applicable')continue;
+  if(scope==='review'){
+   errors.push(birdName(bird)+': revise a aplicação do SisPass na ficha.');
+   continue;
+  }
+  applicable=true;
   const proof=bird.sispassEvidence;
   if(!bird.ring)errors.push(birdName(bird)+': falta identificação individual.');
   if(!proof?.confirmedAt||!proof.authorizedSpecies||!proof.attachment)errors.push(birdName(bird)+': confira cadastro e espécie com comprovante.');
@@ -8181,8 +8194,8 @@ function pairChecks(pair,date=today(),{male=findAncestor(pair.male),female=findA
   start.setUTCDate(Math.min(d,last));
   if(start.toISOString().slice(0,10)>date&&!proof?.exception)errors.push(birdName(bird)+': idade inferior ao parâmetro aplicável.');
  }
- if(!rules.enabled)errors.push('Confirme as regras aplicáveis em Conformidade SisPass.');
- if(!db.rings.some(ring=>ring.order&&syncCore.compatibleRing(ring,{species:female?.scientific,female:pair.female})))
+ if(applicable&&!rules.enabled)errors.push('Confirme os parâmetros em Documentos e prazos do criadouro.');
+ if(documentaryBirdScope(female)==='applies'&&!db.rings.some(ring=>ring.order&&syncCore.compatibleRing(ring,{species:female?.scientific,female:pair.female})))
   errors.push('Confira o requerimento prévio e a disponibilidade de anilhas da fêmea.');
  return errors;
 }
@@ -8318,14 +8331,75 @@ function openPairDecision(pair,action){
   });
  });
 }
+const sispassScopeLabels={
+ applies:'SisPass aplicável','not-applicable':'SisPass não se aplica',review:'A conferir'
+};
+function documentaryBirdScope(bird,scopeForChick){
+ const scope=syncCore.sispassBirdScope(bird);
+ const explicitReview=bird?.sispassScope?.status==='review'&&bird.sispassScope.species===syncCore.birdSpeciesCode(bird);
+ if(scope!=='review'||!bird||explicitReview)return scope;
+ const chick=chickForPlantelBird(bird);
+ return chick?(scopeForChick||syncCore.sispassChickScope(db))(chick):scope;
+}
 function sispassPage(){
- const rules=checkedRules();
- return `${header('Conformidade SisPass','Conferência documental informada pelo criador. Os registros não são enviados ao SisPass.','Revisar regras','sispassRules')}
- <div class="panel"><p>${rules.enabled?`Parâmetros conferidos: ${esc(rules.minMonths)} meses · anilhamento ${esc(rules.ringDays)} dias · declaração ${esc(rules.birthDays)} dias.`:'Parâmetros de referência aguardando conferência para a jurisdição do criadouro.'}</p>
- <p>Fonte: <a href="${/^https:\/\//.test(rules.source)?esc(rules.source):esc(sispassSource)}" target="_blank" rel="noopener noreferrer">Consultar norma</a> · Última revisão: ${rules.reviewedAt?fmtDate(rules.reviewedAt):'pendente no criadouro · referência federal consultada em 29/11/2026'}</p></div>
- ${table(['Ave','Conferência','Ação'],byBirdName(db.birds).map(bird=>[esc(birdName(bird)),
- esc(bird.sispassEvidence?.confirmedAt?'Comprovante informado em '+fmtDate(bird.sispassEvidence.confirmedAt):'Pendente'),
- `<button class="btn small secondary" data-management="proof" data-id="${esc(bird.id)}">Conferir documentos</button>`]))}`;
+ const rules=checkedRules(),scopeForChick=syncCore.sispassChickScope(db);
+ const filters=[['all','Todas'],['applies','SisPass aplicável'],['not-applicable','Não se aplica'],['review','A conferir']];
+ const term=syncCore.speciesCode(query);
+ const matches=byBirdName(db.birds).map(bird=>({bird,scope:documentaryBirdScope(bird,scopeForChick)}))
+  .filter(({bird,scope})=>(sispassFilter==='all'||sispassFilter===scope)&&
+   syncCore.speciesCode([birdName(bird),birdSpeciesLabel(bird),syncCore.birdSpeciesCode(bird),bird.ring].join(' ')).includes(term));
+ const rows=matches.map(({bird,scope})=>{
+  const record=esc(bird.id),hasProof=Boolean(bird.sispassEvidence?.confirmedAt);
+  const species=bird.scientific||bird.scientificName||bird.species||'Espécie não confirmada';
+  const status=scope==='not-applicable'?'Documentos opcionais':scope==='review'?'Revisar espécie e cadastro':
+   hasProof?'Comprovante informado':'Comprovante pendente';
+  const action=scope==='review'?`<button class="btn small secondary" data-management="sispassScope" data-id="${record}">Revisar ficha</button>`:
+   scope==='not-applicable'?`<button class="btn small secondary" data-profile-bird="${record}">Ver ficha</button>`:
+   `<button class="btn small secondary" data-management="${hasProof&&bird.sispassEvidence.attachment?'proofPdf':'proof'}" data-id="${record}">${hasProof&&bird.sispassEvidence.attachment?'Ver comprovante':'Conferir documentos'}</button>`;
+  return [`<strong>${esc([birdName(bird),birdSpeciesLabel(bird)].filter(Boolean).join(' · '))}</strong><br><small class="muted">${esc(species)}</small>`,
+   `<button type="button" class="documentary-scope-tag" data-scope="${scope}" data-management="sispassScope" data-id="${record}" aria-label="${esc(sispassScopeLabels[scope]+'. Alterar aplicação do SisPass de '+birdName(bird))}">${sispassScopeLabels[scope]}</button>`,
+   esc(status),action];
+ });
+ return `${header('Documentos e prazos do criadouro','Organize os comprovantes das aves e acompanhe os prazos que se aplicam ao seu plantel.','Configurar prazos SisPass','sispassRules')}
+ <p class="notice documentary-notice">O Canto &amp; Ninho é independente do SisPass. Consulte a situação da ave e faça as declarações oficiais no sistema do órgão ambiental.</p>
+ <section class="panel documentary-list" aria-labelledby="documentaryListTitle">
+  <h3 id="documentaryListTitle">Aves do plantel</h3>
+  <div class="toolbar documentary-toolbar"><input class="field" id="search" type="search" placeholder="Buscar por ave ou espécie" aria-label="Buscar por ave ou espécie" value="${esc(query)}">
+   <div class="toolbar documentary-filters" role="group" aria-label="Filtrar aves">
+   ${filters.map(([key,label])=>`<button class="btn small ${sispassFilter===key?'':'secondary'}" type="button" data-management="sispassFilter" data-id="${key}" aria-pressed="${sispassFilter===key}">${label}</button>`).join('')}</div></div>
+  ${rows.length?table(['Ave','Aplicação do SisPass','Situação','Ação'],rows):'<p class="empty">Nenhuma ave corresponde à busca ou ao filtro.</p>'}
+  <p class="muted documentary-count" role="status">${rows.length} ${rows.length===1?'ave exibida':'aves exibidas'}</p>
+ </section>
+ <div class="panel documentary-rules">
+  <p>${rules.enabled?`Parâmetros conferidos: ${esc(rules.minMonths)} meses · anilhamento ${esc(rules.ringDays)} dias · declaração ${esc(rules.birthDays)} dias.`:'Parâmetros de referência aguardando conferência para a jurisdição do criadouro.'}</p>
+  <p>Fonte: <a href="${/^https:\/\//.test(rules.source)?esc(rules.source):esc(sispassSource)}" target="_blank" rel="noopener noreferrer">Consultar norma</a> · Última revisão: ${rules.reviewedAt?fmtDate(rules.reviewedAt):'pendente no criadouro'}</p>
+ </div>`;
+}
+function openSispassScope(bird){
+ const current=documentaryBirdScope(bird),scientific=syncCore.birdSpeciesCode(bird);
+ const selected=bird.sispassScope?.species===scientific?bird.sispassScope.status:'';
+ managementForm('Aplicação do SisPass · '+birdName(bird),
+  `<p class="wide">${esc(bird.scientific||bird.scientificName||bird.species||'Espécie não confirmada')}</p>
+  <div class="wide"><label for="birdSispassScope">Aplicação do SisPass</label>
+   <select id="birdSispassScope" name="scope">
+    <option value="" ${selected?'':'selected'}>Usar indicação do cadastro</option>
+    ${Object.entries(sispassScopeLabels).map(([key,label])=>`<option value="${key}" ${selected===key?'selected':''}>${label}</option>`).join('')}
+   </select></div>
+  <p class="wide helper">Situação atual: <strong>${sispassScopeLabels[current]}</strong>. Confirme o enquadramento com o órgão ambiental responsável antes de alterar.</p>
+  <div class="actions wide">
+   ${current==='applies'?`<button type="button" class="btn secondary small" data-management="proof" data-id="${esc(bird.id)}">Conferir documentos SisPass</button>`:''}
+   ${bird.sispassEvidence?.attachment?`<button type="button" class="btn secondary small" data-management="proofPdf" data-id="${esc(bird.id)}">Baixar comprovante SisPass salvo</button>`:''}
+  </div>`,
+  ({scope})=>{
+   const latest=findBird(bird.id);
+   if(!latest||syncCore.birdSpeciesCode(latest)!==scientific)return 'A identificação da ave mudou. Reabra a ficha para conferir.';
+   if(scope&&!Object.hasOwn(sispassScopeLabels,scope))return 'Escolha uma situação válida.';
+   if(!scientific&&['applies','not-applicable'].includes(scope))return 'Informe a espécie na ficha da ave antes de classificar.';
+   return commitManagement('birds','REVISAR APLICAÇÃO DO SISPASS',latest,()=>{
+    if(scope)latest.sispassScope={status:scope,species:scientific};
+    else delete latest.sispassScope;
+   });
+  });
 }
 function openSispassRules(){
  const r=checkedRules();
@@ -8359,6 +8433,7 @@ function downloadManagementPDF(attachment){
  download(new Blob([bytes],{type:'application/pdf'}),attachment.name);
 }
 function openBirdProof(bird){
+ if(documentaryBirdScope(bird)!=='applies')return openSispassScope(bird);
  const proof=bird.sispassEvidence||{};
  managementForm('Conferência documental · '+birdName(bird),
   input('confirmedAt','Data da conferência','date',proof.confirmedAt||today(),true)+
@@ -8372,8 +8447,28 @@ function openBirdProof(bird){
    const file=form.querySelector('#proofPDF').files[0];
    const attachment=file?await managementAttachment(file):proof.attachment;
    if(!attachment||!values.reference.trim()||values.declaredBirth>values.confirmedAt||values.confirmedAt>today())return 'Confira as datas e anexe o comprovante.';
-   return commitManagement('birds','REGISTRAR CONFERÊNCIA SISPASS',bird,()=>{
-    bird.sispassEvidence={...values,authorizedSpecies:!!values.authorizedSpecies,attachment};
+   const latest=findBird(bird.id);
+   if(!latest||documentaryBirdScope(latest)!=='applies')return 'A aplicação do SisPass mudou. Reabra a ficha para conferir.';
+   return commitManagement('birds','REGISTRAR CONFERÊNCIA SISPASS',latest,()=>{
+    latest.sispassEvidence={...values,authorizedSpecies:!!values.authorizedSpecies,attachment};
+   });
+  });
+}
+function openKeeperDocument(bird){
+ const current=bird.keeperDocument||{};
+ managementForm('Comprovante do criadouro · '+birdName(bird),
+  `<p class="wide helper">Use esta área para guardar, se quiser, um comprovante de origem ou outro documento da ave.</p>
+  ${input('reference','Referência do comprovante','text',current.reference||'')}
+  <div class="wide"><label for="keeperDocumentPDF">Comprovante em PDF</label><input id="keeperDocumentPDF" type="file" accept="application/pdf">
+   ${current.attachment?`<button type="button" class="btn small secondary" data-management="keeperPdf" data-id="${esc(bird.id)}">Baixar comprovante atual</button>`:''}</div>`,
+  async({reference},form)=>{
+   const file=form.querySelector('#keeperDocumentPDF').files[0];
+   const latest=findBird(bird.id);
+   if(!latest)return 'A ave não está mais no Plantel.';
+   const attachment=file?await managementAttachment(file):latest.keeperDocument?.attachment;
+   if(!attachment&&!reference.trim())return 'Informe uma referência ou anexe um PDF.';
+   return commitManagement('birds','SALVAR COMPROVANTE DO CRIADOURO',latest,()=>{
+    latest.keeperDocument={reference:reference.trim(),...(attachment?{attachment}:{})};
    });
   });
 }
@@ -8997,9 +9092,10 @@ function calendarSchedule(){
   const hatching=expectedEggHatch(row);
   if(hatching)items.push({date:hatching,name:'Eclosão prevista',detail:row.name});
  }
+ const scopeForChick=syncCore.sispassChickScope(db);
  for(const chick of db.chicks){
   items.push({date:chick.date,name:'Nascimento',detail:chick.name});
-  if(checkedRules().enabled&&!chick.sispassDeclaredAt&&!findBird(chick.plantelBirdId)?.sispassDeclaredAt&&chick.date<=today())items.push({date:today(),name:'Declaração pendente',detail:chick.name});
+  if(checkedRules().enabled&&scopeForChick(chick)==='applies'&&!chick.sispassDeclaredAt&&!findBird(chick.plantelBirdId)?.sispassDeclaredAt&&chick.date<=today())items.push({date:today(),name:'Declaração pendente',detail:chick.name});
  }
  return `<section class="panel"><h2>Calendário de manejo</h2><div class="toolbar" role="group" aria-label="Período do calendário">
  ${[['day','Dia'],['week','Semana'],['month','Mês']].map(([key,label])=>`<button class="btn small ${mode===key?'':'secondary'}" aria-pressed="${mode===key}" data-management="calendar" data-id="${key}">${label}</button>`).join('')}
@@ -9052,9 +9148,19 @@ document.addEventListener('click',event=>{
   if(action==='pairDecision')return openPairDecision(pair,button.dataset.decision);
   closeModal();reproSelection=pair.id;reproFilter='all';go('reproduction',{sub:'reproCards'});return;
  }
- if(action==='proof'||action==='proofPdf'){
+ if(action==='sispassFilter'){
+  if(recordId!=='all'&&!Object.hasOwn(sispassScopeLabels,recordId))return;
+  sispassFilter=recordId;
+  render();
+  document.querySelector('[data-management="sispassFilter"][aria-pressed="true"]')?.focus();
+  return;
+ }
+ if(['proof','proofPdf','sispassScope','keeperDocument','keeperPdf'].includes(action)){
   const bird=findBird(recordId);
   if(!bird)return;
+  if(action==='sispassScope')return openSispassScope(bird);
+  if(action==='keeperDocument')return openKeeperDocument(bird);
+  if(action==='keeperPdf')return downloadManagementPDF(bird.keeperDocument?.attachment);
   return action==='proof'?openBirdProof(bird):downloadManagementPDF(bird.sispassEvidence?.attachment);
  }
  if(action==='ring'||action==='unlinkRing'){

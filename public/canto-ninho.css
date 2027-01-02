@@ -1518,6 +1518,26 @@ header.topbar .cloud-status{max-width:118px}
 }
 
 /* v165 — desempenho reprodutivo: mesma paleta instalada, sem alteração dos cartões existentes. */
+/* Documentos e prazos do criadouro */
+.documentary-list{margin-block:14px}
+.documentary-list h3{color:var(--accent);margin:0 0 12px}
+.documentary-list > .panel{padding:0;border:0;box-shadow:none;margin:0;background:transparent}
+.documentary-toolbar .field{flex:1 1 220px;min-width:0;max-width:360px}
+.documentary-toolbar .documentary-filters{margin:0}
+.documentary-scope-tag{
+ display:inline-block;min-height:32px;padding:4px 10px;border:0;border-radius:999px;
+ background:var(--surface-tint);color:var(--accent);font:inherit;font-size:12px;font-weight:700;
+ white-space:normal;cursor:pointer
+}
+.documentary-scope-tag[data-scope="not-applicable"]{background:var(--surface-tint);background:color-mix(in srgb,var(--surface-tint) 88%,seagreen);color:var(--text)}
+.documentary-scope-tag[data-scope="review"]{background:var(--surface-tint);background:color-mix(in srgb,var(--surface-tint) 83%,goldenrod);color:var(--text)}
+.documentary-count{font-size:12px;margin:12px 0 0}
+.documentary-rules p{margin:0 0 6px}
+@media(max-width:760px){
+ .documentary-toolbar .field{max-width:none}
+ .documentary-filters .btn,.documentary-scope-tag{min-height:44px}
+}
+
 .repro-insight{min-width:0;margin-block:18px}
 .repro-insight-heading{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
 .repro-insight h3{font-size:21px;color:var(--accent);margin:0 0 5px}
